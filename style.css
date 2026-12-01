@@ -166,3 +166,14 @@ img{image-rendering:pixelated}
 .tabs.multi .tab{font-size:27px;padding:2px 14px;line-height:1.25}
 .tabs.multi .tab .tx{margin-left:9px}
 .tabs.multi .tab.plus{padding:2px 15px}
+
+.pnote{margin:auto;padding:20px;text-align:center;font-size:20px;color:#7df9ff}
+.sres iframe[hidden]{display:none}
+
+/* docking: windows <-> browser tabs */
+.dockwrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.dockwrap .view{flex:1 1 auto;min-height:0;margin:0}
+.dockwrap .grip{display:none}
+.tabs.dropzone{outline:2px dashed #7df9ff;outline-offset:-3px;background:#0003cf66}
+.tabs.multi .tab{user-select:none;-webkit-user-select:none;touch-action:none}
+.dghost{position:fixed;z-index:99999;pointer-events:none;font-size:22px;padding:2px 14px;color:#d9c2ff;background:#4200ac;border:2px solid #7df9ff;opacity:.92}

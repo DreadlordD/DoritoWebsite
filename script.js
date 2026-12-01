@@ -3,7 +3,7 @@
    Put files in the media folder, add a line here, then use the
    nickname as an app's icon or in a gallery / video / shake tab.
    =============================================================== */
-const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png"};
+const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png"};
 
 /* ===============================================================
    YOUR APPS. Add one object here to add an icon + popup.
@@ -13,6 +13,8 @@ const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon
                 (0 = left / top edge, 1 = right / bottom edge). Example [0.45,0.08]
      wpos:[x,y] OPTIONAL: where the WINDOW opens; x is where its RIGHT edge sits, y its top, as fractions of the screen ([.97,.04] = upper right)
      template:'site', url:'https://...'  a tab that shows that web page inside the window (the site must allow being shown in a frame)
+     template:'plaza', url:'https://...'  like 'site' but made for radio/music pages: tries to autoplay and has an "Open in new tab" button
+     (any window can be dragged by its title bar onto the browser's tab strip to become a tab; tabs can be dragged off the strip to become windows again)
      multi:true OPTIONAL: lets the window open extra tabs with a + button (each tab is its own Dorito Search)
      fw / fh    OPTIONAL: the window opens this big as a fraction of the screen
                 (fw:.73 = 73% of the screen width) and its content scales to fit
@@ -28,6 +30,8 @@ const APPS=[
   {id:'browser',title:'Dorito OS Browser',icon:'browser',address:'dorito.net://HIIIII.html/',w:620,open:true,multi:true,wpos:[.81,.1],pos:[.432,.386],fw:.62,fh:.745,tabs:[
     {label:'Search',template:'search'}
     ,{label:'TheZiver.com',template:'site',url:'https://theziver.com'}]},
+  {id:'plaza',title:'Plaza.one',label:'Plaza',icon:'plaza',address:'dorito.net://plaza.one',w:480,h:390,open:true,wpos:[.387,.334],fw:.314,fh:.383,pos:[.12,.62],tabs:[
+    {label:'Plaza.one',template:'plaza',url:'https://plaza.one'}]},
   {id:'console',title:'Console',icon:'cmd',address:'dorito.net://console',w:520,h:390,open:true,wpos:[.97,.04],pos:[.66,.56],tabs:[
     {label:'Console',template:'console'}]},
   {id:'dorito',title:'Spinning Dorito',icon:'dorito',address:'dorito.net://spinning',w:340,pos:[.32,.541],tabs:[
@@ -82,6 +86,10 @@ const APPS=[
         {file:'nugget',title:'Lonely nugget :C'},
         {file:'browser',title:'Dorito OS Browser icon'},
         {file:'folder',title:'Dorito folder icon'}
+      ]},
+
+      {name:'Misc',folder:'media/',images:[
+        {file:'plaza',title:'Plaza.one icon'}
       ]}
 
       /* Folders below are managed by add_to_gallery.py. Do not edit between the AUTO-GALLERY markers
@@ -124,6 +132,13 @@ function resultsView(x,q,back){
   go(q);return d}
 const TEMPLATES={
   site:(t,x)=>resultsView(x,t.url,null),
+  plaza:(t,x)=>{const d=el('div','sres media'),bar=el('div','sbar'),nt=el('a','btn'),fr=el('iframe');
+    nt.textContent='Open '+tabName(t.url)+' in a new tab';nt.href=t.url;nt.target='_blank';nt.rel='noopener';nt.title='Opens the real site in your browser (not on this website)';
+    fr.title=t.label||'Player';fr.setAttribute('allow','autoplay; encrypted-media; fullscreen');
+    fr.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    bar.append(nt);d.append(bar,fr);x.view.classList.add('sv');
+    setTimeout(()=>{if(fr.isConnected){fr.src=t.url;LOG('Visiting',Q(t.url))}},0); /* skipped for the throw-away measuring copy made at start-up */
+    return d},
   console:(t,x)=>{x.view.classList.add('flush');
     const d=el('div','cpage'),clr=el('button','btn cclear');clr.type='button';clr.textContent='Clear';
     const add=l=>{if(!d.isConnected){const i=CSINK.indexOf(add);if(i>=0)CSINK.splice(i,1);return}
@@ -277,7 +292,7 @@ APPS.forEach((a,i)=>{
 function front(w){document.querySelectorAll('.win').forEach(x=>x.classList.remove('top'));w.classList.add('top');w.style.zIndex=++z}
 
 function launch(a){
-  if(wins[a.id]){LOG('Focus',Q(a.title));front(wins[a.id]);return}
+  if(wins[a.id]){const o=wins[a.id];LOG('Focus',Q(a.title));if(o._dockTab&&wins.browser){front(wins.browser);o._dockTab.sel()}else front(o);return}
   LOG('Opening',Q(a.title));
   const w=el('div','win');
   w.innerHTML='<div class="tb"><img alt=""><b></b><button class="btn x" type="button" aria-label="Close">X</button></div><div class="addr"><span>Address:</span><input class="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address"></div><div class="tabs" role="tablist"></div><div class="view"><div class="load"><img alt="" src="'+MEDIA.dorito+'"><div>Loading\u2026</div><div class="bar"><u></u></div></div><div class="pg"></div></div><div class="stat"><span class="stt"></span><span>Dorito OS</span><span class="ex"></span><i class="grip" title="Resize"></i></div>';
@@ -298,6 +313,7 @@ function launch(a){
   if(a.wpos&&innerWidth>=700){const ww=w.offsetWidth,wh=w.offsetHeight;w.style.left=Math.max(6,Math.min(innerWidth-ww-6,a.wpos[0]*innerWidth-ww))+'px';w.style.top=Math.max(6,Math.min(innerHeight-wh-6,a.wpos[1]*innerHeight))+'px'}
   front(w);w.addEventListener('pointerdown',()=>front(w));
   let timer;const ctx={w,view:$('.view'),ex:$('.ex'),st};
+  w._app=a;w._parts={addr:$('.addr'),tabs:tabsEl,view:ctx.view,stat:$('.stat')};
   /* scale the window's contents with the window (set once you start resizing) */
   const fit=()=>{const c=(pgx.hidden?pg:(w._pane||pg)).firstElementChild;if(!c||c.classList.contains('media')||!w._base)return;
     const v=ctx.view;c.style.zoom=Math.max(.35,Math.min(6,Math.min(v.clientWidth/w._base.w,v.clientHeight/w._base.h)))};
@@ -306,17 +322,41 @@ function launch(a){
   const pick=b=>[...tabsEl.querySelectorAll('.tab')].forEach(c=>c.setAttribute('aria-selected',c===b));
   const show=t=>{curTab=t;pg.hidden=false;pgx.hidden=true;if(w._restore)w._restore();clearTimeout(timer);ctx.view.classList.remove('flush','galv','sv');ctx.view.style.minHeight='';ctx.ex.replaceChildren();load.classList.remove('on');void load.offsetWidth;load.classList.add('on');pg.innerHTML='';$('.view').scrollTop=0;st.textContent='Loading '+t.label+'\u2026';
     timer=setTimeout(()=>{load.classList.remove('on');st.textContent='';st.classList.remove('gsize');pg.appendChild((TEMPLATES[t.template||'html']||TEMPLATES.html)(t,ctx));fit()},820)};
+  /* DRAG TABS OUT: pull a tab away from the strip and it becomes its own window (a window can be dragged back onto the strip to become a tab) */
+  const dragTab=(btn,onOut)=>btn.addEventListener('pointerdown',e=>{
+    if(e.button||e.target.closest('.tx'))return;const sx=e.clientX,sy=e.clientY;let ghost=null;try{btn.setPointerCapture(e.pointerId)}catch(_){}
+    const outside=v=>{const r=tabsEl.getBoundingClientRect();return v.clientY<r.top-24||v.clientY>r.bottom+24||v.clientX<r.left-24||v.clientX>r.right+24};
+    const mv=v=>{if(!ghost&&Math.hypot(v.clientX-sx,v.clientY-sy)>10&&outside(v)){ghost=el('div','dghost');ghost.textContent=btn.textContent.replace('\u00d7','').trim();document.body.appendChild(ghost)}
+      if(ghost){ghost.style.left=v.clientX+12+'px';ghost.style.top=v.clientY+12+'px';ghost.style.display=outside(v)?'':'none'}};
+    const up=v=>{btn.removeEventListener('pointermove',mv);btn.removeEventListener('pointerup',up);btn.removeEventListener('pointercancel',up);
+      if(ghost){ghost.remove();if(outside(v))onOut(v.clientX,v.clientY)}};
+    btn.addEventListener('pointermove',mv);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up)});
+  const place=(nw,x,y)=>{nw.style.left=Math.max(6,Math.min(innerWidth-nw.offsetWidth-6,x-nw.offsetWidth/2))+'px';nw.style.top=Math.max(6,Math.min(innerHeight-nw.offsetHeight-6,y-14))+'px';front(nw)};
+  const spawn=(t,x,y)=>{const id='tab'+Date.now();launch({id,title:t.label,icon:a.icon,address:'dorito.net://'+String(t.label).toLowerCase().replace(/\W+/g,'-'),w:Math.min(1000,innerWidth-24),h:Math.min(700,innerHeight-24),tabs:[t]});if(wins[id])place(wins[id],x,y)};
   if(a.tabs.length>1)a.tabs.forEach((t,i)=>{const b=el('button','tab');b.type='button';b.role='tab';b.textContent=t.label;b.setAttribute('aria-selected',i===0);
-    b.onclick=()=>{pick(b);LOG('Tab',Q(t.label));show(t)};tabsEl.appendChild(b)});
+    b.onclick=()=>{pick(b);LOG('Tab',Q(t.label));show(t)};tabsEl.appendChild(b);
+    if(a.multi)dragTab(b,(x,y)=>{const all=[...tabsEl.querySelectorAll('.tab:not(.plus)')];if(all.length<2)return;const was=b.getAttribute('aria-selected')==='true';b.remove();if(was)all.find(c=>c!==b).click();LOG('Tab out',Q(t.label));spawn(t,x,y)})});
   if(a.multi&&a.tabs.length>1){tabsEl.classList.add('multi'); /* extra tabs: a + button; every new tab is its own Dorito Search and keeps its results while you switch */
     const plus=el('button','tab plus');plus.type='button';plus.textContent='+ New tab';plus.title='Open a new tab';plus.setAttribute('aria-label','New tab');let active=null;
-    const select=tb=>{active=tb;pick(tb.btn);clearTimeout(timer);load.classList.remove('on');st.textContent='';ctx.ex.replaceChildren();pg.hidden=true;pgx.hidden=false;dyn.forEach(d=>d.pane.hidden=d!==tb);w._pane=tb.pane;ctx.view.classList.toggle('sv',!!tb.pane.querySelector('.sres'));fit()};
-    const close=tb=>{LOG('Closing tab',Q(tb.lab.textContent));const i=dyn.indexOf(tb);dyn.splice(i,1);tb.btn.remove();tb.pane.remove();if(active===tb){active=null;if(dyn.length)select(dyn[dyn.length-1]);else tabsEl.querySelector('.tab').click()}};
+    const select=tb=>{active=tb;pick(tb.btn);clearTimeout(timer);load.classList.remove('on');st.textContent='';ctx.ex.replaceChildren();pg.hidden=true;pgx.hidden=false;dyn.forEach(d=>d.pane.hidden=d!==tb);w._pane=tb.pane;ctx.view.classList.toggle('sv',!!tb.pane.querySelector('.sres')||!!tb.aw);fit()};
+    const close=tb=>{LOG('Closing tab',Q(tb.lab.textContent));if(tb.aw){tb.aw._docked=false;tb.aw._dockTab=null;tb.aw.querySelector('.x').click()}const i=dyn.indexOf(tb);dyn.splice(i,1);tb.btn.remove();tb.pane.remove();if(active===tb){active=null;if(dyn.length)select(dyn[dyn.length-1]);else tabsEl.querySelector('.tab').click()}};
     const newTab=q=>{const tb={btn:el('button','tab'),pane:el('div','pane'),lab:el('span'),x:el('span','tx')};tb.btn.type='button';tb.btn.role='tab';tb.lab.textContent=q?tabName(q).slice(0,10):'New';tb.x.textContent='\u00d7';tb.x.title='Close tab';tb.btn.append(tb.lab,tb.x);
       const c2=Object.assign({},ctx,{title:v=>{tb.lab.textContent=tabName(v).slice(0,10)}}),home=()=>TEMPLATES.search({},c2);
       tb.pane.appendChild(q?resultsView(c2,q,()=>{tb.pane.replaceChildren(home());fit()}):home());
       tb.btn.onclick=e=>{if(e.target===tb.x)close(tb);else{LOG('Tab',Q(tb.lab.textContent));select(tb)}};
+      dragTab(tb.btn,(x,y)=>popDyn(tb,x,y));
       dyn.push(tb);tabsEl.insertBefore(tb.btn,plus);pgx.appendChild(tb.pane);select(tb);LOG('New tab',Q(q||'empty'))};
+    const undock=(tb,x,y)=>{const aw=tb.aw,p=aw._parts;dyn.splice(dyn.indexOf(tb),1);p.addr.after(p.tabs);p.tabs.after(p.view);p.view.after(p.stat);
+      tb.btn.remove();tb.pane.remove();aw._docked=false;aw._dockTab=null;aw.style.display='';place(aw,x,y);
+      if(active===tb){active=null;if(dyn.length)select(dyn[dyn.length-1]);else(tabsEl.querySelector('.tab:not(.plus)')||plus).click()}LOG('Window out',Q(aw._app.title))};
+    const popDyn=(tb,x,y)=>{if(tb.aw){undock(tb,x,y);return}const fr=tb.pane.querySelector('iframe'),src=fr&&fr.getAttribute('src'),nm=tb.lab.textContent;close(tb);spawn(src?{label:nm,template:'site',url:src}:{label:'Search',template:'search'},x,y)};
+    w._dock=aw=>{if(aw._docked||aw===w)return;const p=aw._parts,wrap=el('div','dockwrap'),tb={btn:el('button','tab'),pane:el('div','pane'),lab:el('span'),x:el('span','tx'),aw};
+      tb.btn.type='button';tb.btn.role='tab';tb.lab.textContent=String(aw._app.label||aw._app.title).slice(0,14);tb.x.textContent='\u00d7';tb.x.title='Close';tb.btn.append(tb.lab,tb.x);
+      wrap.append(p.tabs,p.view,p.stat);tb.pane.appendChild(wrap);aw.style.display='none';aw._docked=true;aw._dockTab=tb;tb.sel=()=>select(tb);
+      tb.btn.onclick=e=>{if(e.target===tb.x)close(tb);else{LOG('Tab',Q(tb.lab.textContent));select(tb)}};
+      dragTab(tb.btn,(x,y)=>undock(tb,x,y));
+      dyn.push(tb);tabsEl.insertBefore(tb.btn,plus);pgx.appendChild(tb.pane);select(tb);front(w);LOG('Window in',Q(aw._app.title))};
+    w._tabsEl=tabsEl;
     plus.onclick=()=>newTab('');tabsEl.appendChild(plus);w._newTab=newTab}
   if(a.fw&&innerWidth>=700){ /* open big: measure the normal size first so the content can scale up from it */
     pg.appendChild((TEMPLATES[a.tabs[0].template||'html']||TEMPLATES.html)(a.tabs[0],ctx));
@@ -337,8 +377,10 @@ function launch(a){
     const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)}));
   const tb=$('.tb');tb.addEventListener('pointerdown',e=>{
     if(e.target.closest('button'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;tb.setPointerCapture(e.pointerId);
-    const mv=v=>{w.style.left=Math.max(-r.width+80,Math.min(innerWidth-80,v.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-30,v.clientY-dy))+'px'};
-    const up=()=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up)};tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up)});
+    const zone=v=>{const b=wins.browser;if(!b||!b._dock||b===w||b.style.display==='none')return null;const z=b._tabsEl.getBoundingClientRect();return v.clientX>=z.left&&v.clientX<=z.right&&v.clientY>=z.top-8&&v.clientY<=z.bottom+8?b:null};
+    const mv=v=>{w.style.left=Math.max(-r.width+80,Math.min(innerWidth-80,v.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-30,v.clientY-dy))+'px';
+      const b=wins.browser;if(b&&b._tabsEl)b._tabsEl.classList.toggle('dropzone',!!zone(v))};
+    const up=v=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up);const b=zone(v);if(wins.browser&&wins.browser._tabsEl)wins.browser._tabsEl.classList.remove('dropzone');if(b)b._dock(w)};tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up)});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'){const t=document.querySelector('.win.top .x');if(t)t.click()}});
 
