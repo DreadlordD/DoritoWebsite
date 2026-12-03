@@ -1,0 +1,216 @@
+DORITO DESKTOP: HOW TO CHANGE THINGS YOURSELF
+=============================================
+
+WHAT'S IN THE FOLDER
+--------------------
+  index.html   The page itself. You almost never need to touch this.
+  style.css    How everything looks (colors, window style, fonts).
+  script.js    EVERYTHING you will edit most: your apps, windows, tabs and gallery.
+  media/       Your pictures, icons and video.
+
+Open script.js in any text editor (or click the pencil icon on GitHub). The two lists at
+the top are the important ones:
+
+  MEDIA  = a list of your image/video files and the nickname each one has
+  APPS   = your programs. Each entry is one desktop icon plus the window it opens.
+
+
+1. PUTTING IT ON GITHUB
+-----------------------
+a) Upload index.html, style.css, script.js and the whole media folder to your repository.
+   Replace the old index.html and style.css. (GitHub: Add file > Upload files > Commit.)
+   The old media files with spaces in their names ("Browser icon.png", "Alone nugget.png")
+   are replaced by the copies in this folder ("Browser_icon.png", "Alone_nugget.png").
+   You can delete the old ones.
+b) Keep the folder layout exactly as it is: index.html, style.css and script.js next to
+   each other, and the media folder beside them.
+c) Your site updates a minute or two after you commit. If you still see the old page, hard
+   refresh with Ctrl+Shift+R.
+d) File names are case sensitive on GitHub: Photo.png and photo.png are different files.
+   Avoid spaces in file names.
+
+
+2. HOW THE DESKTOP WORKS
+------------------------
+- Double-click (or tap on a phone) an icon to open its window.
+- Icons can be dragged anywhere during a visit. By default they return to YOUR formation
+  (the pos:[x,y] of each app) every time the site opens. To make each visitor's
+  arrangement be remembered instead, set  const REMEMBER=true  in script.js.
+- Windows can be dragged by the title bar, resized from any corner (the grip in the
+  bottom right is the main one), and closed with X or the Esc key.
+- After a window is resized, everything inside it scales with it.
+- The address bar in every window is editable. Type words and press Enter to search Google
+  in a new tab. Type a site like example.com and it opens that site in a new tab.
+
+
+3. ADD AN APP (an icon plus a window)
+-------------------------------------
+In script.js, find the APPS list. Copy one entry, put a comma after the one before it,
+and change it. A minimal app:
+
+  {id:'about', title:'About me', icon:'dorito', address:'dorito.net://about', w:420, tabs:[
+    {label:'Hi', html:'<h2>About me</h2><p>Write anything here.</p>'}
+  ]},
+
+What each part means:
+  id        A short unique name with no spaces.
+  title     The name in the window's title bar (and under the icon unless you set label).
+  label     OPTIONAL. A shorter name for under the desktop icon.
+  icon      Which picture to use for the icon: a nickname from the MEDIA list.
+  address   The text shown in the window's address bar.
+  w         Window width in pixels.
+  h         OPTIONAL. Window height in pixels. Leave it out to fit the content.
+  open:true OPTIONAL. Opens this window by itself when the site loads.
+  pos       OPTIONAL. [x,y] where the icon sits, as fractions of the screen:
+            [0,0] = top-left, [1,1] = bottom-right, [.5,.5] = middle. Adapts to screen size.
+            Apps without pos are placed in a column on the left.
+  fw, fh    OPTIONAL. The window opens this big as a fraction of the screen, centred
+            (fw:.243, fh:.267 = about 24% wide, 27% tall). Content scales up with it.
+            Ignored on phones (screens under 700px wide).
+  tabs      One or more tabs. One tab = no tab strip. Several tabs = a strip along the top.
+
+To remove an app, delete its whole entry (and the extra comma if it was the last).
+
+
+4. THE TAB TYPES (templates)
+----------------------------
+Every tab has a label (the tab's name) and a template. If you leave the template out, it is
+a plain text tab ("html").
+
+  Text / pictures / links:
+    {label:'Home', html:'<h2>Hello</h2><p>Some text</p><img src="media/my-pic.png" width="200">'}
+    You can use normal HTML in there, including links: <a href="https://..." target="_blank">link</a>
+    Inside the quotes use single quotes ' for the outside and double quotes " inside.
+
+  Search box:
+    {label:'Search', template:'search'}
+    Types a query and opens Google in a new tab.
+
+  Video:
+    {label:'Nugget', template:'video', src:'nuggetVideo'}
+    src is a MEDIA nickname or a file path like 'media/my-video.mp4'. The video fills the
+    window. The mute button sits at the bottom of the window.
+
+  Gallery (folders of pictures):
+    {label:'Gallery', template:'gallery', folders:[ ... ]}    (see section 6)
+
+  Shakeable doritos:
+    {label:'Contents', template:'shake', count:28}
+    count is how many doritos fall into the window. Drag the window around by its title
+    bar to shake them. src:'doritoStill' is the dorito picture; change it to any MEDIA
+    nickname to shake something else.
+
+
+5. THE MEDIA LIST (your pictures and nicknames)
+-----------------------------------------------
+Near the top of script.js:
+
+  const MEDIA={dorito:"media/SpinningDorito_pixel.gif", browser:"media/Browser_icon.png", ...};
+
+Each line is  nickname:"path to the file". To add your own icon:
+  1. Put the picture in the media folder.
+  2. Add a line, e.g.  myIcon:"media/my-icon.png",  (commas between lines)
+  3. Use it in an app with  icon:'myIcon'.
+
+Which file is which:
+  SpinningDorito_pixel.gif   your spinning dorito (also the tab icon and the loading image)
+  Browser_icon.png           Dorito OS Browser icon
+  Alone_nugget.png           Alone nugget icon
+  alone_nugget.mp4           the nugget video
+  Dorito_folder_icon.png     the Dorito Folder icon
+  Gallery_icon.png           the Gallery icon (replace the file, keep the name, to change it)
+  Dorito_still.png           the single dorito picture used by the shakeable doritos
+  background.gif             the desktop background (replace the file to change it)
+
+Icons look best as square pixel art (about 64 to 256 pixels).
+
+
+6. THE GALLERY
+--------------
+The Gallery opens on FOLDERS. Click a folder to see its pictures; click a picture to see it
+big, then use Back, < and > (or the arrow keys). Esc goes back one level.
+
+In script.js find the entry with  id:'gallery'. It looks like this:
+
+    {label:'Gallery', template:'gallery', folders:[
+
+      {name:'Dorito things', folder:'media/gallery/dorito-things/', pixelated:true, images:[
+        'dorito1.png',
+        {file:'dorito2.png', title:'Second dorito'}
+      ]},
+
+      {name:'Pictures', folder:'media/gallery/pictures/', images:[
+        'my-photo.png'
+      ]}
+
+    ]}
+
+  name    The label under the folder icon.
+  folder  Where that folder's pictures are in your repo. Must end with a slash.
+  images  The list of file names inside it.
+
+ADD A PICTURE
+  1. Upload the file into the matching folder in your repo, e.g. media/gallery/pictures/
+     (GitHub: open the folder > Add file > Upload files > Commit.)
+  2. Add its name to that folder's images list:  'my-photo.png',
+     With a caption shown in the big view:        {file:'my-photo.png', title:'Beach day'},
+  3. Commit script.js.
+
+ADD, RENAME OR REMOVE A FOLDER
+  Copy a whole  {name:..., folder:..., images:[...]}  block, put a comma between blocks,
+  and change the name, the folder path and the list. To remove one, delete its block.
+
+FOLDERS INSIDE FOLDERS
+  Put  folders:[ {name:..., folder:..., images:[...]} ]  inside a folder block. Each inner
+  folder has its own full folder path.
+
+OPTIONS (on any folder)
+  pixelated:true   keeps pixel art sharp when enlarged. Leave it off for photos.
+  icon:'key'       a different folder icon (a MEDIA nickname). Default is the Dorito Folder icon.
+
+The sample pictures in "Dorito things" use nicknames from the MEDIA list (like 'dorito' and
+'nugget') so the gallery works out of the box. Replace them with your own file names.
+If a thumbnail shows its file name as text, the name or the folder is wrong.
+Keep each picture under about 1 to 2 MB so it loads fast.
+
+
+7. CHANGING HOW IT LOOKS (style.css)
+------------------------------------
+Colors are normal CSS colors. The main places:
+  .win           the window itself (background color and border, the see-through purple)
+  .tb            the title bar (blue strip and blueviolet title text)
+  .url           the address bar field
+  .tab           the tabs
+  .page          text color inside windows (yellow); .page h2 is the orange headings
+  .icon          the desktop icon labels (blueviolet)
+  .btn           small buttons; .search .btn and .gbar .btn are the blue ones
+  :root{...}     a few shared colors and the fonts at the very top
+The font is VT323 (loaded from Google Fonts in index.html). Remove or change that link and
+the font-family lines in style.css to use a different one.
+
+
+8. OTHER THINGS YOU MIGHT WANT TO CHANGE
+----------------------------------------
+- Page title in the browser tab: the <title> line in index.html.
+- Which window opens first: put  open:true  on that app (the Dorito OS Browser has it).
+- Icon formation: change pos:[x,y] on each app. Only if REMEMBER is true, saved positions
+  override it; then rename 'dorito-icons-2' to 'dorito-icons-3' (both places) to reset them.
+- How big the Dorito OS Browser opens: change fw and fh on that app.
+- Use a different search engine: in script.js search for  https://www.google.com/search?q=
+  It appears in two places (the search tab and the address bar). Replace it in both, e.g.
+  with https://duckduckgo.com/?q=
+- The loading screen between tabs uses your spinning dorito; its length is the number 820
+  (milliseconds) near "timer=setTimeout".
+- Dorito shake strength: in the "shake" code, the number .55 near "d.vx-=ax*.55" controls how
+  hard shaking throws the doritos (higher = wilder).
+
+
+9. IF SOMETHING BREAKS
+----------------------
+- Blank page or nothing opens: a comma or quote in script.js is probably missing. Every
+  entry in a list needs a comma after it except the last one. Undo your last edit and try again.
+- A picture doesn't show: check the file name (capitals and extension) and the folder.
+- Changes don't show up: wait a minute, then hard refresh with Ctrl+Shift+R.
+- The video doesn't start: click the window or tab once, since browsers block sound until
+  you interact with the page.
+- Google can't be shown inside a window (it refuses), which is why searches open in a new tab.

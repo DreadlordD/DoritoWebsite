@@ -3,7 +3,7 @@
    Put files in the media folder, add a line here, then use the
    nickname as an app's icon or in a gallery / video / shake tab.
    =============================================================== */
-const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png"};
+const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png"};
 
 /* ===============================================================
    YOUR APPS. Add one object here to add an icon + popup.
@@ -26,14 +26,22 @@ const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon
         'gallery'-> folders:[{name:'Pictures', folder:'media/gallery/pictures/', images:['a.png']}]  (see GALLERY HOW-TO below)
    One tab = no tab strip is shown.
    =============================================================== */
+/* UPDATE LOG: write your news here. While this text is not empty the Update Log window opens by default; empty it ('') and the window no longer opens by itself (its icon stays on the desktop). */
+const UPDATE_LOG="03/12/2026: Browser now saves whatever you left open and also I created a database and theres a simple anonymous little chatbox to make use of now. This is not local and routes through my dorito laptop :D";
 const APPS=[
-  {id:'browser',title:'Dorito OS Browser',icon:'browser',address:'dorito.net://HIIIII.html/',w:620,open:true,multi:true,wpos:[.81,.1],pos:[.432,.386],fw:.62,fh:.745,tabs:[
+  {id:'browser',title:'Dorito OS Browser',icon:'browser',address:'dorito.net://HIIIII.html/',w:620,open:true,multi:true,wpos:[.796,.151],pos:[.432,.386],fw:.571,fh:.742,tabs:[
     {label:'Search',template:'search'}
     ,{label:'TheZiver.com',template:'site',url:'https://theziver.com'}]},
-  {id:'plaza',title:'Plaza.one',label:'Plaza',icon:'plaza',address:'dorito.net://plaza.one',w:480,h:390,open:true,wpos:[.387,.334],fw:.314,fh:.383,pos:[.12,.62],tabs:[
+  {id:'plaza',title:'Plaza.one',label:'Plaza',icon:'plaza',address:'dorito.net://plaza.one',w:480,h:390,open:true,wpos:[.256,.026],fw:.244,fh:.361,pos:[.12,.62],tabs:[
     {label:'Plaza.one',template:'plaza',url:'https://plaza.one'}]},
-  {id:'console',title:'Console',icon:'cmd',address:'dorito.net://console',w:520,h:390,open:true,wpos:[.97,.04],pos:[.66,.56],tabs:[
+  {id:'console',title:'Console',icon:'cmd',address:'dorito.net://console',w:520,h:390,open:true,wpos:[.923,.032],fw:.202,fh:.299,pos:[.66,.56],tabs:[
     {label:'Console',template:'console'}]},
+  {id:'chat',title:'Dorito chat',icon:'chat',address:'dorito.net://chat',w:480,h:520,open:true,wpos:[.217,.45],fw:.187,fh:.4,pos:[.517,.386],tabs:[
+    {label:'Chat',template:'chat'}]},
+  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:380,open:!!UPDATE_LOG.trim(),wpos:[.56,.2],fw:.26,fh:.3,pos:[.347,.386],tabs:[
+    {label:'Updates',template:'update'}]},
+  {id:'reset',title:'Reset Settings',label:'Reset',icon:'reset',address:'dorito.net://reset',w:380,pos:[.012,.9],tabs:[
+    {label:'Reset',template:'reset'}]},
   {id:'dorito',title:'Spinning Dorito',icon:'dorito',address:'dorito.net://spinning',w:340,pos:[.32,.541],tabs:[
     {label:'Dorito',html:'<div class="c"><img src="media/SpinningDorito_pixel.gif" width="200" alt="Spinning dorito"></div>'}]},
   {id:'nugget',title:'Alone nugget (he is very lonely)',label:'Alone nugget',icon:'nugget',address:'dorito.net://alone-nugget',w:420,pos:[.641,.235],tabs:[
@@ -94,7 +102,7 @@ const APPS=[
 
       /* Folders below are managed by add_to_gallery.py. Do not edit between the AUTO-GALLERY markers
          by hand (you can, but the script rewrites that part). */
-    ].concat(/*AUTO-GALLERY-START*/[{"name": "Pictures", "folder": "media/gallery/pictures/", "images": [{"file": "SO-SAD.gif", "title": "SO SAD"}]}, {"name": "locator", "folder": "media/gallery/locator/", "images": [], "folders": [{"name": "casino", "folder": "media/gallery/locator/casino/", "images": [{"file": "CASINO_map1.png", "title": "CASINO map1"}, {"file": "CASINO_map2.png", "title": "CASINO map2"}, {"file": "CASINO_map2_rotated.png", "title": "CASINO map2 rotated"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/casino/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}]}]}, {"name": "ccc", "folder": "media/gallery/locator/ccc/", "images": [{"file": "CCC_map1.png", "title": "CCC map1"}, {"file": "CCC_map2_metro1.png", "title": "CCC map2 metro1"}, {"file": "CCC_map3_metro2.png", "title": "CCC map3 metro2"}, {"file": "CCC_map4.png", "title": "CCC map4"}], "folders": [{"name": "old-unused", "folder": "media/gallery/locator/ccc/old-unused/", "images": [{"file": "CCC_map1.png", "title": "CCC map1"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/ccc/old-unused/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}]}]}, {"name": "pics-new", "folder": "media/gallery/locator/ccc/pics-new/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}, {"file": "image_012.png", "title": "Image 012"}, {"file": "image_013.png", "title": "Image 013"}, {"file": "image_014.png", "title": "Image 014"}, {"file": "image_015.png", "title": "Image 015"}, {"file": "image_016.png", "title": "Image 016"}]}]}, {"name": "fishing-mall", "folder": "media/gallery/locator/fishing-mall/", "images": [{"file": "FishMall_map1.png", "title": "FishMall map1"}, {"file": "Fishmall_map2.png", "title": "Fishmall map2"}, {"file": "Fishmall_map3.png", "title": "Fishmall map3"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/fishing-mall/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}, {"file": "image_012.png", "title": "Image 012"}, {"file": "image_013.png", "title": "Image 013"}, {"file": "image_014.png", "title": "Image 014"}, {"file": "image_015.png", "title": "Image 015"}, {"file": "image_016.png", "title": "Image 016"}, {"file": "image_017.png", "title": "Image 017"}, {"file": "image_018.png", "title": "Image 018"}]}]}, {"name": "icons", "folder": "media/gallery/locator/icons/", "images": [{"file": "file_0b4f6a84-cf67-47ab-abd9-ee3ccb49c623.png", "title": "File 0b4f6a84 cf67 47ab abd9 ee3ccb49c623"}, {"file": "file_0b9bc2a9-287d-4e77-a983-e21027aec03d.png", "title": "File 0b9bc2a9 287d 4e77 a983 e21027aec03d"}, {"file": "file_8b13a8a8-6d6c-4334-a759-f2a95226e347.png", "title": "File 8b13a8a8 6d6c 4334 a759 f2a95226e347"}, {"file": "file_8dd4c64f-8277-4615-949e-465866060d90.png", "title": "File 8dd4c64f 8277 4615 949e 465866060d90"}, {"file": "file_61ecf72c-6600-4498-b870-bafea83dbaeb.png", "title": "File 61ecf72c 6600 4498 b870 bafea83dbaeb"}, {"file": "file_75ada3be-ce68-4085-b2f5-e63127b0e7f3.png", "title": "File 75ada3be ce68 4085 b2f5 e63127b0e7f3"}, {"file": "file_abe23697-af9c-495f-84cb-45a3f5854d86.png", "title": "File abe23697 af9c 495f 84cb 45a3f5854d86"}, {"file": "file_af55ffa6-0b76-4ab1-a6ac-95566b92f59c.png", "title": "File af55ffa6 0b76 4ab1 a6ac 95566b92f59c"}]}, {"name": "luxury-trash", "folder": "media/gallery/locator/luxury-trash/", "images": [{"file": "LuxTrashMap1.png", "title": "LuxTrashMap1"}, {"file": "LuxTrashMap1_Underground.png", "title": "LuxTrashMap1 Underground"}, {"file": "LuxTrashMap_2.png", "title": "LuxTrashMap 2"}, {"file": "LuxuryTrashMap2.png", "title": "LuxuryTrashMap2"}, {"file": "LuxuryTrashMap3.png", "title": "LuxuryTrashMap3"}, {"file": "LuxuryTrashMap4.png", "title": "LuxuryTrashMap4"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/luxury-trash/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}, {"file": "image_012.png", "title": "Image 012"}, {"file": "image_013.png", "title": "Image 013"}, {"file": "image_014.png", "title": "Image 014"}, {"file": "image_015.png", "title": "Image 015"}, {"file": "image_016.png", "title": "Image 016"}, {"file": "image_017.png", "title": "Image 017"}]}]}, {"name": "retrocubic-nexus", "folder": "media/gallery/locator/retrocubic-nexus/", "images": [{"file": "RetrocubicMap_1.png", "title": "RetrocubicMap 1"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/retrocubic-nexus/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}, {"file": "image_012.png", "title": "Image 012"}, {"file": "image_013.png", "title": "Image 013"}, {"file": "image_014.png", "title": "Image 014"}, {"file": "image_015.png", "title": "Image 015"}, {"file": "image_016.png", "title": "Image 016"}]}]}, {"name": "snowfall-city", "folder": "media/gallery/locator/snowfall-city/", "images": [{"file": "SnowfallCity_map1.png", "title": "SnowfallCity map1"}, {"file": "SnowfallCity_map2.png", "title": "SnowfallCity map2"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/snowfall-city/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}, {"file": "image_012.png", "title": "Image 012"}, {"file": "image_013.png", "title": "Image 013"}, {"file": "image_014.png", "title": "Image 014"}, {"file": "image_015.png", "title": "Image 015"}, {"file": "image_016.png", "title": "Image 016"}, {"file": "image_017.png", "title": "Image 017"}, {"file": "image_018.png", "title": "Image 018"}, {"file": "image_019.png", "title": "Image 019"}, {"file": "image_020.png", "title": "Image 020"}, {"file": "image_021.png", "title": "Image 021"}, {"file": "image_022.png", "title": "Image 022"}, {"file": "image_023.png", "title": "Image 023"}, {"file": "image_024.png", "title": "Image 024"}, {"file": "image_025.png", "title": "Image 025"}, {"file": "image_026.png", "title": "Image 026"}, {"file": "image_027.png", "title": "Image 027"}, {"file": "image_028.png", "title": "Image 028"}]}]}, {"name": "the-lost-fih", "folder": "media/gallery/locator/the-lost-fih/", "images": [{"file": "LostFih_map1.png", "title": "LostFih map1"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/the-lost-fih/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}]}]}, {"name": "yes", "folder": "media/gallery/locator/yes/", "images": [{"file": "YES_map1.png", "title": "YES map1"}], "folders": [{"name": "pics", "folder": "media/gallery/locator/yes/pics/", "images": [{"file": "image_000.png", "title": "Image 000"}, {"file": "image_001.png", "title": "Image 001"}, {"file": "image_002.png", "title": "Image 002"}, {"file": "image_003.png", "title": "Image 003"}, {"file": "image_004.png", "title": "Image 004"}, {"file": "image_005.png", "title": "Image 005"}, {"file": "image_006.png", "title": "Image 006"}, {"file": "image_007.png", "title": "Image 007"}, {"file": "image_008.png", "title": "Image 008"}, {"file": "image_009.png", "title": "Image 009"}, {"file": "image_010.png", "title": "Image 010"}, {"file": "image_011.png", "title": "Image 011"}, {"file": "image_012.png", "title": "Image 012"}, {"file": "image_013.png", "title": "Image 013"}, {"file": "image_014.png", "title": "Image 014"}, {"file": "image_015.png", "title": "Image 015"}, {"file": "image_016.png", "title": "Image 016"}, {"file": "image_017.png", "title": "Image 017"}, {"file": "image_018.png", "title": "Image 018"}, {"file": "image_019.png", "title": "Image 019"}, {"file": "image_020.png", "title": "Image 020"}, {"file": "image_021.png", "title": "Image 021"}, {"file": "image_022.png", "title": "Image 022"}]}]}]}]/*AUTO-GALLERY-END*/)}
+    ].concat(/*AUTO-GALLERY-START*/[{"name": "Pictures", "folder": "media/gallery/pictures/", "images": []}]/*AUTO-GALLERY-END*/)}
   ]}
 ];
 
@@ -103,7 +111,8 @@ const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e},
 let z=10,count=0;
 /* the Console program: one line per thing you do ("Click -> 'Gallery'", "Opening -> 'Gallery'", "Viewing -> 'a.png'") */
 const CLOGS=[],CSINK=[];
-function LOG(kind,what){const line=kind+' -> '+what;CLOGS.push(line);if(CLOGS.length>200)CLOGS.shift();CSINK.forEach(f=>f(line))}
+let QUIET=false;
+function LOG(kind,what){if(QUIET)return;const line=kind+' -> '+what;CLOGS.push(line);if(CLOGS.length>200)CLOGS.shift();CSINK.forEach(f=>f(line))}
 const Q=t=>"'"+t+"'";
 const fmtBytes=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||t.closest('.cpage,.cclear'))return;
@@ -125,13 +134,81 @@ function resultsView(x,q,back){
   bar.append(...(back?[bk]:[]),qi,nt);d.append(bar,fr);
   if(innerWidth>=700&&!w._restore){const p={l:w.style.left,t:w.style.top,w:w.style.width,h:w.style.height},W=Math.max(w.offsetWidth,Math.min(innerWidth-24,1000)),H=Math.max(w.offsetHeight,Math.min(innerHeight-24,700));
     w.style.width=W+'px';w.style.height=H+'px';if(W>w.offsetWidth||H>w.offsetHeight){w.style.left=Math.max(6,(innerWidth-W)/2)+'px';w.style.top=Math.max(6,(innerHeight-H)/2)+'px'}
-    w._restore=()=>{w.style.width=p.w;w.style.height=p.h;w.style.left=p.l;w.style.top=p.t;w._restore=null}}
+    w._prev=p;w._restore=()=>{w.style.width=p.w;w.style.height=p.h;w.style.left=p.l;w.style.top=p.t;w._restore=null;w._prev=null}}
   x.view.classList.add('sv');front(w);
   bk.onclick=()=>{LOG('Closing',"'search results'");x.view.classList.remove('sv');if(w._restore)w._restore();if(back)back()};
   qi.onkeydown=e=>{if(e.key==='Enter'&&qi.value.trim())go(qi.value.trim())};
   go(q);return d}
 const TEMPLATES={
   site:(t,x)=>resultsView(x,t.url,null),
+  /* CHATROOM. This is only the window. The functions that talk to your API are in chat.js (DoritoChat.send / DoritoChat.fetchNew),
+     and the database code is in chat_api.py on your laptop. */
+  chat:(t,x)=>{
+    const d=el('div','sres media chat'),top=el('div','chtop'),who=el('span'),chg=el('button','btn'),list=el('div','chlist'),stat=el('div','chstat'),form=el('form','chform'),inp=el('input'),sb=el('button','btn'),online=el('div','chonline'),joinbox=el('form','chjoin');
+    let nick='',lastId=0,timer=0,polling=false,ptimer=0;
+    let last='';try{last=localStorage.getItem('dorito-chat-nick')||''}catch(e){} /* the nickname used last time: offered again, but never joined automatically */
+    inp.maxLength=500;inp.placeholder='Type a message...';inp.autocomplete='off';inp.setAttribute('aria-label','Message');
+    sb.type='submit';sb.textContent='Send';chg.type='button';chg.textContent='Change name';
+    online.hidden=true;top.append(who,chg);form.append(inp,sb);d.append(top,online,joinbox,list,stat,form);
+    /* the nickname box. It sits ABOVE the live chat, so people can lurk and read along without joining */
+    const jr=el('div','chjr'),ji=el('input'),jb=el('button','btn');
+    ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);joinbox.append(jr);joinbox.hidden=true;x.view.classList.add('sv');
+    const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
+    /* every nickname gets its own colour, worked out from the name itself (capitals ignored), so it is the same for everyone */
+    const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+      h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
+    const nameSpan=n=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);return sp};
+    const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
+    const add=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
+      const nm=nameSpan(r.nickname),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
+      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.append(h,b);list.appendChild(e)};
+    const remark=()=>list.querySelectorAll('.cme').forEach(e=>e.classList.toggle('mine',!!nick&&e.dataset.nick===nick.toLowerCase())); /* re-mark which messages are yours after joining or renaming */
+    const tick=async()=>{ /* ask the server for anything newer than lastId, then ask again in a moment */
+      if(!d.isConnected||polling)return;polling=true;let wait=window.DoritoChat.POLL_MS; /* runs for lurkers too: reading needs no nickname */
+      try{const rows=await window.DoritoChat.fetchNew(lastId);const stick=near();
+        rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id}});if(rows.length&&stick)list.scrollTop=list.scrollHeight;say('')}
+      catch(err){say(err.message||'Could not reach the chat right now.',true);wait=6000}
+      polling=false;if(d.isConnected)timer=setTimeout(tick,document.hidden?10000:wait)};
+    /* WHO IS ONLINE: every few seconds we tell the server "I am here" and it answers with everybody seen recently (see ping in chat.js) */
+    const showOnline=people=>{online.replaceChildren();
+      const lab=el('span');lab.textContent='Online ('+people.length+'): ';online.appendChild(lab);
+      people.forEach((p,i)=>{if(i)online.appendChild(document.createTextNode(', '));online.appendChild(nameSpan(p.nickname))});online.hidden=false};
+    const pulse=async()=>{
+      if(!d.isConnected||!nick)return;let wait=window.DoritoChat.PING_MS||8000;
+      try{showOnline(await window.DoritoChat.ping(nick))}
+      catch(err){
+        if(err.status===409){ask();say(err.message,true);return} /* somebody else took our nickname while we were away */
+        if(err.status===429)wait=3000; /* just too quick: try again soon, keep the bar */
+        else{online.hidden=true;wait=20000} /* presence is optional: if the server cannot do it yet, just hide the bar */}
+      if(d.isConnected&&nick)ptimer=setTimeout(pulse,document.hidden?20000:wait)};
+    const enter=people=>{clearTimeout(ptimer);top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';who.append('You are: ',nameSpan(nick));
+      if(people){showOnline(people);ptimer=setTimeout(pulse,window.DoritoChat.PING_MS||8000)}else pulse(); /* the join check already returned the online list: use it, ping again later */
+      inp.disabled=sb.disabled=false;inp.placeholder='Type a message...';list.scrollTop=list.scrollHeight;inp.focus()};
+    const ask=()=>{clearTimeout(ptimer);top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
+    joinbox.onsubmit=async e=>{e.preventDefault();const v=ji.value.trim();
+      if(!/^[A-Za-z0-9_\- ]{1,20}$/.test(v)){say('Use 1-20 letters, numbers, spaces, _ or -',true);return}
+      jb.disabled=true;
+      let people=null;
+      try{people=await window.DoritoChat.ping(v)} /* asks the server: is this nickname free? (409 = somebody else is using it right now) */
+      catch(err){if(err.status===409){say(err.message,true);jb.disabled=false;ji.focus();return}} /* any other error: presence is not available, let them in anyway */
+      jb.disabled=false;nick=v;try{localStorage.setItem('dorito-chat-nick',nick)}catch(_){}LOG('Chat',Q('joined as '+nick));say('');enter(people)};
+    chg.onclick=()=>{LOG('Chat',Q('changing name'));ask()};
+    form.onsubmit=async e=>{e.preventDefault();const text=inp.value.trim();if(!nick||!text)return;sb.disabled=true;
+      try{await window.DoritoChat.send(nick,text);LOG('Chat',Q('sent a message'));inp.value='';if(!polling){clearTimeout(timer);tick()}}
+      catch(err){if(err.status===409){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
+    const start=()=>{if(!d.isConnected)return; /* skipped for the throw-away measuring copy made at start-up */
+      say('Loading\u2026');tick();ask();if(last)ji.value=last};
+    const ready=window.DoritoChat?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='chat.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(start,0)).catch(()=>say('Could not load chat.js - is it in the same folder as index.html?',true));
+    return d},
+  update:(t,x)=>{const d=el('div','page'),h=el('h2'),p=el('p');h.textContent='Update log';p.textContent=UPDATE_LOG.trim()||'Nothing new right now.';p.style.maxWidth='none';d.append(h,p);return d},
+  reset:(t,x)=>{const d=el('div','page'),h=el('h2'),p=el('p'),b=el('button','btn rbtn');
+    h.textContent='Reset settings';p.textContent='Reset the websites saved cache; opened programs, program positions, tabs and window sizes';
+    b.textContent='Reset?';b.type='button';
+    b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Reset? confirm? LIKE REALLY SURE?';setTimeout(()=>{b.dataset.sure='';b.textContent='Reset?'},4000);return}
+      restoring=true;clearTimeout(saveTimer);try{localStorage.removeItem(LAYOUT_KEY);localStorage.removeItem('dorito-icons-2')}catch(e){}
+      LOG('Reset','saved settings cleared');location.href=location.pathname};
+    d.append(h,p,b);return d},
   plaza:(t,x)=>{const d=el('div','sres media'),bar=el('div','sbar'),nt=el('a','btn'),fr=el('iframe');
     nt.textContent='Open '+tabName(t.url)+' in a new tab';nt.href=t.url;nt.target='_blank';nt.rel='noopener';nt.title='Opens the real site in your browser (not on this website)';
     fr.title=t.label||'Player';fr.setAttribute('allow','autoplay; encrypted-media; fullscreen');
@@ -269,11 +346,15 @@ const TEMPLATES={
 
 /* desktop icons: drag them anywhere; positions are remembered */
 const ROW=142,COL=124;
-const REMEMBER=false; /* true = each visitor's dragged icon positions are remembered; false = icons return to your pos:[x,y] formation every time the site opens */
+const SAVE_LAYOUT=true;      /* true = every visitor's browser remembers open programs, positions, sizes, tabs and icon positions; false = the site always opens the way you set it up below */
+const LAYOUT_VERSION=3;     /* CHANGE THIS NUMBER (2, 3, ...) after you change the default layout, so everybody's old saved layout is dropped and they see your new one */
+const LAYOUT_KEY='dorito-layout';
+if(/[?&]reset\b/.test(location.search)){try{localStorage.removeItem(LAYOUT_KEY);localStorage.removeItem('dorito-icons-2')}catch(e){}} /* index.html?reset wipes the saved layout */
+const REMEMBER=SAVE_LAYOUT; /* icon positions follow the same switch */
 let saved={};if(REMEMBER){try{saved=JSON.parse(localStorage.getItem('dorito-icons-2')||'{}')}catch(e){}}
 const rows=Math.max(1,Math.floor((innerHeight-24)/ROW));
 APPS.forEach((a,i)=>{
-  const c=el('div','cell'),b=el('button','icon');b.type='button';b.innerHTML='<img alt=""><span></span>';
+  const c=el('div','cell'),b=el('button','icon'+(a.id==='chat'?' hot':a.id==='reset'?' dred':''));b.type='button';b.innerHTML='<img alt=""><span></span>';
   b.firstChild.src=MEDIA[a.icon];b.lastChild.textContent=a.label||a.title;c.appendChild(b);
   const place=(x,y)=>{c.style.left=Math.max(0,Math.min(innerWidth-104,x))+'px';c.style.top=Math.max(0,Math.min(innerHeight-122,y))+'px'};
   const p=saved[a.id]||(a.pos&&innerWidth>=700?{x:a.pos[0]*innerWidth,y:a.pos[1]*innerHeight}:{x:12+Math.floor(i/rows)*COL,y:18+(i%rows)*ROW});place(p.x,p.y);
@@ -289,12 +370,12 @@ APPS.forEach((a,i)=>{
   box.appendChild(c);
 });
 
-function front(w){document.querySelectorAll('.win').forEach(x=>x.classList.remove('top'));w.classList.add('top');w.style.zIndex=++z}
+function front(w){document.querySelectorAll('.win').forEach(x=>x.classList.remove('top'));w.classList.add('top');w.style.zIndex=++z;saveSoon()}
 
 function launch(a){
   if(wins[a.id]){const o=wins[a.id];LOG('Focus',Q(a.title));if(o._dockTab&&wins.browser){front(wins.browser);o._dockTab.sel()}else front(o);return}
   LOG('Opening',Q(a.title));
-  const w=el('div','win');
+  const w=el('div','win'+(a.id==='reset'?' redwin':a.id==='update'?' orangewin':''));
   w.innerHTML='<div class="tb"><img alt=""><b></b><button class="btn x" type="button" aria-label="Close">X</button></div><div class="addr"><span>Address:</span><input class="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address"></div><div class="tabs" role="tablist"></div><div class="view"><div class="load"><img alt="" src="'+MEDIA.dorito+'"><div>Loading\u2026</div><div class="bar"><u></u></div></div><div class="pg"></div></div><div class="stat"><span class="stt"></span><span>Dorito OS</span><span class="ex"></span><i class="grip" title="Resize"></i></div>';
   let curTab;const $=s=>w.querySelector(s),pg=$('.pg'),load=$('.load'),st=$('.stt'),tabsEl=$('.tabs');
   $('.tb img').src=MEDIA[a.icon];$('.tb b').textContent=a.title;const url=$('.url'),home=a.address||'dorito.net://';url.value=home;
@@ -321,7 +402,7 @@ function launch(a){
   const pgx=el('div','pgx');pgx.hidden=true;$('.view').appendChild(pgx);const dyn=[];
   const pick=b=>[...tabsEl.querySelectorAll('.tab')].forEach(c=>c.setAttribute('aria-selected',c===b));
   const show=t=>{curTab=t;pg.hidden=false;pgx.hidden=true;if(w._restore)w._restore();clearTimeout(timer);ctx.view.classList.remove('flush','galv','sv');ctx.view.style.minHeight='';ctx.ex.replaceChildren();load.classList.remove('on');void load.offsetWidth;load.classList.add('on');pg.innerHTML='';$('.view').scrollTop=0;st.textContent='Loading '+t.label+'\u2026';
-    timer=setTimeout(()=>{load.classList.remove('on');st.textContent='';st.classList.remove('gsize');pg.appendChild((TEMPLATES[t.template||'html']||TEMPLATES.html)(t,ctx));fit()},820)};
+    saveSoon();timer=setTimeout(()=>{load.classList.remove('on');st.textContent='';st.classList.remove('gsize');pg.appendChild((TEMPLATES[t.template||'html']||TEMPLATES.html)(t,ctx));fit()},820)};
   /* DRAG TABS OUT: pull a tab away from the strip and it becomes its own window (a window can be dragged back onto the strip to become a tab) */
   const dragTab=(btn,onOut)=>btn.addEventListener('pointerdown',e=>{
     if(e.button||e.target.closest('.tx'))return;const sx=e.clientX,sy=e.clientY;let ghost=null;try{btn.setPointerCapture(e.pointerId)}catch(_){}
@@ -338,9 +419,9 @@ function launch(a){
     if(a.multi)dragTab(b,(x,y)=>{const all=[...tabsEl.querySelectorAll('.tab:not(.plus)')];if(all.length<2)return;const was=b.getAttribute('aria-selected')==='true';b.remove();if(was)all.find(c=>c!==b).click();LOG('Tab out',Q(t.label));spawn(t,x,y)})});
   if(a.multi&&a.tabs.length>1){tabsEl.classList.add('multi'); /* extra tabs: a + button; every new tab is its own Dorito Search and keeps its results while you switch */
     const plus=el('button','tab plus');plus.type='button';plus.textContent='+ New tab';plus.title='Open a new tab';plus.setAttribute('aria-label','New tab');let active=null;
-    const select=tb=>{active=tb;pick(tb.btn);clearTimeout(timer);load.classList.remove('on');st.textContent='';ctx.ex.replaceChildren();pg.hidden=true;pgx.hidden=false;dyn.forEach(d=>d.pane.hidden=d!==tb);w._pane=tb.pane;ctx.view.classList.toggle('sv',!!tb.pane.querySelector('.sres')||!!tb.aw);fit()};
+    const select=tb=>{saveSoon();active=tb;pick(tb.btn);clearTimeout(timer);load.classList.remove('on');st.textContent='';ctx.ex.replaceChildren();pg.hidden=true;pgx.hidden=false;dyn.forEach(d=>d.pane.hidden=d!==tb);w._pane=tb.pane;ctx.view.classList.toggle('sv',!!tb.pane.querySelector('.sres')||!!tb.aw);fit()};
     const close=tb=>{LOG('Closing tab',Q(tb.lab.textContent));if(tb.aw){tb.aw._docked=false;tb.aw._dockTab=null;tb.aw.querySelector('.x').click()}const i=dyn.indexOf(tb);dyn.splice(i,1);tb.btn.remove();tb.pane.remove();if(active===tb){active=null;if(dyn.length)select(dyn[dyn.length-1]);else tabsEl.querySelector('.tab').click()}};
-    const newTab=q=>{const tb={btn:el('button','tab'),pane:el('div','pane'),lab:el('span'),x:el('span','tx')};tb.btn.type='button';tb.btn.role='tab';tb.lab.textContent=q?tabName(q).slice(0,10):'New';tb.x.textContent='\u00d7';tb.x.title='Close tab';tb.btn.append(tb.lab,tb.x);
+    const newTab=q=>{const tb={btn:el('button','tab'),pane:el('div','pane'),lab:el('span'),x:el('span','tx')};tb.btn._dyn=1;tb.btn.type='button';tb.btn.role='tab';tb.lab.textContent=q?tabName(q).slice(0,10):'New';tb.x.textContent='\u00d7';tb.x.title='Close tab';tb.btn.append(tb.lab,tb.x);
       const c2=Object.assign({},ctx,{title:v=>{tb.lab.textContent=tabName(v).slice(0,10)}}),home=()=>TEMPLATES.search({},c2);
       tb.pane.appendChild(q?resultsView(c2,q,()=>{tb.pane.replaceChildren(home());fit()}):home());
       tb.btn.onclick=e=>{if(e.target===tb.x)close(tb);else{LOG('Tab',Q(tb.lab.textContent));select(tb)}};
@@ -351,12 +432,15 @@ function launch(a){
       if(active===tb){active=null;if(dyn.length)select(dyn[dyn.length-1]);else(tabsEl.querySelector('.tab:not(.plus)')||plus).click()}LOG('Window out',Q(aw._app.title))};
     const popDyn=(tb,x,y)=>{if(tb.aw){undock(tb,x,y);return}const fr=tb.pane.querySelector('iframe'),src=fr&&fr.getAttribute('src'),nm=tb.lab.textContent;close(tb);spawn(src?{label:nm,template:'site',url:src}:{label:'Search',template:'search'},x,y)};
     w._dock=aw=>{if(aw._docked||aw===w)return;const p=aw._parts,wrap=el('div','dockwrap'),tb={btn:el('button','tab'),pane:el('div','pane'),lab:el('span'),x:el('span','tx'),aw};
-      tb.btn.type='button';tb.btn.role='tab';tb.lab.textContent=String(aw._app.label||aw._app.title).slice(0,14);tb.x.textContent='\u00d7';tb.x.title='Close';tb.btn.append(tb.lab,tb.x);
+      tb.btn._dyn=1;tb.btn.type='button';tb.btn.role='tab';tb.lab.textContent=String(aw._app.label||aw._app.title).slice(0,14);tb.x.textContent='\u00d7';tb.x.title='Close';tb.btn.append(tb.lab,tb.x);
       wrap.append(p.tabs,p.view,p.stat);tb.pane.appendChild(wrap);aw.style.display='none';aw._docked=true;aw._dockTab=tb;tb.sel=()=>select(tb);
       tb.btn.onclick=e=>{if(e.target===tb.x)close(tb);else{LOG('Tab',Q(tb.lab.textContent));select(tb)}};
       dragTab(tb.btn,(x,y)=>undock(tb,x,y));
       dyn.push(tb);tabsEl.insertBefore(tb.btn,plus);pgx.appendChild(tb.pane);select(tb);front(w);LOG('Window in',Q(aw._app.title))};
     w._tabsEl=tabsEl;
+    /* what a saved layout needs to remember about this window's tabs */
+    w._state=()=>({fixed:[...tabsEl.querySelectorAll(':scope>.tab:not(.plus)')].filter(b=>!b._dyn).map(b=>b.textContent),
+      dyn:dyn.map(tb=>{if(tb.aw)return{k:'dock',id:tb.aw._app.id};const fr=tb.pane.querySelector('iframe');return{k:'new',url:fr&&fr.getAttribute('src')||''}})});
     plus.onclick=()=>newTab('');tabsEl.appendChild(plus);w._newTab=newTab}
   if(a.fw&&innerWidth>=700){ /* open big: measure the normal size first so the content can scale up from it */
     pg.appendChild((TEMPLATES[a.tabs[0].template||'html']||TEMPLATES.html)(a.tabs[0],ctx));
@@ -364,7 +448,7 @@ function launch(a){
     const BW=Math.min(innerWidth-12,Math.round(a.fw*innerWidth)),BH=Math.min(innerHeight-12,Math.round((a.fh||a.fw)*innerHeight));
     w.style.width=BW+'px';w.style.height=BH+'px';w.style.left=(a.wpos?Math.max(6,Math.min(innerWidth-BW-6,Math.round(a.wpos[0]*innerWidth-BW))):Math.round((innerWidth-BW)/2))+'px';w.style.top=(a.wpos?Math.max(6,Math.min(innerHeight-BH-6,Math.round(a.wpos[1]*innerHeight))):Math.round((innerHeight-BH)/2))+'px';w._user=1;w.classList.add('sized')}
   show(a.tabs[0]);
-  $('.x').onclick=()=>{LOG('Closing',Q(a.title));clearTimeout(timer);w.remove();delete wins[a.id]};
+  $('.x').onclick=()=>{LOG('Closing',Q(a.title));clearTimeout(timer);w.remove();delete wins[a.id];saveSoon()};
   ['nw','ne','sw'].forEach(d=>{const h=el('i','rz '+d);h.dataset.dir=d;w.appendChild(h)});
   $('.grip').dataset.dir='se';
   w.querySelectorAll('.rz,.grip').forEach(h=>h.addEventListener('pointerdown',e=>{
@@ -374,14 +458,53 @@ function launch(a){
       if(d.includes('w')){const nw=Math.max(260,Math.min(r.right,r.width-dx));w.style.width=nw+'px';w.style.left=(r.right-nw)+'px'}
       if(d.includes('s'))w.style.height=Math.max(200,Math.min(innerHeight-r.top-2,r.height+dy))+'px';
       if(d.includes('n')){const nh=Math.max(200,Math.min(r.bottom,r.height-dy));w.style.height=nh+'px';w.style.top=(r.bottom-nh)+'px'}};
-    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)}));
+    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);saveSoon()};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)}));
   const tb=$('.tb');tb.addEventListener('pointerdown',e=>{
     if(e.target.closest('button'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;tb.setPointerCapture(e.pointerId);
     const zone=v=>{const b=wins.browser;if(!b||!b._dock||b===w||b.style.display==='none')return null;const z=b._tabsEl.getBoundingClientRect();return v.clientX>=z.left&&v.clientX<=z.right&&v.clientY>=z.top-8&&v.clientY<=z.bottom+8?b:null};
     const mv=v=>{w.style.left=Math.max(-r.width+80,Math.min(innerWidth-80,v.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-30,v.clientY-dy))+'px';
       const b=wins.browser;if(b&&b._tabsEl)b._tabsEl.classList.toggle('dropzone',!!zone(v))};
-    const up=v=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up);const b=zone(v);if(wins.browser&&wins.browser._tabsEl)wins.browser._tabsEl.classList.remove('dropzone');if(b)b._dock(w)};tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up)});
+    const up=v=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up);const b=zone(v);if(wins.browser&&wins.browser._tabsEl)wins.browser._tabsEl.classList.remove('dropzone');if(b)b._dock(w);saveSoon()};tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up)});
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'){const t=document.querySelector('.win.top .x');if(t)t.click()}});
 
-APPS.filter(a=>a.open).forEach(launch); /* the Dorito OS Browser opens first */
+/* ===================== REMEMBER THE LAYOUT =====================
+   Every visitor's browser remembers: which programs are open, where, how big, which tab is selected,
+   which tabs the browser has (including programs docked into it) and the icon positions.
+   Settings are at the top of this block. Add  ?reset  to the address to wipe the saved layout.   */
+let saveTimer=0,lastSaved='',restoring=false;
+function selIndex(w){return [...w._parts.tabs.querySelectorAll(':scope>.tab:not(.plus)')].findIndex(b=>b.getAttribute('aria-selected')==='true')}
+function snapshot(){const iw=innerWidth,ih=innerHeight,px=v=>parseFloat(v)||0,list=[];
+  Object.keys(wins).forEach(id=>{const w=wins[id];if(!w||!w._app)return;
+    const r=w._prev||{l:w.style.left,t:w.style.top,w:w.style.width,h:w.style.height};
+    const e={id,z:+w.style.zIndex||0,rect:{l:px(r.l)/iw,t:px(r.t)/ih,w:px(r.w)/iw,h:px(r.h)/ih},sel:selIndex(w),docked:!!w._docked};
+    if(!APPS.some(x=>x.id===id))e.app=w._app; /* a window that was pulled out of a tab: remember what it shows */
+    if(w._state)e.bt=w._state();list.push(e)});
+  return{v:LAYOUT_VERSION,wins:list}}
+function saveNow(){if(!SAVE_LAYOUT||restoring||innerWidth<700)return;try{const j=JSON.stringify(snapshot());if(j!==lastSaved){localStorage.setItem(LAYOUT_KEY,j);lastSaved=j}}catch(e){}}
+function saveSoon(){if(!SAVE_LAYOUT||restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,400)}
+function applyRect(w,r){if(!r)return;const iw=innerWidth,ih=innerHeight,v=w.querySelector('.view');
+  if(!w._base)w._base={w:v.clientWidth,h:v.clientHeight}; /* the normal size, so the contents can scale from it */
+  if(r.w>.05)w.style.width=Math.min(iw-12,Math.round(r.w*iw))+'px';
+  if(r.h>.05){w.style.height=Math.min(ih-12,Math.round(r.h*ih))+'px';w._user=1;w.classList.add('sized')}
+  w.style.left=Math.max(0,Math.min(iw-80,Math.round(r.l*iw)))+'px';w.style.top=Math.max(0,Math.min(ih-30,Math.round(r.t*ih)))+'px'}
+function restoreLayout(){let L;try{L=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'null')}catch(e){L=null}
+  if(!L||L.v!==LAYOUT_VERSION||!Array.isArray(L.wins)||innerWidth<700)return false;
+  const done=[];
+  L.wins.slice().sort((a,b)=>a.z-b.z).forEach(e=>{const a=e.app||APPS.find(x=>x.id===e.id);if(!a)return;
+    launch(a);const w=wins[a.id];if(!w)return;applyRect(w,e.rect);done.push([w,e])});
+  QUIET=true;
+  done.forEach(([w,e])=>{if(!w._state||!e.bt)return; /* the browser: put its tabs back */
+    [...w._tabsEl.querySelectorAll(':scope>.tab:not(.plus)')].filter(b=>!b._dyn&&!e.bt.fixed.includes(b.textContent)).forEach(b=>b.remove());
+    e.bt.dyn.forEach(d=>{if(d.k==='dock'){if(wins[d.id])w._dock(wins[d.id])}else w._newTab(d.url||'')})});
+  done.forEach(([w,e])=>{const all=[...w._parts.tabs.querySelectorAll(':scope>.tab:not(.plus)')];if(all[e.sel]&&(e.sel>0||w._state))all[e.sel].click()});
+  QUIET=false;done.forEach(([w,e])=>{if(!e.docked)front(w)});
+  return true}
+if(SAVE_LAYOUT){
+  restoring=true;let ok=false;
+  try{ok=restoreLayout()}catch(err){console.error('layout restore failed',err);QUIET=false;
+    try{localStorage.removeItem(LAYOUT_KEY)}catch(_){}Object.keys(wins).forEach(id=>{try{wins[id].querySelector('.x').click()}catch(_){}})}
+  if(!ok){APPS.filter(a=>a.open).forEach(launch);if(wins.browser)front(wins.browser);if(wins.update)front(wins.update)} /* nothing saved yet: open the programs marked open:true */
+  restoring=false;saveNow();
+  setInterval(saveNow,4000);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+}else APPS.filter(a=>a.open).forEach(launch); /* the Dorito OS Browser opens first */
