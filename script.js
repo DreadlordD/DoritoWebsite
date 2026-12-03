@@ -144,12 +144,12 @@ const TEMPLATES={
   /* CHATROOM. This is only the window. The functions that talk to your API are in chat.js (DoritoChat.send / DoritoChat.fetchNew),
      and the database code is in chat_api.py on your laptop. */
   chat:(t,x)=>{
-    const d=el('div','sres media chat'),top=el('div','chtop'),who=el('span'),chg=el('button','btn'),list=el('div','chlist'),stat=el('div','chstat'),form=el('form','chform'),inp=el('input'),sb=el('button','btn'),online=el('div','chonline'),joinbox=el('form','chjoin');
+    const d=el('div','sres media chat'),top=el('div','chtop'),who=el('span'),chg=el('button','btn'),list=el('div','chlist'),stat=el('div','chstat'),form=el('form','chform'),inp=el('input'),sb=el('button','btn'),online=el('div','chonline'),foot=el('div','chfoot'),mute=el('button','btn chmute'),joinbox=el('form','chjoin');
     let nick='',lastId=0,timer=0,polling=false,ptimer=0;
     let last='';try{last=localStorage.getItem('dorito-chat-nick')||''}catch(e){} /* the nickname used last time: offered again, but never joined automatically */
     inp.maxLength=500;inp.placeholder='Type a message...';inp.autocomplete='off';inp.setAttribute('aria-label','Message');
     sb.type='submit';sb.textContent='Send';chg.type='button';chg.textContent='Change name';
-    online.hidden=true;top.append(who,chg);form.append(inp,sb);d.append(top,online,joinbox,list,stat,form);
+    online.hidden=true;top.append(who,chg);form.append(inp,sb);d.append(top,online,joinbox,list,stat,form,foot);
     /* the nickname box. It sits ABOVE the live chat, so people can lurk and read along without joining */
     const jr=el('div','chjr'),ji=el('input'),jb=el('button','btn');
     ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);joinbox.append(jr);joinbox.hidden=true;x.view.classList.add('sv');
@@ -158,6 +158,12 @@ const TEMPLATES={
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
       h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
     const nameSpan=n=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);return sp};
+    /* new-message sound: plays when somebody ELSE writes something while the chat is open (not for the history loaded at the start) */
+    const ding=new Audio('sfx/dorito_chat_notification_skype_edit.ogg');ding.volume=.4;let primed=false;
+    let muted=false;try{muted=localStorage.getItem('dorito-chat-muted')==='1'}catch(e){} /* the mute choice is remembered in this browser */
+    mute.type='button';const paintMute=()=>{mute.textContent=muted?'Notification sfx: off':'Notification sfx: on';mute.classList.toggle('off',muted);mute.title=muted?'Click to turn the message sound on':'Click to mute the message sound'};paintMute();foot.append(mute);
+    mute.onclick=()=>{muted=!muted;try{localStorage.setItem('dorito-chat-muted',muted?'1':'0')}catch(e){}paintMute();if(!muted)beep()};
+    const beep=()=>{if(muted)return;try{ding.currentTime=0;const p=ding.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}; /* browsers may block sound until you have clicked on the page once: then it just stays silent */
     const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
     const add=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
       const nm=nameSpan(r.nickname),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
@@ -166,7 +172,7 @@ const TEMPLATES={
     const tick=async()=>{ /* ask the server for anything newer than lastId, then ask again in a moment */
       if(!d.isConnected||polling)return;polling=true;let wait=window.DoritoChat.POLL_MS; /* runs for lurkers too: reading needs no nickname */
       try{const rows=await window.DoritoChat.fetchNew(lastId);const stick=near();
-        rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id}});if(rows.length&&stick)list.scrollTop=list.scrollHeight;say('')}
+        let heard=false;rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id;if(primed&&!(nick&&String(r.nickname).toLowerCase()===nick.toLowerCase()))heard=true}});if(heard)beep();primed=true;if(rows.length&&stick)list.scrollTop=list.scrollHeight;say('')}
       catch(err){say(err.message||'Could not reach the chat right now.',true);wait=6000}
       polling=false;if(d.isConnected)timer=setTimeout(tick,document.hidden?10000:wait)};
     /* WHO IS ONLINE: every few seconds we tell the server "I am here" and it answers with everybody seen recently (see ping in chat.js) */

@@ -231,3 +231,6 @@ img{image-rendering:pixelated}
 .win.orangewin .tab{background:#d9a070}.win.orangewin .tab[aria-selected=true]{background:#e8b98f}
 .win.orangewin .tb,.win.redwin .tb{color:#fff0d8}
 .win.orangewin .page p{font-size:19px}
+.chfoot{display:flex;justify-content:flex-end}
+.chmute{font-size:15px;padding:0 10px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer;white-space:nowrap}
+.chmute.off{color:#ff9a9a;border-color:#7a2a3a #4a1020 #4a1020}
