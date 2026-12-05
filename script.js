@@ -166,9 +166,12 @@ const TEMPLATES={
     /* every nickname gets its own colour, worked out from the name itself (capitals ignored), so it is the same for everyone */
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
       h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
-    const nameSpan=(n,anon)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);if(anon!==true&&anon!==false)return sp;
+    const RC={admin:['adminIcon','(Admin)','#ff4d4d'],creator:['creatorIcon','(Creator)','#e3a8ff']}; /* same icons and colours as the forum */
+    const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};const anon=i.anon;if(anon!==true&&anon!==false)return sp;
       const w=el('span');if(anon){const g=el('span','canon');g.textContent=' (anonymous)';w.append(sp,g)} /* anonymous nicknames get a grey (anonymous) next to them */
-      else{const im=el('img','cico');im.src=MEDIA.chat;im.alt='';w.append(im,sp)} /* account names get the Dorito chat icon */
+      else{const rc=RC[i.role],im=el('img','cico');im.src=MEDIA[rc?rc[0]:'chat'];im.alt='';w.append(im,sp); /* accounts: the Dorito chat icon (red for admins, purple for creators) */
+        if(rc){sp.style.color=rc[2];const tg=el('span','canon');tg.textContent=' '+rc[1];tg.style.color=rc[2];w.append(tg)}
+        if(/^#[0-9a-f]{6}$/i.test(i.color||''))sp.style.color=i.color} /* the colour they picked wins for the name */
       return w};
     /* new-message sound: plays when somebody ELSE writes something while the chat is open (not for the history loaded at the start) */
     const ding=new Audio('sfx/dorito_chat_notification_skype_edit.ogg');ding.volume=.4;let primed=false;
@@ -179,7 +182,7 @@ const TEMPLATES={
     const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
     const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp}; /* a faint dated line whenever a new day starts */
     const mk=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
-      const nm=nameSpan(r.nickname,r.anon),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
+      const nm=nameSpan(r.nickname,r),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
       e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.append(h,b);return e};
     const add=r=>{if(!oldest)oldest=r.message_id;const day=String(r.created).slice(0,10);if(day!==lastDay){lastDay=day;list.appendChild(sepFor(day))}list.appendChild(mk(r))};
     /* the button at the very top of the list: loads the day before the oldest one shown, keeping your scroll position */
@@ -202,7 +205,7 @@ const TEMPLATES={
     /* WHO IS ONLINE: every few seconds we tell the server "I am here" and it answers with everybody seen recently (see ping in chat.js) */
     const showOnline=people=>{online.replaceChildren();
       const lab=el('span');lab.textContent='Online ('+people.length+'): ';online.appendChild(lab);
-      people.forEach((p,i)=>{if(i)online.appendChild(document.createTextNode(', '));online.appendChild(nameSpan(p.nickname,p.anon))});online.hidden=false};
+      people.forEach((p,i)=>{if(i)online.appendChild(document.createTextNode(', '));online.appendChild(nameSpan(p.nickname,p))});online.hidden=false};
     const pulse=async()=>{
       if(!d.isConnected||!nick)return;let wait=window.DoritoChat.PING_MS||8000;
       try{showOnline(await window.DoritoChat.ping(nick))}
@@ -211,7 +214,7 @@ const TEMPLATES={
         if(err.status===429)wait=3000; /* just too quick: try again soon, keep the bar */
         else{online.hidden=true;wait=20000} /* presence is optional: if the server cannot do it yet, just hide the bar */}
       if(d.isConnected&&nick)ptimer=setTimeout(pulse,document.hidden?20000:wait)};
-    const enter=people=>{clearTimeout(ptimer);chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';who.append('You are: ',nameSpan(nick,!acctMode));
+    const enter=people=>{clearTimeout(ptimer);chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';{const A=window.DoritoAuth;who.append('You are: ',nameSpan(nick,acctMode?{anon:false,role:A&&A.role(),color:A&&A.color()}:{anon:true}))}
       if(people){showOnline(people);ptimer=setTimeout(pulse,window.DoritoChat.PING_MS||8000)}else pulse(); /* the join check already returned the online list: use it, ping again later */
       inp.disabled=sb.disabled=false;inp.placeholder='Type a message...';list.scrollTop=list.scrollHeight;inp.focus()};
     const paintJoin=()=>{const u=authName();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
