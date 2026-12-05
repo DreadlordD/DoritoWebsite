@@ -158,10 +158,10 @@ const TEMPLATES={
     let last='';try{last=localStorage.getItem('dorito-chat-nick')||''}catch(e){} /* the nickname used last time: offered again, but never joined automatically */
     inp.maxLength=500;inp.placeholder='Type a message...';inp.autocomplete='off';inp.setAttribute('aria-label','Message');
     sb.type='submit';sb.textContent='Send';chg.type='button';chg.textContent='Change name';
-    online.hidden=true;top.append(who,chg);form.append(inp,sb);d.append(top,online,joinbox,list,stat,form,foot);
+    online.hidden=true;const tbar=el('div','chbtns');tbar.append(chg);chg.classList.add('red');top.append(who,tbar);form.append(inp,sb);d.append(top,online,joinbox,list,stat,form,foot);
     /* the nickname box. It sits ABOVE the live chat, so people can lurk and read along without joining */
     const jr=el('div','chjr'),ji=el('input'),jb=el('button','btn');
-    ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);const ja=el('button','btn');ja.type='button';joinbox.append(ja,jr);joinbox.hidden=true;x.view.classList.add('sv');
+    ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);const ja=el('button','btn pink'),jar=el('div','chjar');ja.type='button';jar.append(ja);joinbox.append(jar,jr);joinbox.hidden=true;x.view.classList.add('sv');
     const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
     /* every nickname gets its own colour, worked out from the name itself (capitals ignored), so it is the same for everyone */
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
@@ -178,6 +178,12 @@ const TEMPLATES={
     let muted=false;try{muted=localStorage.getItem('dorito-chat-muted')==='1'}catch(e){} /* the mute choice is remembered in this browser */
     mute.type='button';const paintMute=()=>{mute.textContent=muted?'Notification sfx: off':'Notification sfx: on';mute.classList.toggle('off',muted);mute.title=muted?'Click to turn the message sound on':'Click to mute the message sound'};paintMute();foot.append(mute);
     mute.onclick=()=>{muted=!muted;try{localStorage.setItem('dorito-chat-muted',muted?'1':'0')}catch(e){}paintMute();if(!muted)beep()};
+    /* Username color: only when logged in. Opens the colour picker in place of the messages. */
+    const cb=el('button','btn chmute pink'),cbox=el('div','chcolorbox');cb.type='button';cb.hidden=true;cbox.hidden=true;jar.append(cb);d.insertBefore(cbox,list); /* the button lives next to "Join as ..." (and moves to the top bar once you are in the chat) */
+    const colorOpen=()=>!cbox.hidden;
+    const colorClose=()=>{cbox.hidden=true;cbox.replaceChildren();list.hidden=false;stat.hidden=false;form.hidden=false;d.classList.remove('pickcol');cb.textContent='Username color'};
+    cb.textContent='Username color';
+    cb.onclick=()=>{if(colorOpen()){colorClose();return}const bk=el('button','btn pink');bk.type='button';bk.textContent='Back to chat';bk.onclick=colorClose;cbox.replaceChildren(bk,colorPanel());cbox.hidden=false;list.hidden=true;stat.hidden=true;form.hidden=true;d.classList.add('pickcol')};
     const beep=()=>{if(muted)return;try{ding.currentTime=0;const p=ding.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}; /* browsers may block sound until you have clicked on the page once: then it just stays silent */
     const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
     const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp}; /* a faint dated line whenever a new day starts */
@@ -214,11 +220,11 @@ const TEMPLATES={
         if(err.status===429)wait=3000; /* just too quick: try again soon, keep the bar */
         else{online.hidden=true;wait=20000} /* presence is optional: if the server cannot do it yet, just hide the bar */}
       if(d.isConnected&&nick)ptimer=setTimeout(pulse,document.hidden?20000:wait)};
-    const enter=people=>{clearTimeout(ptimer);chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';{const A=window.DoritoAuth;who.append('You are: ',nameSpan(nick,acctMode?{anon:false,role:A&&A.role(),color:A&&A.color()}:{anon:true}))}
+    const enter=people=>{clearTimeout(ptimer);tbar.insertBefore(cb,chg); /* Username color, then the red Disconnect */chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';{const A=window.DoritoAuth;who.append('You are: ',nameSpan(nick,acctMode?{anon:false,role:A&&A.role(),color:A&&A.color()}:{anon:true}))}
       if(people){showOnline(people);ptimer=setTimeout(pulse,window.DoritoChat.PING_MS||8000)}else pulse(); /* the join check already returned the online list: use it, ping again later */
       inp.disabled=sb.disabled=false;inp.placeholder='Type a message...';list.scrollTop=list.scrollHeight;inp.focus()};
-    const paintJoin=()=>{const u=authName();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
-    const ask=()=>{clearTimeout(ptimer);acctMode=false;window.DoritoChat.acct=false;paintJoin();top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
+    const paintJoin=()=>{const u=authName();cb.hidden=!u;if(!u&&colorOpen())colorClose();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
+    const ask=()=>{clearTimeout(ptimer);jar.append(cb);acctMode=false;window.DoritoChat.acct=false;paintJoin();top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
     joinbox.onsubmit=async e=>{e.preventDefault();const v=ji.value.trim();
       if(!/^[A-Za-z0-9_\- ]{1,20}$/.test(v)){say('Use 1-20 letters, numbers, spaces, _ or -',true);return}
       jb.disabled=true;acctMode=false;window.DoritoChat.acct=false;
@@ -274,7 +280,7 @@ const TEMPLATES={
     /* the little "Forum topics" box: which forum you are in */
     const bx=el('div','fboards'),bt=el('div','fbtitle'),bMain=btn('Main forum',()=>setBoard('main')),bSug=btn('Suggestions',()=>setBoard('suggestions'));bt.textContent='Forum topics';bx.append(bt,bMain,bSug);
     const paintBoard=()=>{bMain.setAttribute('aria-pressed',String(board==='main'));bSug.setAttribute('aria-pressed',String(board==='suggestions'));ttl.textContent=board==='main'?'Dorito Forum':'Dorito Forum - Suggestions'};paintBoard();
-    const colB=btn('Display color (requires account)',()=>showColor());
+    const colB=btn('Username color',()=>showColor());colB.classList.add('pink');
     left.append(bx,btn('New topic',()=>showNew()),el('hr'),qin,el('hr'),btn('Any date',any),lab('From day'),d1,lab('To day'),d2,el('hr'),ui,btn('Search for user',()=>{const u=ui.value.trim();if(!u){ui.focus();return}showList({user:u})}));
     left.append(el('hr'),colB); /* the colour button sits at the very bottom */
     qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(byTopic,350)};qin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qt);byTopic()}};
@@ -361,7 +367,7 @@ const TEMPLATES={
         go.disabled=true;try{const r=await window.DoritoForum.newTopic({title:t1,body:b,anon:w.anon,nickname:w.nickname,board});addMine(r.post_id);LOG('Forum',Q('created a topic'));showTopic(r.id,1)}
         catch(err){say(err.message,true);go.disabled=false;right.scrollTop=0}}};
     const showColor=()=>{mode='color';openId=0;stopPoll();reset();
-      if(!(window.DoritoAuth&&window.DoritoAuth.user())){const n=el('div','fhint');n.textContent='Log in with the Account program to pick a display color.';right.append(n);return}
+      if(!(window.DoritoAuth&&window.DoritoAuth.user())){const n=el('div','fhint');n.textContent='Need an account';right.append(n);return}
       right.append(colorPanel());right.scrollTop=0};
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);stopPoll();return}idents.forEach(o=>o.sync())};
     const loadAnn=async()=>{const b=board;ann.hidden=true;try{const a=await window.DoritoForum.announcement(b);if(b!==board)return;if(a.message){ann.textContent='';const h=el('b'),p=el('div');h.textContent='ANNOUNCEMENT';p.textContent=a.message;ann.append(h,p);ann.hidden=false}}catch(e){}};
@@ -443,12 +449,12 @@ const TEMPLATES={
     extra.append(xt,ws,ei);
     bl.type=br.type=bh.type=ib.type=out.type='button';go.type='submit';bl.textContent='Log in';br.textContent='Create account';bh.textContent='How is data stored';ib.textContent='How is data stored';out.textContent='Log out';how.hidden=true;
     note.textContent='DM: MisterGerbelle on Discord if you forgot your account and/or need help.';
-    modes.append(bl,br,bh);form.append(ui,pw(pi),w2,extra,go);const cob=el('button','btn'),cop=el('div','accolor');cob.type='button';cob.textContent='Display color';cop.hidden=true;inbox.append(who,cpb,cob,out,lob,ib);d.append(modes,form,inbox,cpf,lof,cop,stat,note,how);x.view.classList.add('sv');
+    modes.append(bl,br,bh);form.append(ui,pw(pi),w2,extra,go);const cob=el('button','btn'),cop=el('div','accolor');cob.type='button';cob.textContent='Username color';cop.hidden=true;inbox.append(who,cpb,cob,out,lob,ib);d.append(modes,form,inbox,cpf,lof,cop,stat,note,how);x.view.classList.add('sv');
     const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
     /* one place decides what is visible: logged in or out, which tab, and whether the explanation is open */
     const view=()=>{if(!d.isConnected)return;const u=window.DoritoAuth?window.DoritoAuth.user():'',h=mode==='how';
       modes.hidden=!!u;form.hidden=note.hidden=!!u||h;inbox.hidden=!u;how.hidden=u?!howOpen:!h;ib.textContent=howOpen?'Hide explanation':'How is data stored';cpf.hidden=!u||!cpOpen;cpb.textContent=cpOpen?'Cancel password change':'Change password';lof.hidden=!u||!loOpen;lob.textContent=loOpen?'Cancel log out':'Log out all devices';
-      cop.hidden=!u||!coOpen;cob.textContent=coOpen?'Close color picker':'Display color';
+      cop.hidden=!u||!coOpen;cob.textContent=coOpen?'Close color picker':'Username color';
       if(u){who.textContent='';who.append('Logged in as ');const b=el('b');b.textContent=u;const c=window.DoritoAuth.color();if(c)b.style.color=c;who.append(b);say('')}};
     const setMode=m=>{mode=m;const reg=m==='register';bl.setAttribute('aria-pressed',String(m==='login'));br.setAttribute('aria-pressed',String(reg));bh.setAttribute('aria-pressed',String(m==='how'));w2.hidden=extra.hidden=!reg;
       pi.autocomplete=reg?'new-password':'current-password';go.textContent=reg?'Create account':'Log in';say('');view()};
