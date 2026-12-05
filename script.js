@@ -26,8 +26,8 @@ const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon
         'gallery'-> folders:[{name:'Pictures', folder:'media/gallery/pictures/', images:['a.png']}]  (see GALLERY HOW-TO below)
    One tab = no tab strip is shown.
    =============================================================== */
-/* UPDATE LOG: write your news here. While this text is not empty the Update Log window opens by default; empty it ('') and the window no longer opens by itself (its icon stays on the desktop). */
-const UPDATE_LOG="03/12/2026: Browser now saves whatever you left open and also I created a database and theres a simple anonymous little chatbox to make use of now. This is not local and routes through my dorito laptop :D";
+/* UPDATE LOG: write your news here, one line per update (\n starts a new line, newest first). While this text is not empty the Update Log window opens by default; empty it ('') and the window no longer opens by itself (its icon stays on the desktop). */
+const UPDATE_LOG="05/12/2026: Added accounts and a simple forum.\n03/12/2026: Browser now saves whatever you left open and also I created a database and theres a simple anonymous little chatbox to make use of now. This is not local and routes through my dorito laptop :D";
 const APPS=[
   {id:'browser',title:'Dorito OS Browser',icon:'browser',address:'dorito.net://HIIIII.html/',w:620,open:true,multi:true,wpos:[.796,.151],pos:[.432,.386],fw:.571,fh:.742,tabs:[
     {label:'Search',template:'search'}
@@ -418,7 +418,7 @@ const TEMPLATES={
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
     return d},
-  update:(t,x)=>{const d=el('div','page'),h=el('h2'),p=el('p');h.textContent='Update log';p.textContent=UPDATE_LOG.trim()||'Nothing new right now.';p.style.maxWidth='none';d.append(h,p);return d},
+  update:(t,x)=>{const d=el('div','page'),h=el('h2');h.textContent='Update log';d.append(h);(UPDATE_LOG.trim()||'Nothing new right now.').split('\n').forEach(t=>{const q=el('p');q.textContent=t;q.style.maxWidth='none';d.append(q)});return d},
   account:(t,x)=>{const d=el('div','sres media acct'),modes=el('div','acmodes'),bl=el('button','btn'),br=el('button','btn'),bh=el('button','btn'),how=howStored(),ib=el('button','btn'),cpb=el('button','btn'),cpf=el('form','acform accp'),c0=el('input'),c1=el('input'),c2=el('input'),cgo=el('button','btn'),lob=el('button','btn'),lof=el('form','acform accp'),l0=el('input'),lgo=el('button','btn'),lnote=el('div','acnote'),
       form=el('form','acform'),ui=el('input'),pi=el('input'),p2=el('input'),si=el('input'),ei=el('input'),xt=el('div','acxt'),extra=el('div','acextra'),go=el('button','btn'),
       stat=el('div','acstat'),note=el('div','acnote'),inbox=el('div','acin'),who=el('div','acwho'),out=el('button','btn');
