@@ -3,7 +3,7 @@
    Put files in the media folder, add a line here, then use the
    nickname as an app's icon or in a gallery / video / shake tab.
    =============================================================== */
-const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png"};
+const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",logIcon:"media/Dorito_log.png",adminIcon:"media/Dorito_admin.png",creatorIcon:"media/Dorito_creator.png",forum:"media/Dorito_forum.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png",account:"media/Dorito_account.png"};
 
 /* ===============================================================
    YOUR APPS. Add one object here to add an icon + popup.
@@ -36,11 +36,19 @@ const APPS=[
     {label:'Plaza.one',template:'plaza',url:'https://plaza.one'}]},
   {id:'console',title:'Console',icon:'cmd',address:'dorito.net://console',w:520,h:390,open:true,wpos:[.923,.032],fw:.202,fh:.299,pos:[.66,.56],tabs:[
     {label:'Console',template:'console'}]},
-  {id:'chat',title:'Dorito chat',icon:'chat',address:'dorito.net://chat',w:480,h:520,open:true,wpos:[.217,.45],fw:.187,fh:.4,pos:[.517,.386],tabs:[
+  {id:'chat',title:'Dorito chat',icon:'chat',address:'dorito.net://chat',w:480,h:520,open:true,wpos:[.217,.45],fw:.187,fh:.4,pos:[.492,.293],tabs:[
     {label:'Chat',template:'chat'}]},
-  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:380,open:!!UPDATE_LOG.trim(),wpos:[.56,.2],fw:.26,fh:.3,pos:[.347,.386],tabs:[
+  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:380,open:!!UPDATE_LOG.trim(),wpos:[.56,.2],fw:.26,fh:.3,pos:[.063,.889],tabs:[
     {label:'Updates',template:'update'}]},
-  {id:'reset',title:'Reset Settings',label:'Reset',icon:'reset',address:'dorito.net://reset',w:380,pos:[.012,.9],tabs:[
+  {id:'account',title:'Account',label:'Account',icon:'account',address:'dorito.net://account',w:440,h:540,pos:[.372,.17],tabs:[
+    {label:'Account',template:'account'}]},
+  {id:'forum',title:'Dorito Forum',label:'Dorito Forum',icon:'forum',address:'dorito.net://forum',w:800,h:600,open:true,wpos:[.99,.34],fw:.52,fh:.64,pos:[.327,.251],tabs:[
+    {label:'Forum',template:'forum'}]},
+  {id:'adminpanel',title:'Admin panel',label:'Admin panel',icon:'adminIcon',address:'dorito.net://admin',w:560,h:520,pos:[.115,.889],tabs:[
+    {label:'Users',template:'adminpanel'}]},
+  {id:'forumlog',title:'Forum log',label:'Forum log',icon:'adminIcon',address:'dorito.net://forum-log',w:680,h:520,pos:[.161,.889],tabs:[
+    {label:'Log',template:'forumlog'}]},
+  {id:'reset',title:'Reset Settings',label:'Reset dorito.net to default',icon:'reset',address:'dorito.net://reset',w:380,pos:[.012,.9],tabs:[
     {label:'Reset',template:'reset'}]},
   {id:'dorito',title:'Spinning Dorito',icon:'dorito',address:'dorito.net://spinning',w:340,pos:[.32,.541],tabs:[
     {label:'Dorito',html:'<div class="c"><img src="media/SpinningDorito_pixel.gif" width="200" alt="Spinning dorito"></div>'}]},
@@ -207,12 +215,253 @@ const TEMPLATES={
     const ready=window.DoritoChat?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='chat.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(start,0)).catch(()=>say('Could not load chat.js - is it in the same folder as index.html?',true));
     return d},
+  /* FORUM. Only the window is here; the functions that talk to the API are in forum.js, the database code is forum_api.py on the laptop. */
+  forum:(t,x)=>{
+    const d=el('div','sres media forum'),ann=el('div','fann'),bar=el('div','fbar'),ttl=el('div','ftitle'),main=el('div','fmain'),left=el('div','fleft'),right=el('div','fright'),foot=el('div','ffoot'),mute=el('button','btn chmute');
+    ann.hidden=true;ttl.textContent='Dorito Forum';mute.type='button';foot.append(mute);
+    bar.append(ttl);main.append(left,right);d.append(ann,bar,main,foot);x.view.classList.add('sv');
+    const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',idents=new Set();
+    let NICK='';try{NICK=localStorage.getItem('dorito-forum-nick')||''}catch(e){}
+    /* the posts I wrote on this browser (so anonymous ones can sit on my side too) */
+    let MINE=[];try{MINE=JSON.parse(localStorage.getItem('dorito-forum-mine')||'[]')}catch(e){}
+    const addMine=id=>{if(!id)return;MINE.push(id);MINE=MINE.slice(-300);try{localStorage.setItem('dorito-forum-mine',JSON.stringify(MINE))}catch(e){}};
+    const isMine=po=>{const u=window.DoritoAuth?window.DoritoAuth.user():'';return MINE.includes(po.id)||(!!u&&!po.author.anon&&po.author.name===u)};
+    /* notification sound + mute (remembered in this browser) */
+    const ding=new Audio('sfx/dorito_chat_notification_skype_edit.ogg');ding.volume=.4;
+    let muted=false;try{muted=localStorage.getItem('dorito-forum-muted')==='1'}catch(e){}
+    const beep=()=>{if(muted)return;try{ding.currentTime=0;const p=ding.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+    const paintMute=()=>{mute.textContent='Notification sfx: '+(muted?'off':'on');mute.classList.toggle('off',muted);mute.setAttribute('aria-pressed',String(!muted))};paintMute();
+    mute.onclick=()=>{muted=!muted;try{localStorage.setItem('dorito-forum-muted',muted?'1':'0')}catch(e){}paintMute();if(!muted)beep()};
+    let mode='list',poll=0,curParams={},curPage=1,known=-1,openId=0,board='main';
+    const stopPoll=()=>{clearTimeout(poll);poll=0};
+    const btn=(txt,fn,cls)=>{const b=el('button','btn'+(cls?' '+cls:''));b.type='button';b.textContent=txt;b.onclick=fn;return b};
+    const inp=(ph,len,type)=>{const i=el('input');i.type=type||'text';i.placeholder=ph;i.maxLength=len||100;i.setAttribute('aria-label',ph);return i};
+    const lab=txt=>{const l=el('div','flab');l.textContent=txt;return l};
+    /* left box: the search fields */
+    const qin=inp('Search for topic',100),d1=inp('From',10,'date'),d2=inp('To',10,'date'),ui=inp('Username or nickname',40);d1.title='From (first day)';d2.title='To (last day)';
+    let qt=0;const byTopic=()=>{const q=qin.value.trim();showList(q?{q}:{})},byDates=()=>{if(d1.value||d2.value)showList({from:d1.value,to:d2.value})};
+    const any=()=>{qin.value=d1.value=d2.value=ui.value='';showList({})};
+    /* the little "Forum topics" box: which forum you are in */
+    const bx=el('div','fboards'),bt=el('div','fbtitle'),bMain=btn('Main forum',()=>setBoard('main')),bSug=btn('Suggestions',()=>setBoard('suggestions'));bt.textContent='Forum topics';bx.append(bt,bMain,bSug);
+    const paintBoard=()=>{bMain.setAttribute('aria-pressed',String(board==='main'));bSug.setAttribute('aria-pressed',String(board==='suggestions'));ttl.textContent=board==='main'?'Dorito Forum':'Dorito Forum - Suggestions'};paintBoard();
+    left.append(bx,btn('New topic',()=>showNew()),el('hr'),qin,el('hr'),btn('Any date',any),lab('From day'),d1,lab('To day'),d2,el('hr'),ui,btn('Search for user',()=>{const u=ui.value.trim();if(!u){ui.focus();return}showList({user:u})}));
+    qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(byTopic,350)};qin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qt);byTopic()}};
+    d1.onchange=d2.onchange=byDates;
+    ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const u=ui.value.trim();if(u)showList({user:u})}};
+    /* helpers for the right box */
+    const say=(m,bad)=>{const o=right.querySelector('.fsay');if(o)o.remove();const s=el('div','fsay'+(bad?' bad':''));s.textContent=m;right.prepend(s)};
+    const reset=()=>{right.textContent='';right.scrollTop=0};
+    /* the author: name + icon. Anonymous = chat icon + "From anonymous user". Admin = red icon + (Admin). Creator = purple icon + (Creator). */
+    const ROLE={admin:['adminIcon','(Admin)'],creator:['creatorIcon','(Creator)']};
+    const nameEl=(a,inline)=>{const s=el('span','fau'+(inline?' fin':'')+(a.role?' r-'+a.role:'')),b=el('b');b.textContent=a.name;
+      if(a.anon){const im=el('img');im.src=MEDIA.chat;im.alt='';s.append(im,b);const sm=el(inline?'span':'small');sm.textContent=(inline?' ':'')+'From anonymous user';s.append(sm)}
+      else if(a.role&&ROLE[a.role]){const im=el('img');im.src=MEDIA[ROLE[a.role][0]];im.alt='';const tg=el(inline?'span':'small','frole');tg.textContent=(inline?' ':'')+ROLE[a.role][1];s.append(im,b,tg)}
+      else s.append(b);return s};
+    const sure=(b,label,run)=>{const t=b.textContent;let armed=0,tm=0;b.onclick=()=>{if(!armed){armed=1;b.textContent=label;tm=setTimeout(()=>{armed=0;b.textContent=t},4000);return}clearTimeout(tm);b.disabled=true;run()}}; /* two clicks to delete */
+    const pager=(page,more,go)=>{const p=el('div','fpager');if(page>1)p.append(btn('‹ Newer',()=>go(page-1)));const c=el('span');c.textContent='Page '+page;p.append(c);if(more)p.append(btn('Older ›',()=>go(page+1)));return p};
+    const describe=p=>{const bits=[];if(p.q)bits.push('title contains “'+p.q+'”');if(p.user)bits.push('posts by “'+p.user+'”');
+      if(p.from&&p.to)bits.push('created '+p.from+' to '+p.to);else if(p.from)bits.push('created from '+p.from);else if(p.to)bits.push('created until '+p.to);
+      return bits.length?'Topics with '+bits.join(', ').replace('with created','created'):(board==='suggestions'?'Suggestions':'Main forum')};
+    /* who am I posting as: logged-in people can tick "anonymous", everybody else is anonymous with a typed nickname */
+    const ident=()=>{const w=el('div','fid'),lb=el('label'),cb=el('input'),sp=el('span'),nk=inp('Nickname (max 20 characters)',20),note=el('div','fhint');
+      cb.type='checkbox';sp.textContent=' Post anonymously';lb.append(cb,sp);nk.value=NICK;w.append(lb,nk,note);
+      const o={el:w,get:()=>({anon:cb.checked,nickname:nk.value.trim()}),
+        sync(){const u=window.DoritoAuth?window.DoritoAuth.user():'';lb.hidden=!u;if(!u)cb.checked=true;nk.hidden=!cb.checked;
+          note.textContent=u?(cb.checked?'Anonymous posts show your typed nickname with the Dorito chat icon.':'You will post as '+u+'.'):'You are not logged in, so this posts as anonymous. Log in with the Account program to use your name.'}};
+      cb.onchange=o.sync;nk.oninput=()=>{NICK=nk.value;try{localStorage.setItem('dorito-forum-nick',NICK)}catch(e){}};idents.add(o);o.sync();return o};
+    const area=(ph,max)=>{const a=el('textarea');a.placeholder=ph;a.maxLength=max;a.rows=6;a.setAttribute('aria-label',ph);return a};
+    /* topic list / search results. A ding plays when somebody else starts a topic while you look at the list. */
+    const watchList=()=>{stopPoll();known=-1;const tick=async()=>{if(!d.isConnected||mode!=='list')return;
+        try{const r=await window.DoritoForum.latest(board);if(mode!=='list')return;if(known<0)known=r.id;else if(r.id>known){known=r.id;beep();if(curPage===1)showList(curParams,1,true)}}catch(e){}
+        if(mode==='list')poll=setTimeout(tick,5000)};poll=setTimeout(tick,1500)};
+    const showList=async(params,page,quiet)=>{const bd0=board;page=page||1;mode='list';curParams=params;curPage=page;openId=0;if(!quiet){stopPoll();reset();right.textContent='Loading…'}
+      const st=quiet?right.scrollTop:0;
+      try{const r=await window.DoritoForum.topics({...params,page,board:bd0});if(mode!=='list'||bd0!==board)return;reset();
+        const hd=el('div','fdesc');hd.textContent=describe(params);if(Object.keys(params).length){hd.append(' ',btn('Show all',any))}right.append(hd);
+        if(!r.topics.length){const e=el('div','fhint');e.textContent='No topics found.';right.append(e)}
+        else{const ls=el('div','ftopics');r.topics.forEach(tp=>{const row=el('div','ftrow'+(tp.author.role?' r-'+tp.author.role:'')),lk=el('button','flink');lk.type='button';lk.textContent=tp.title;lk.onclick=()=>showTopic(tp.id,1);
+            if(r.admin){const pb=btn(tp.pinned?'Unpin':'Pin',()=>{},'fpinbtn');pb.onclick=async()=>{pb.disabled=true;try{await window.DoritoForum.pinTopic(tp.id,!tp.pinned);LOG('Forum',Q(tp.pinned?'unpinned a topic':'pinned a topic'));showList(curParams,curPage,true)}catch(err){pb.disabled=false;say(err.message,true)}};row.append(pb)}
+            if(tp.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';pn.title='Pinned';row.append(pn)}
+            const dash=el('span','fdim');dash.textContent=' - ';const dot=el('span','fdim');dot.textContent=' · ';const tm=el('span','fdim');tm.textContent=fmt(tp.created);
+            row.append(lk,dash,nameEl(tp.author,1),dot,tm);ls.append(row)});
+          right.append(ls,pager(r.page,r.more,p=>showList(params,p)))}
+        right.scrollTop=st;if(!quiet){LOG('Forum',Q('looked at the topic list'));watchList()}}
+      catch(e){if(mode==='list'&&!quiet){reset();say(e.message||'Could not load the forum.',true);watchList()}}};
+    /* one topic: replies as chat bubbles (mine on the right, everybody else on the left) */
+    const showTopic=async(id,page)=>{mode='topic';openId=id;stopPoll();reset();right.textContent='Loading…';
+      try{const r=await window.DoritoForum.topic(id,page);if(openId!==id)return;reset();
+        const top=el('div','fdesc');top.append(btn('‹ Back to topics',()=>showList(curParams,curPage)));
+        if(r.admin){const pb=btn(r.pinned?'Unpin topic':'Pin topic',()=>{});pb.onclick=async()=>{pb.disabled=true;try{await window.DoritoForum.pinTopic(id,!r.pinned);LOG('Forum',Q(r.pinned?'unpinned a topic':'pinned a topic'));showTopic(id,r.page)}catch(err){pb.disabled=false;say(err.message,true)}};top.append(pb);
+          const db=btn('Delete topic',()=>{},'fdel');sure(db,'Really delete this topic?',async()=>{try{await window.DoritoForum.deleteTopic(id);LOG('Forum',Q('deleted a topic'));showList(curParams,1)}catch(err){db.disabled=false;say(err.message,true)}});top.append(db)}
+        right.append(top);
+        const h=el('h3','fh');if(r.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';h.append(pn)}h.append(r.title);const meta=el('div','fhint');let count=r.replies;const paintMeta=()=>{meta.textContent='Created '+fmt(r.created)+' · '+count+' repl'+(count===1?'y':'ies')};paintMeta();right.append(h,meta);
+        const pg=()=>{if(r.pages<2)return null;const p=el('div','fpager');if(r.page>1)p.append(btn('‹ Earlier',()=>showTopic(id,r.page-1)));const c=el('span');c.textContent='Page '+r.page+' of '+r.pages;p.append(c);if(r.page<r.pages)p.append(btn('Later ›',()=>showTopic(id,r.page+1)));return p};
+        const p1=pg();if(p1)right.append(p1);
+        const msgs=el('div','fmsgs');right.append(msgs);
+        const bubble=(po,first)=>{const mine=isMine(po),row=el('div','fmsg'+(mine?' mine':'')+(po.author.role?' r-'+po.author.role:'')),box=el('div','fbub'),hd=el('div','fbh'),bd=el('div','fbb');
+          const dt=el('span','fdim');dt.textContent=' · '+fmt(po.created);hd.append(nameEl(po.author,1),dt);bd.textContent=po.body;box.append(hd,bd);
+          if(r.admin&&!first){const db=btn('Delete',()=>{},'fdel');sure(db,'Really?',async()=>{try{await window.DoritoForum.deletePost(po.id);LOG('Forum',Q('deleted a reply'));showTopic(id,r.page)}catch(err){db.disabled=false;say(err.message,true)}});box.append(db)}
+          row.append(box);return row};
+        r.posts.forEach((po,n)=>msgs.append(bubble(po,n===0&&r.page===1)));
+        let last=r.posts.length?r.posts[r.posts.length-1].id:0;
+        const p2=pg();if(p2)right.append(p2);
+        const f=el('form','fform'),ta=area('Write a reply…',3000),idn=ident(),go=el('button','btn');go.type='submit';go.textContent='Post reply';
+        const fh=el('div','flab');fh.textContent='Reply';f.append(fh,ta,idn.el,go);right.append(f);
+        f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v){say('Write something first.',true);return}
+          const w=idn.get();if(w.anon&&!w.nickname){say('Type a nickname for your anonymous reply.',true);return}
+          go.disabled=true;try{const res=await window.DoritoForum.reply(id,{body:v,anon:w.anon,nickname:w.nickname});addMine(res.id);LOG('Forum',Q('posted a reply'));await showTopic(id,0);right.scrollTop=right.scrollHeight}
+          catch(err){say(err.message,true);go.disabled=false;right.scrollTop=0}};
+        /* new replies from other people appear by themselves (with a ding) while you look at the last page of the topic */
+        if(r.page===r.pages){const tick=async()=>{if(!d.isConnected||mode!=='topic'||openId!==id)return;
+            try{const n=await window.DoritoForum.topicAfter(id,last);if(mode==='topic'&&openId===id&&n.posts.length){
+                const near=right.scrollHeight-right.scrollTop-right.clientHeight<90;n.posts.forEach(po=>{if(po.id>last){msgs.append(bubble(po,false));last=po.id;count++}});paintMeta();
+                if(n.posts.some(po=>!isMine(po)))beep();if(near)right.scrollTop=right.scrollHeight}}
+            catch(err){if(err.status===404){say('This topic was deleted.',true);return}}
+            if(mode==='topic'&&openId===id)poll=setTimeout(tick,4000)};poll=setTimeout(tick,4000)}
+        LOG('Forum',Q('opened a topic'))}
+      catch(e){if(openId!==id)return;reset();const t0=el('div','fdesc');t0.append(btn('‹ Back to topics',()=>showList(curParams,curPage)));right.append(t0);say(e.message||'Could not load that topic.',true)}};
+    /* new topic */
+    const showNew=()=>{mode='new';openId=0;stopPoll();reset();const f=el('form','fform'),h=el('h3','fh'),ti=inp('Topic title (3-100 characters)',100),ta=area('What do you want to talk about?',5000),idn=ident(),go=el('button','btn');
+      h.textContent='New topic'+(board==='suggestions'?' (Suggestions)':'');go.type='submit';go.textContent='Create topic';ta.rows=9;f.append(ti,ta,idn.el,go);right.append(h,f);ti.focus();
+      f.onsubmit=async e=>{e.preventDefault();const t1=ti.value.trim(),b=ta.value.trim(),w=idn.get();
+        if(t1.length<3){say('Give the topic a title (at least 3 characters).',true);return}if(!b){say('Write the text of your topic.',true);return}
+        if(w.anon&&!w.nickname){say('Type a nickname for your anonymous topic.',true);return}
+        go.disabled=true;try{const r=await window.DoritoForum.newTopic({title:t1,body:b,anon:w.anon,nickname:w.nickname,board});addMine(r.post_id);LOG('Forum',Q('created a topic'));showTopic(r.id,1)}
+        catch(err){say(err.message,true);go.disabled=false;right.scrollTop=0}}};
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);stopPoll();return}idents.forEach(o=>o.sync())};
+    const loadAnn=async()=>{const b=board;ann.hidden=true;try{const a=await window.DoritoForum.announcement(b);if(b!==board)return;if(a.message){ann.textContent='';const h=el('b'),p=el('div');h.textContent='ANNOUNCEMENT';p.textContent=a.message;ann.append(h,p);ann.hidden=false}}catch(e){}};
+    const setBoard=b=>{if(b===board&&mode==='list'&&!Object.keys(curParams).length)return;board=b;paintBoard();qin.value=d1.value=d2.value=ui.value='';showList({});loadAnn()};
+    const start=async()=>{if(!d.isConnected)return; /* skipped for the throw-away measuring copy made at start-up */
+      window.addEventListener('dorito-auth',onAuth);showList({});loadAnn()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(start,0)).catch(()=>{right.textContent='Could not load forum.js - is it in the same folder as index.html?'});
+    return d},
+  /* ADMIN PANEL: only the creator accounts can use it (the server checks). Lists everybody; promote a user to admin or demote them again. */
+  adminpanel:(t,x)=>{
+    const d=el('div','sres media forum apanel'),bar=el('div','fbar'),ttl=el('div','ftitle'),qin=el('input'),list=el('div','fright'),note=el('div','fhint');
+    ttl.textContent='Admin panel';qin.placeholder='Search users';qin.maxLength=40;qin.setAttribute('aria-label','Search users');
+    bar.append(ttl,qin);note.textContent='Creators only. Creators and built-in admins (listed in auth_api.py) can not be changed here.';d.append(bar,note,list);x.view.classList.add('sv');
+    let page=1,q='',qt=0;
+    const tag={creator:'(Creator)',builtin:'(Admin, built in)',admin:'(Admin)'};
+    const load=async()=>{list.textContent='Loading…';
+      try{const r=await window.DoritoForum.users(q,page);list.textContent='';
+        if(!r.users.length){list.textContent='No users found.';return}
+        r.users.forEach(u=>{const row=el('div','ftrow arow'+(u.role==='creator'?' r-creator':u.role?' r-admin':'')),nm=el('span','aname'),b=el('b');b.textContent=u.username;nm.append(b);
+          if(tag[u.role]){const tg=el('span');tg.textContent=' '+tag[u.role];nm.append(tg)}row.append(nm);
+          if(u.role==='admin'||!u.role){const bt=el('button','btn');bt.type='button';bt.textContent=u.role?'Demote':'Promote to admin';
+            bt.onclick=async()=>{bt.disabled=true;try{await window.DoritoForum.setAdmin(u.id,!u.role);load()}catch(err){bt.disabled=false;note.textContent=err.message;note.classList.add('bad')}};row.append(bt)}
+          list.append(row)});
+        const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Previous';b1.onclick=()=>{page--;load()};p.append(b1)}
+        if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Next ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
+      catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with a creator account first (Account program).':err.message||'Could not load the users.';list.append(m)}};
+    qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=qin.value.trim();page=1;load()},350)};
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
+    return d},
+  /* FORUM LOG: "Admin log" = who deleted which reply / topic (admins + creators may look). "Creator log" = every admin action (creators only). The server checks who is asking. */
+  forumlog:(t,x)=>{
+    const d=el('div','sres media forum flog'),bar=el('div','fbar'),ttl=el('div','ftitle'),ba=el('button','btn'),bc=el('button','btn'),rf=el('button','btn'),note=el('div','fhint'),list=el('div','fright');
+    ttl.textContent='Forum log';ba.type=bc.type=rf.type='button';ba.textContent='Admin log';bc.textContent='Creator log';rf.textContent='Refresh';bar.append(ttl,ba,bc,rf);d.append(bar,note,list);x.view.classList.add('sv');
+    let kind='admin',page=1;const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',BOARD={main:'Main forum',suggestions:'Suggestions'};
+    const paint=()=>{ba.setAttribute('aria-pressed',String(kind==='admin'));bc.setAttribute('aria-pressed',String(kind==='all'));
+      note.textContent=kind==='admin'?'Admin log: topics and replies that admins deleted (with the reply text).':'Creator log: everything admins do in the forum: deletes, pins and admin promotions (creators only).'};
+    const line=e=>{const row=el('div','ftrow'),h=el('div'),tm=el('span','fdim'),bd=BOARD[e.board]?' ('+BOARD[e.board]+')':'',T='“'+(e.topic_title||'')+'”';tm.textContent=fmt(e.created)+' · ';
+      const who=el('b');who.textContent=e.actor_name;let txt='';
+      if(e.action==='delete_post')txt=' deleted a reply by '+e.target+' from the topic '+T+bd;
+      else if(e.action==='delete_topic')txt=' deleted the topic '+T+bd+(e.target?' ('+e.target+')':'');
+      else if(e.action==='pin')txt=' pinned the topic '+T+bd;else if(e.action==='unpin')txt=' unpinned the topic '+T+bd;
+      else if(e.action==='promote')txt=' made '+e.target+' an admin';else if(e.action==='demote')txt=' removed admin from '+e.target;else txt=' did '+e.action;
+      h.append(tm,who,txt);row.append(h);
+      if(e.body){const q=el('div','flogq');q.textContent=e.body;row.append(q)}return row};
+    const load=async()=>{paint();list.textContent='Loading…';
+      try{const r=await window.DoritoForum.log(kind,page);list.textContent='';
+        if(!r.entries.length){list.textContent='Nothing logged yet.';return}
+        r.entries.forEach(e=>list.append(line(e)));
+        const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Newer';b1.onclick=()=>{page--;load()};p.append(b1)}
+        if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Older ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
+      catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with an admin account first (Account program).':err.message||'Could not load the log.';list.append(m)}};
+    ba.onclick=()=>{kind='admin';page=1;load()};bc.onclick=()=>{kind='all';page=1;load()};rf.onclick=load;
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
+    return d},
   update:(t,x)=>{const d=el('div','page'),h=el('h2'),p=el('p');h.textContent='Update log';p.textContent=UPDATE_LOG.trim()||'Nothing new right now.';p.style.maxWidth='none';d.append(h,p);return d},
+  account:(t,x)=>{const d=el('div','sres media acct'),modes=el('div','acmodes'),bl=el('button','btn'),br=el('button','btn'),bh=el('button','btn'),how=howStored(),ib=el('button','btn'),cpb=el('button','btn'),cpf=el('form','acform accp'),c0=el('input'),c1=el('input'),c2=el('input'),cgo=el('button','btn'),lob=el('button','btn'),lof=el('form','acform accp'),l0=el('input'),lgo=el('button','btn'),lnote=el('div','acnote'),
+      form=el('form','acform'),ui=el('input'),pi=el('input'),p2=el('input'),si=el('input'),ei=el('input'),xt=el('div','acxt'),extra=el('div','acextra'),go=el('button','btn'),
+      stat=el('div','acstat'),note=el('div','acnote'),inbox=el('div','acin'),who=el('div','acwho'),out=el('button','btn');
+    let mode='login',busy=false,howOpen=false,cpOpen=false,loOpen=false;form.noValidate=true; /* our own messages, not the browser's pop-up bubbles */
+    /* a password box with a Show / Hide button inside it */
+    const pw=i=>{const w=el('div','acpw'),b=el('button','acshow');b.type='button';b.textContent='Show';b.setAttribute('aria-label','Show password');
+      b.onclick=()=>{const hid=i.type==='password';i.type=hid?'text':'password';b.textContent=hid?'Hide':'Show';b.setAttribute('aria-label',hid?'Hide password':'Show password')};w.append(i,b);return w};
+    ui.placeholder='Username';ui.maxLength=20;ui.autocomplete='username';ui.setAttribute('aria-label','Username');
+    pi.type='password';pi.placeholder='Password';pi.maxLength=128;pi.setAttribute('aria-label','Password');
+    p2.type='password';p2.placeholder='Repeat password';p2.maxLength=128;p2.autocomplete='new-password';p2.setAttribute('aria-label','Repeat password');
+    si.type='password';si.placeholder='Super secret password';si.maxLength=128;si.autocomplete='off';si.setAttribute('aria-label','Super secret password (optional)');
+    ei.type='email';ei.placeholder='Email (optional)';ei.maxLength=254;ei.autocomplete='email';ei.setAttribute('aria-label','Email (optional)');
+    const w2=pw(p2),ws=pw(si);
+    for(const[i,ph,au]of[[c0,'Current password','current-password'],[c1,'New password','new-password'],[c2,'Repeat new password','new-password']]){i.type='password';i.placeholder=ph;i.maxLength=128;i.autocomplete=au;i.setAttribute('aria-label',ph)}
+    cgo.type='submit';cgo.textContent='Change password';cpb.type='button';cpb.textContent='Change password';cpf.noValidate=true;cpf.append(pw(c0),pw(c1),pw(c2),cgo);
+    l0.type='password';l0.placeholder='Your password';l0.maxLength=128;l0.autocomplete='current-password';l0.setAttribute('aria-label','Your password');
+    lgo.type='submit';lgo.textContent='Log out everywhere';lob.type='button';lnote.textContent='This logs out every device that is logged in to this account, including this one. Type your password to confirm.';lof.noValidate=true;lof.append(lnote,pw(l0),lgo);
+    xt.textContent='Optional input fields to prove account ownership to me (dorito)';
+    extra.append(xt,ws,ei);
+    bl.type=br.type=bh.type=ib.type=out.type='button';go.type='submit';bl.textContent='Log in';br.textContent='Create account';bh.textContent='How is data stored';ib.textContent='How is data stored';out.textContent='Log out';how.hidden=true;
+    note.textContent='DM: MisterGerbelle on Discord if you forgot your account and/or need help.';
+    modes.append(bl,br,bh);form.append(ui,pw(pi),w2,extra,go);inbox.append(who,cpb,out,lob,ib);d.append(modes,form,inbox,cpf,lof,stat,note,how);x.view.classList.add('sv');
+    const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
+    /* one place decides what is visible: logged in or out, which tab, and whether the explanation is open */
+    const view=()=>{if(!d.isConnected)return;const u=window.DoritoAuth?window.DoritoAuth.user():'',h=mode==='how';
+      modes.hidden=!!u;form.hidden=note.hidden=!!u||h;inbox.hidden=!u;how.hidden=u?!howOpen:!h;ib.textContent=howOpen?'Hide explanation':'How is data stored';cpf.hidden=!u||!cpOpen;cpb.textContent=cpOpen?'Cancel password change':'Change password';lof.hidden=!u||!loOpen;lob.textContent=loOpen?'Cancel log out':'Log out all devices';
+      if(u){who.textContent='';who.append('Logged in as ');const b=el('b');b.textContent=u;who.append(b);say('')}};
+    const setMode=m=>{mode=m;const reg=m==='register';bl.setAttribute('aria-pressed',String(m==='login'));br.setAttribute('aria-pressed',String(reg));bh.setAttribute('aria-pressed',String(m==='how'));w2.hidden=extra.hidden=!reg;
+      pi.autocomplete=reg?'new-password':'current-password';go.textContent=reg?'Create account':'Log in';say('');view()};
+    const paint=view;
+    bl.onclick=()=>{setMode('login');ui.focus()};br.onclick=()=>{setMode('register');ui.focus()};bh.onclick=()=>setMode('how');ib.onclick=()=>{howOpen=!howOpen;view()};
+    cpb.onclick=()=>{cpOpen=!cpOpen;loOpen=false;l0.value='';c0.value=c1.value=c2.value='';say('');view();if(cpOpen)c0.focus()};
+    lob.onclick=()=>{loOpen=!loOpen;cpOpen=false;c0.value=c1.value=c2.value=l0.value='';say('');view();if(loOpen)l0.focus()};
+    lof.onsubmit=async e=>{e.preventDefault();if(busy)return;const a=l0.value;
+      if(!a){say('Type your password to confirm.',true);return}
+      busy=lgo.disabled=true;say('Logging out everywhere...');
+      try{await window.DoritoAuth.logoutAll(a);LOG('Account',Q('logged out on all devices'));l0.value='';loOpen=cpOpen=howOpen=false;setMode('login');ui.value=pi.value=p2.value=si.value=ei.value='';say('Logged out on all devices, including this one.')}
+      catch(err){say(err.message,true)}
+      busy=lgo.disabled=false};
+    cpf.onsubmit=async e=>{e.preventDefault();if(busy)return;const a=c0.value,b=c1.value;
+      if(!a){say('Type your current password.',true);return}
+      if(!b){say('Type a new password.',true);return}
+      if(b!==c2.value){say('The two new passwords are not the same.',true);return}
+      busy=cgo.disabled=true;say('Changing...');
+      try{await window.DoritoAuth.changePassword(a,b);LOG('Account',Q('password changed'));c0.value=c1.value=c2.value='';cpOpen=false;view();say('Password changed. Your other devices were logged out.')}
+      catch(err){say(err.message,true)}
+      busy=cgo.disabled=false};
+    form.onsubmit=async e=>{e.preventDefault();if(busy)return;const u=ui.value.trim(),p=pi.value,em=ei.value.trim();
+      if(mode==='register'){
+        if(!/^[A-Za-z0-9_-]{3,20}$/.test(u)){say('Username: 3-20 letters, numbers, _ or - (no spaces).',true);return}
+        if(!p){say('Type a password.',true);return}
+        if(p!==p2.value){say('The two passwords are not the same.',true);return}
+        if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say('That email does not look right (or leave it empty).',true);return}}
+      else if(!u||!p){say('Type your username and password.',true);return}
+      busy=go.disabled=true;say(mode==='register'?'Creating account...':'Logging in...');
+      try{await(mode==='register'?window.DoritoAuth.register(u,p,si.value,em):window.DoritoAuth.login(u,p));LOG('Account',Q((mode==='register'?'created ':'logged in as ')+u));pi.value=p2.value=si.value=ei.value=''}
+      catch(err){say(err.message,true)}
+      busy=go.disabled=false};
+    out.onclick=async()=>{howOpen=false;cpOpen=false;loOpen=false;c0.value=c1.value=c2.value=l0.value='';await window.DoritoAuth.logout();LOG('Account',Q('logged out'));setMode('login');ui.value=pi.value=p2.value=si.value=ei.value='';say('Logged out.')};
+    setMode('login');
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}paint()};
+    const ready=window.DoritoAuth?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='auth.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(async()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);
+      try{say('Checking...');await window.DoritoAuth.me();say('')}catch(err){say(err.message,true)}paint()},0)).catch(()=>say('Could not load auth.js - is it in the same folder as index.html?',true));
+    return d},
   reset:(t,x)=>{const d=el('div','page'),h=el('h2'),p=el('p'),b=el('button','btn rbtn');
     h.textContent='Reset settings';p.textContent='Reset the websites saved cache; opened programs, program positions, tabs and window sizes';
     b.textContent='Reset?';b.type='button';
     b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Reset? confirm? LIKE REALLY SURE?';setTimeout(()=>{b.dataset.sure='';b.textContent='Reset?'},4000);return}
-      restoring=true;clearTimeout(saveTimer);try{localStorage.removeItem(LAYOUT_KEY);localStorage.removeItem('dorito-icons-2')}catch(e){}
+      restoring=true;clearTimeout(saveTimer);
+      /* also log out of the account: end the session on the server (fire and forget) and forget the login on this device.
+         The super secret token waiting in 'dorito-pending-token' (if any) is deliberately NOT touched: that would lose it. */
+      try{const t=localStorage.getItem('dorito-auth-token');
+        if(t)fetch((window.DoritoAuth?window.DoritoAuth.API:'https://api.dorito.net')+'/api/auth/logout',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:'{}'}).catch(()=>{})}catch(e){}
+      try{localStorage.removeItem(LAYOUT_KEY);localStorage.removeItem('dorito-icons-2');localStorage.removeItem('dorito-auth-token')}catch(e){}
       LOG('Reset','saved settings cleared');location.href=location.pathname};
     d.append(h,p,b);return d},
   plaza:(t,x)=>{const d=el('div','sres media'),bar=el('div','sbar'),nt=el('a','btn'),fr=el('iframe');
@@ -353,14 +602,14 @@ const TEMPLATES={
 /* desktop icons: drag them anywhere; positions are remembered */
 const ROW=142,COL=124;
 const SAVE_LAYOUT=true;      /* true = every visitor's browser remembers open programs, positions, sizes, tabs and icon positions; false = the site always opens the way you set it up below */
-const LAYOUT_VERSION=3;     /* CHANGE THIS NUMBER (2, 3, ...) after you change the default layout, so everybody's old saved layout is dropped and they see your new one */
+const LAYOUT_VERSION=4;     /* CHANGE THIS NUMBER (2, 3, ...) after you change the default layout, so everybody's old saved layout is dropped and they see your new one */
 const LAYOUT_KEY='dorito-layout';
 if(/[?&]reset\b/.test(location.search)){try{localStorage.removeItem(LAYOUT_KEY);localStorage.removeItem('dorito-icons-2')}catch(e){}} /* index.html?reset wipes the saved layout */
 const REMEMBER=SAVE_LAYOUT; /* icon positions follow the same switch */
 let saved={};if(REMEMBER){try{saved=JSON.parse(localStorage.getItem('dorito-icons-2')||'{}')}catch(e){}}
 const rows=Math.max(1,Math.floor((innerHeight-24)/ROW));
 APPS.forEach((a,i)=>{
-  const c=el('div','cell'),b=el('button','icon'+(a.id==='chat'?' hot':a.id==='reset'?' dred':''));b.type='button';b.innerHTML='<img alt=""><span></span>';
+  const c=el('div','cell'),b=el('button','icon'+(a.id==='chat'?' hot':a.id==='reset'?' dred':(a.id==='forum'||a.id==='account')?' dlblue':''));b.type='button';b.innerHTML='<img alt=""><span></span>';
   b.firstChild.src=MEDIA[a.icon];b.lastChild.textContent=a.label||a.title;c.appendChild(b);
   const place=(x,y)=>{c.style.left=Math.max(0,Math.min(innerWidth-104,x))+'px';c.style.top=Math.max(0,Math.min(innerHeight-122,y))+'px'};
   const p=saved[a.id]||(a.pos&&innerWidth>=700?{x:a.pos[0]*innerWidth,y:a.pos[1]*innerHeight}:{x:12+Math.floor(i/rows)*COL,y:18+(i%rows)*ROW});place(p.x,p.y);
@@ -381,7 +630,7 @@ function front(w){document.querySelectorAll('.win').forEach(x=>x.classList.remov
 function launch(a){
   if(wins[a.id]){const o=wins[a.id];LOG('Focus',Q(a.title));if(o._dockTab&&wins.browser){front(wins.browser);o._dockTab.sel()}else front(o);return}
   LOG('Opening',Q(a.title));
-  const w=el('div','win'+(a.id==='reset'?' redwin':a.id==='update'?' orangewin':''));
+  const w=el('div','win'+(a.id==='reset'?' redwin':a.id==='update'?' orangewin':(a.id==='account'||a.id==='forum')?' bluewin':''));
   w.innerHTML='<div class="tb"><img alt=""><b></b><button class="btn x" type="button" aria-label="Close">X</button></div><div class="addr"><span>Address:</span><input class="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address"></div><div class="tabs" role="tablist"></div><div class="view"><div class="load"><img alt="" src="'+MEDIA.dorito+'"><div>Loading\u2026</div><div class="bar"><u></u></div></div><div class="pg"></div></div><div class="stat"><span class="stt"></span><span>Dorito OS</span><span class="ex"></span><i class="grip" title="Resize"></i></div>';
   let curTab;const $=s=>w.querySelector(s),pg=$('.pg'),load=$('.load'),st=$('.stt'),tabsEl=$('.tabs');
   $('.tb img').src=MEDIA[a.icon];$('.tb b').textContent=a.title;const url=$('.url'),home=a.address||'dorito.net://';url.value=home;
@@ -474,6 +723,45 @@ function launch(a){
 }
 addEventListener('keydown',e=>{if(e.key==='Escape'){const t=document.querySelector('.win.top .x');if(t)t.click()}});
 
+/* ===================== "HOW IS DATA STORED" explanation (Account window) =====================
+   Plain language on purpose. If you change how accounts work (auth_api.py), keep this text true.   */
+function howStored(){
+  const root=el('div','achow');
+  const sec=(title,...parts)=>{const h=el('h3');h.textContent=title;root.appendChild(h);parts.forEach(p=>{if(Array.isArray(p)){const ul=el('ul');p.forEach(t=>{const li=el('li');li.textContent=t;ul.appendChild(li)});root.appendChild(ul)}else{const e=el('p');e.textContent=p;root.appendChild(e)}})};
+  sec('How is my password stored?','Your password is hashed, and only the hash goes into my database. The password itself is never saved. The site uses the scrypt method.');
+  sec('What is hashing?','Think of a smoothie: it is easy to blend a banana into one, but impossible to turn the smoothie back into the banana. A hash is a smoothie made out of your password. When you log in, what you type is blended the same way and compared with the saved one.');
+  if(window.crypto&&crypto.subtle){const box=el('div','achash'),lab=el('div'),inp=el('input'),out=el('div','achout');
+    lab.textContent='Simplified hash previewer';inp.placeholder='Type something';inp.maxLength=60;inp.setAttribute('aria-label','Text to hash');out.textContent='(the hash shows up here)';
+    inp.oninput=async()=>{if(!inp.value){out.textContent='(the hash shows up here)';return}
+      const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(inp.value));out.textContent=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+    const nt=el('div','acsmall');nt.textContent='If one letter is changed it regenerates the entire hash. It can not be reversed. Uses a simplified version of the SHA-256 scrambler method. Uses scrypt.';
+    box.append(lab,inp,out,nt);root.appendChild(box)}
+  return root;
+}
+
+/* ===================== SUPER SECRET TOKEN POPUP =====================
+   auth.js fires 'dorito-recovery' when the server hands out a new super secret token (at sign-up, then every 30 days).
+   The server keeps only a fingerprint, so THIS popup is the only time the token can be seen. It stays until the person
+   confirms they saved it (and comes back after a refresh until they do).   */
+function recoveryPopup(info){
+  if(!info){try{info=JSON.parse(localStorage.getItem('dorito-pending-token')||'null')}catch(e){info=null}}
+  if(!info||!info.t||document.querySelector('.rcover'))return;
+  const ov=el('div','rcover'),bx=el('div','rcbox'),h=el('h2'),p=el('p'),tk=el('div','rctoken'),p2=el('p'),row=el('div','rcrow'),cp=el('button','btn'),dl=el('button','btn'),ok=el('button','btn rcok');
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  h.textContent='Your super secret token';
+  p.textContent='This is your super secret token. Back it up somewhere safe (a password manager, a notes file, a printout). If you ever forget your password it is your last resort proof that this account is yours.';
+  tk.textContent=info.t;
+  p2.textContent='It is shown only this once: the site does not keep a readable copy, so nobody can show it to you again. You get a fresh one every 30 days, and older ones still count. It can never be used to log in.';
+  cp.type=dl.type=ok.type='button';cp.textContent='Copy';dl.textContent='Download .txt';ok.textContent='I have backed it up';
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(info.t);cp.textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents(tk);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);cp.textContent='Selected: press Ctrl+C'}setTimeout(()=>cp.textContent='Copy',2500)};
+  dl.onclick=()=>{const b=new Blob(['Dorito super secret token\r\n\r\nAccount: '+info.u+'\r\nHanded out: '+(info.d||'')+'\r\nToken: '+info.t+'\r\n\r\nKeep this private. It is a last resort proof that the account is yours.\r\n'],{type:'text/plain'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='dorito-super-secret-token.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+  ok.onclick=()=>{try{localStorage.removeItem('dorito-pending-token')}catch(e){}ov.remove()};
+  row.append(cp,dl);bx.append(h,p,tk,p2,row,ok);ov.append(bx);document.body.appendChild(ov);ok.focus();
+}
+addEventListener('dorito-recovery',e=>recoveryPopup(e.detail));
+setTimeout(()=>recoveryPopup(),600); /* a token that was handed out but never confirmed comes back after a refresh */
+
 /* ===================== REMEMBER THE LAYOUT =====================
    Every visitor's browser remembers: which programs are open, where, how big, which tab is selected,
    which tabs the browser has (including programs docked into it) and the icon positions.
@@ -510,7 +798,7 @@ if(SAVE_LAYOUT){
   restoring=true;let ok=false;
   try{ok=restoreLayout()}catch(err){console.error('layout restore failed',err);QUIET=false;
     try{localStorage.removeItem(LAYOUT_KEY)}catch(_){}Object.keys(wins).forEach(id=>{try{wins[id].querySelector('.x').click()}catch(_){}})}
-  if(!ok){APPS.filter(a=>a.open).forEach(launch);if(wins.browser)front(wins.browser);if(wins.update)front(wins.update)} /* nothing saved yet: open the programs marked open:true */
+  if(!ok){APPS.filter(a=>a.open).forEach(launch);if(wins.browser)front(wins.browser);if(wins.forum)front(wins.forum);if(wins.update)front(wins.update)} /* nothing saved yet: open the programs marked open:true */
   restoring=false;saveNow();
   setInterval(saveNow,4000);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 }else APPS.filter(a=>a.open).forEach(launch); /* the Dorito OS Browser opens first */
