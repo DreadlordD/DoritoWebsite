@@ -394,7 +394,7 @@ const TEMPLATES={
     /* a password box with a Show / Hide button inside it */
     const pw=i=>{const w=el('div','acpw'),b=el('button','acshow');b.type='button';b.textContent='Show';b.setAttribute('aria-label','Show password');
       b.onclick=()=>{const hid=i.type==='password';i.type=hid?'text':'password';b.textContent=hid?'Hide':'Show';b.setAttribute('aria-label',hid?'Hide password':'Show password')};w.append(i,b);return w};
-    ui.placeholder='Username';ui.maxLength=20;ui.autocomplete='username';ui.setAttribute('aria-label','Username');
+    ui.placeholder='Username';ui.maxLength=30;ui.autocomplete='username';ui.setAttribute('aria-label','Username');
     pi.type='password';pi.placeholder='Password';pi.maxLength=128;pi.setAttribute('aria-label','Password');
     p2.type='password';p2.placeholder='Repeat password';p2.maxLength=128;p2.autocomplete='new-password';p2.setAttribute('aria-label','Repeat password');
     si.type='password';si.placeholder='Super secret password';si.maxLength=128;si.autocomplete='off';si.setAttribute('aria-label','Super secret password (optional)');
@@ -436,7 +436,7 @@ const TEMPLATES={
       busy=cgo.disabled=false};
     form.onsubmit=async e=>{e.preventDefault();if(busy)return;const u=ui.value.trim(),p=pi.value,em=ei.value.trim();
       if(mode==='register'){
-        if(!/^[A-Za-z0-9_-]{3,20}$/.test(u)){say('Username: 3-20 letters, numbers, _ or - (no spaces).',true);return}
+        if(!/^[A-Za-z0-9_-]{1,30}$/.test(u)){say('Username: 1-30 letters, numbers, _ or - (no spaces).',true);return}
         if(!p){say('Type a password.',true);return}
         if(p!==p2.value){say('The two passwords are not the same.',true);return}
         if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say('That email does not look right (or leave it empty).',true);return}}
