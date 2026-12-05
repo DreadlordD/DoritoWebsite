@@ -24,6 +24,8 @@ window.DoritoAuth = (() => {
   const KEY = 'dorito-auth-token';
   const PENDING = 'dorito-pending-token';
   let name = '';
+  let color = ''; // the display colour this account picked (like '#3aa0ff'), '' = none
+  let role = ''; // 'creator', 'admin' or '' (the server says; it is only used to show or hide admin programs - the server checks again on every action)
 
   const token = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
   const keep = t => { try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch (e) {} };
@@ -62,6 +64,8 @@ window.DoritoAuth = (() => {
     const d = await call(path, 'POST', body);
     keep(d.token);
     name = d.username;
+    role = d.role || '';
+    color = d.color || '';
     fire();
     gotRecovery(d);
     return name;
@@ -70,6 +74,15 @@ window.DoritoAuth = (() => {
   return {
     API,
     user: () => name,
+    role: () => role,
+    color: () => color,
+    /* Pick the colour of your name. Everybody sees it in the forum. Pass '' to go back to the normal colour. */
+    async setColor(c) {
+      const d = await call('/api/auth/color', 'POST', { color: c || '' });
+      color = d.color || '';
+      fire();
+      return color;
+    },
     token,
     register: (u, p, secret, email) => enter('/api/auth/register', { username: u, password: p, secret: secret || '', email: email || '' }),
     login: (u, p) => enter('/api/auth/login', { username: u, password: p }),
@@ -80,24 +93,30 @@ window.DoritoAuth = (() => {
       await call('/api/auth/logout-all', 'POST', { password });
       keep('');
       name = '';
+      role = '';
+      color = '';
       fire();
     },
     async logout() {
       try { await call('/api/auth/logout', 'POST', {}); } catch (e) {}
       keep('');
       name = '';
+      role = '';
+      color = '';
       fire();
     },
     /* If the server says the token is no longer valid we forget it. If the server just cannot be reached
        we keep it (you are probably still logged in) and report that with an Error. */
     async me() {
-      if (!token()) { name = ''; return ''; }
+      if (!token()) { name = ''; role = ''; color = ''; return ''; }
       try {
         const d = await call('/api/auth/me', 'GET');
         name = d.username;
+        role = d.role || '';
+        color = d.color || '';
         gotRecovery(d);
       } catch (e) {
-        if (e.status === 401) { keep(''); name = ''; } else throw e;
+        if (e.status === 401) { keep(''); name = ''; role = ''; color = ''; } else throw e;
       }
       fire();
       return name;

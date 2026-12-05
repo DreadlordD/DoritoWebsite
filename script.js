@@ -44,9 +44,9 @@ const APPS=[
     {label:'Account',template:'account'}]},
   {id:'forum',title:'Dorito Forum',label:'Dorito Forum',icon:'forum',address:'dorito.net://forum',w:800,h:600,open:true,wpos:[.99,.34],fw:.52,fh:.64,pos:[.327,.251],tabs:[
     {label:'Forum',template:'forum'}]},
-  {id:'adminpanel',title:'Admin panel',label:'Admin panel',icon:'adminIcon',address:'dorito.net://admin',w:560,h:520,pos:[.115,.889],tabs:[
+  {id:'adminpanel',need:'creator',title:'Admin panel',label:'Admin panel',icon:'adminIcon',address:'dorito.net://admin',w:560,h:520,pos:[.115,.889],tabs:[
     {label:'Users',template:'adminpanel'}]},
-  {id:'forumlog',title:'Forum log',label:'Forum log',icon:'adminIcon',address:'dorito.net://forum-log',w:680,h:520,pos:[.161,.889],tabs:[
+  {id:'forumlog',need:'admin',title:'Forum log',label:'Forum log',icon:'adminIcon',address:'dorito.net://forum-log',w:680,h:520,pos:[.161,.889],tabs:[
     {label:'Log',template:'forumlog'}]},
   {id:'reset',title:'Reset Settings',label:'Reset dorito.net to default',icon:'reset',address:'dorito.net://reset',w:380,pos:[.012,.9],tabs:[
     {label:'Reset',template:'reset'}]},
@@ -153,19 +153,23 @@ const TEMPLATES={
      and the database code is in chat_api.py on your laptop. */
   chat:(t,x)=>{
     const d=el('div','sres media chat'),top=el('div','chtop'),who=el('span'),chg=el('button','btn'),list=el('div','chlist'),stat=el('div','chstat'),form=el('form','chform'),inp=el('input'),sb=el('button','btn'),online=el('div','chonline'),foot=el('div','chfoot'),mute=el('button','btn chmute'),joinbox=el('form','chjoin');
-    let nick='',lastId=0,timer=0,polling=false,ptimer=0;
+    let nick='',lastId=0,timer=0,polling=false,ptimer=0,acctMode=false,lastDay='',oldest=0;
+    const authName=()=>window.DoritoAuth?window.DoritoAuth.user().replace(/ \(Not the real dorito\)$/,''):'';
     let last='';try{last=localStorage.getItem('dorito-chat-nick')||''}catch(e){} /* the nickname used last time: offered again, but never joined automatically */
     inp.maxLength=500;inp.placeholder='Type a message...';inp.autocomplete='off';inp.setAttribute('aria-label','Message');
     sb.type='submit';sb.textContent='Send';chg.type='button';chg.textContent='Change name';
     online.hidden=true;top.append(who,chg);form.append(inp,sb);d.append(top,online,joinbox,list,stat,form,foot);
     /* the nickname box. It sits ABOVE the live chat, so people can lurk and read along without joining */
     const jr=el('div','chjr'),ji=el('input'),jb=el('button','btn');
-    ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);joinbox.append(jr);joinbox.hidden=true;x.view.classList.add('sv');
+    ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);const ja=el('button','btn');ja.type='button';joinbox.append(ja,jr);joinbox.hidden=true;x.view.classList.add('sv');
     const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
     /* every nickname gets its own colour, worked out from the name itself (capitals ignored), so it is the same for everyone */
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
       h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
-    const nameSpan=n=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);return sp};
+    const nameSpan=(n,anon)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);if(anon!==true&&anon!==false)return sp;
+      const w=el('span');if(anon){const g=el('span','canon');g.textContent=' (anonymous)';w.append(sp,g)} /* anonymous nicknames get a grey (anonymous) next to them */
+      else{const im=el('img','cico');im.src=MEDIA.chat;im.alt='';w.append(im,sp)} /* account names get the Dorito chat icon */
+      return w};
     /* new-message sound: plays when somebody ELSE writes something while the chat is open (not for the history loaded at the start) */
     const ding=new Audio('sfx/dorito_chat_notification_skype_edit.ogg');ding.volume=.4;let primed=false;
     let muted=false;try{muted=localStorage.getItem('dorito-chat-muted')==='1'}catch(e){} /* the mute choice is remembered in this browser */
@@ -173,46 +177,69 @@ const TEMPLATES={
     mute.onclick=()=>{muted=!muted;try{localStorage.setItem('dorito-chat-muted',muted?'1':'0')}catch(e){}paintMute();if(!muted)beep()};
     const beep=()=>{if(muted)return;try{ding.currentTime=0;const p=ding.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}; /* browsers may block sound until you have clicked on the page once: then it just stays silent */
     const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
-    const add=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
-      const nm=nameSpan(r.nickname),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
-      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.append(h,b);list.appendChild(e)};
+    const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp}; /* a faint dated line whenever a new day starts */
+    const mk=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
+      const nm=nameSpan(r.nickname,r.anon),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
+      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.append(h,b);return e};
+    const add=r=>{if(!oldest)oldest=r.message_id;const day=String(r.created).slice(0,10);if(day!==lastDay){lastDay=day;list.appendChild(sepFor(day))}list.appendChild(mk(r))};
+    /* the button at the very top of the list: loads the day before the oldest one shown, keeping your scroll position */
+    const more=el('button','btn cmore');more.type='button';more.textContent='Load previous day';more.hidden=true;list.appendChild(more);
+    more.onclick=async()=>{if(!oldest)return;more.disabled=true;more.textContent='Loading\u2026';
+      try{const rows=await window.DoritoChat.fetchBefore(oldest);
+        if(!rows.length){more.textContent='No older messages';setTimeout(()=>{more.hidden=true},2500);return}
+        const h0=list.scrollHeight,t0=list.scrollTop,fr=document.createDocumentFragment();let dd='';
+        rows.forEach(r=>{const day=String(r.created).slice(0,10);if(day!==dd){dd=day;fr.appendChild(sepFor(day))}fr.appendChild(mk(r))});
+        list.insertBefore(fr,more.nextSibling);oldest=rows[0].message_id;list.scrollTop=t0+(list.scrollHeight-h0);more.textContent='Load previous day'}
+      catch(err){more.textContent='Load previous day';say(err.message||'Could not load older messages.',true)}
+      finally{more.disabled=false}};
     const remark=()=>list.querySelectorAll('.cme').forEach(e=>e.classList.toggle('mine',!!nick&&e.dataset.nick===nick.toLowerCase())); /* re-mark which messages are yours after joining or renaming */
     const tick=async()=>{ /* ask the server for anything newer than lastId, then ask again in a moment */
       if(!d.isConnected||polling)return;polling=true;let wait=window.DoritoChat.POLL_MS; /* runs for lurkers too: reading needs no nickname */
       try{const rows=await window.DoritoChat.fetchNew(lastId);const stick=near();
-        let heard=false;rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id;if(primed&&!(nick&&String(r.nickname).toLowerCase()===nick.toLowerCase()))heard=true}});if(heard)beep();primed=true;if(rows.length&&stick)list.scrollTop=list.scrollHeight;say('')}
+        let heard=false;rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id;if(primed&&!(nick&&String(r.nickname).toLowerCase()===nick.toLowerCase()))heard=true}});if(heard)beep();primed=true;if(rows.length&&stick)list.scrollTop=list.scrollHeight;if(oldest)more.hidden=false;say('')}
       catch(err){say(err.message||'Could not reach the chat right now.',true);wait=6000}
       polling=false;if(d.isConnected)timer=setTimeout(tick,document.hidden?10000:wait)};
     /* WHO IS ONLINE: every few seconds we tell the server "I am here" and it answers with everybody seen recently (see ping in chat.js) */
     const showOnline=people=>{online.replaceChildren();
       const lab=el('span');lab.textContent='Online ('+people.length+'): ';online.appendChild(lab);
-      people.forEach((p,i)=>{if(i)online.appendChild(document.createTextNode(', '));online.appendChild(nameSpan(p.nickname))});online.hidden=false};
+      people.forEach((p,i)=>{if(i)online.appendChild(document.createTextNode(', '));online.appendChild(nameSpan(p.nickname,p.anon))});online.hidden=false};
     const pulse=async()=>{
       if(!d.isConnected||!nick)return;let wait=window.DoritoChat.PING_MS||8000;
       try{showOnline(await window.DoritoChat.ping(nick))}
       catch(err){
-        if(err.status===409){ask();say(err.message,true);return} /* somebody else took our nickname while we were away */
+        if(err.status===409||err.status===403){ask();say(err.message,true);return} /* somebody else took our nickname while we were away (or the login ran out) */
         if(err.status===429)wait=3000; /* just too quick: try again soon, keep the bar */
         else{online.hidden=true;wait=20000} /* presence is optional: if the server cannot do it yet, just hide the bar */}
       if(d.isConnected&&nick)ptimer=setTimeout(pulse,document.hidden?20000:wait)};
-    const enter=people=>{clearTimeout(ptimer);top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';who.append('You are: ',nameSpan(nick));
+    const enter=people=>{clearTimeout(ptimer);chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';who.append('You are: ',nameSpan(nick,!acctMode));
       if(people){showOnline(people);ptimer=setTimeout(pulse,window.DoritoChat.PING_MS||8000)}else pulse(); /* the join check already returned the online list: use it, ping again later */
       inp.disabled=sb.disabled=false;inp.placeholder='Type a message...';list.scrollTop=list.scrollHeight;inp.focus()};
-    const ask=()=>{clearTimeout(ptimer);top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
+    const paintJoin=()=>{const u=authName();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
+    const ask=()=>{clearTimeout(ptimer);acctMode=false;window.DoritoChat.acct=false;paintJoin();top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
     joinbox.onsubmit=async e=>{e.preventDefault();const v=ji.value.trim();
       if(!/^[A-Za-z0-9_\- ]{1,20}$/.test(v)){say('Use 1-20 letters, numbers, spaces, _ or -',true);return}
-      jb.disabled=true;
+      jb.disabled=true;acctMode=false;window.DoritoChat.acct=false;
       let people=null;
       try{people=await window.DoritoChat.ping(v)} /* asks the server: is this nickname free? (409 = somebody else is using it right now) */
-      catch(err){if(err.status===409){say(err.message,true);jb.disabled=false;ji.focus();return}} /* any other error: presence is not available, let them in anyway */
+      catch(err){if(err.status===409||err.status===403){say(err.message,true);jb.disabled=false;ji.focus();return}} /* any other error: presence is not available, let them in anyway */
       jb.disabled=false;nick=v;try{localStorage.setItem('dorito-chat-nick',nick)}catch(_){}LOG('Chat',Q('joined as '+nick));say('');enter(people)};
-    chg.onclick=()=>{LOG('Chat',Q('changing name'));ask()};
+    ja.onclick=async()=>{const u=authName();if(!u)return;ja.disabled=jb.disabled=true;
+      window.DoritoChat.acct=true;window.DoritoChat.acctName=u;acctMode=true;let people=null;
+      try{people=await window.DoritoChat.ping(u)}
+      catch(err){if(err.status===409||err.status===403||err.status===401){acctMode=false;window.DoritoChat.acct=false;say(err.status===409?err.message:'Log in again with the Account program to chat as '+u+'.',true);ja.disabled=jb.disabled=false;return}}
+      ja.disabled=jb.disabled=false;nick=u;LOG('Chat',Q('joined as '+u+' (account)'));say('');enter(people)};
+    chg.onclick=()=>{LOG('Chat',Q(acctMode?'disconnected':'changing name'));ask()};
+    const onAuthChat=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuthChat);return}
+      if(acctMode&&authName().toLowerCase()!==nick.toLowerCase()){ask();say('You logged out, so you were disconnected from the chat.',true)}else paintJoin()};
+    window.addEventListener('dorito-auth',onAuthChat);
     form.onsubmit=async e=>{e.preventDefault();const text=inp.value.trim();if(!nick||!text)return;sb.disabled=true;
       try{await window.DoritoChat.send(nick,text);LOG('Chat',Q('sent a message'));inp.value='';if(!polling){clearTimeout(timer);tick()}}
-      catch(err){if(err.status===409){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
+      catch(err){if(err.status===409||err.status===403){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
     const start=()=>{if(!d.isConnected)return; /* skipped for the throw-away measuring copy made at start-up */
       say('Loading\u2026');tick();ask();if(last)ji.value=last};
-    const ready=window.DoritoChat?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='chat.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const loadJs=(g,f)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=f;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const ready=loadJs('DoritoChat','chat.js');
+    loadJs('DoritoAuth','auth.js').then(()=>window.DoritoAuth.me().catch(()=>{})).then(paintJoin).catch(()=>{}); /* is somebody logged in? then "Join as <name>" appears */
     ready.then(()=>setTimeout(start,0)).catch(()=>say('Could not load chat.js - is it in the same folder as index.html?',true));
     return d},
   /* FORUM. Only the window is here; the functions that talk to the API are in forum.js, the database code is forum_api.py on the laptop. */
@@ -244,7 +271,9 @@ const TEMPLATES={
     /* the little "Forum topics" box: which forum you are in */
     const bx=el('div','fboards'),bt=el('div','fbtitle'),bMain=btn('Main forum',()=>setBoard('main')),bSug=btn('Suggestions',()=>setBoard('suggestions'));bt.textContent='Forum topics';bx.append(bt,bMain,bSug);
     const paintBoard=()=>{bMain.setAttribute('aria-pressed',String(board==='main'));bSug.setAttribute('aria-pressed',String(board==='suggestions'));ttl.textContent=board==='main'?'Dorito Forum':'Dorito Forum - Suggestions'};paintBoard();
+    const colB=btn('Display color (requires account)',()=>showColor());
     left.append(bx,btn('New topic',()=>showNew()),el('hr'),qin,el('hr'),btn('Any date',any),lab('From day'),d1,lab('To day'),d2,el('hr'),ui,btn('Search for user',()=>{const u=ui.value.trim();if(!u){ui.focus();return}showList({user:u})}));
+    left.append(el('hr'),colB); /* the colour button sits at the very bottom */
     qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(byTopic,350)};qin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qt);byTopic()}};
     d1.onchange=d2.onchange=byDates;
     ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const u=ui.value.trim();if(u)showList({user:u})}};
@@ -253,7 +282,7 @@ const TEMPLATES={
     const reset=()=>{right.textContent='';right.scrollTop=0};
     /* the author: name + icon. Anonymous = chat icon + "From anonymous user". Admin = red icon + (Admin). Creator = purple icon + (Creator). */
     const ROLE={admin:['adminIcon','(Admin)'],creator:['creatorIcon','(Creator)']};
-    const nameEl=(a,inline)=>{const s=el('span','fau'+(inline?' fin':'')+(a.role?' r-'+a.role:'')),b=el('b');b.textContent=a.name;
+    const nameEl=(a,inline)=>{const s=el('span','fau'+(inline?' fin':'')+(a.role?' r-'+a.role:'')),b=el('b');b.textContent=a.name;if(!a.anon&&/^#[0-9a-f]{6}$/i.test(a.color||''))b.style.color=a.color; /* the colour the account picked */
       if(a.anon){const im=el('img');im.src=MEDIA.chat;im.alt='';s.append(im,b);const sm=el(inline?'span':'small');sm.textContent=(inline?' ':'')+'From anonymous user';s.append(sm)}
       else if(a.role&&ROLE[a.role]){const im=el('img');im.src=MEDIA[ROLE[a.role][0]];im.alt='';const tg=el(inline?'span':'small','frole');tg.textContent=(inline?' ':'')+ROLE[a.role][1];s.append(im,b,tg)}
       else s.append(b);return s};
@@ -267,7 +296,7 @@ const TEMPLATES={
       cb.type='checkbox';sp.textContent=' Post anonymously';lb.append(cb,sp);nk.value=NICK;w.append(lb,nk,note);
       const o={el:w,get:()=>({anon:cb.checked,nickname:nk.value.trim()}),
         sync(){const u=window.DoritoAuth?window.DoritoAuth.user():'';lb.hidden=!u;if(!u)cb.checked=true;nk.hidden=!cb.checked;
-          note.textContent=u?(cb.checked?'Anonymous posts show your typed nickname with the Dorito chat icon.':'You will post as '+u+'.'):'You are not logged in, so this posts as anonymous. Log in with the Account program to use your name.'}};
+          note.textContent=u?(cb.checked?'Anonymous posts show your typed nickname with the Dorito chat icon.':'You will post as '+u+'.'):'Not logged in, choose a nickname'}};
       cb.onchange=o.sync;nk.oninput=()=>{NICK=nk.value;try{localStorage.setItem('dorito-forum-nick',NICK)}catch(e){}};idents.add(o);o.sync();return o};
     const area=(ph,max)=>{const a=el('textarea');a.placeholder=ph;a.maxLength=max;a.rows=6;a.setAttribute('aria-label',ph);return a};
     /* topic list / search results. A ding plays when somebody else starts a topic while you look at the list. */
@@ -298,14 +327,14 @@ const TEMPLATES={
         const pg=()=>{if(r.pages<2)return null;const p=el('div','fpager');if(r.page>1)p.append(btn('‹ Earlier',()=>showTopic(id,r.page-1)));const c=el('span');c.textContent='Page '+r.page+' of '+r.pages;p.append(c);if(r.page<r.pages)p.append(btn('Later ›',()=>showTopic(id,r.page+1)));return p};
         const p1=pg();if(p1)right.append(p1);
         const msgs=el('div','fmsgs');right.append(msgs);
-        const bubble=(po,first)=>{const mine=isMine(po),row=el('div','fmsg'+(mine?' mine':'')+(po.author.role?' r-'+po.author.role:'')),box=el('div','fbub'),hd=el('div','fbh'),bd=el('div','fbb');
+        const bubble=(po,first)=>{const mine=isMine(po),row=el('div','fmsg'+(first?' fsum':mine?' mine':'')+(po.author.role?' r-'+po.author.role:'')),box=el('div','fbub'),hd=el('div','fbh'),bd=el('div','fbb');
           const dt=el('span','fdim');dt.textContent=' · '+fmt(po.created);hd.append(nameEl(po.author,1),dt);bd.textContent=po.body;box.append(hd,bd);
           if(r.admin&&!first){const db=btn('Delete',()=>{},'fdel');sure(db,'Really?',async()=>{try{await window.DoritoForum.deletePost(po.id);LOG('Forum',Q('deleted a reply'));showTopic(id,r.page)}catch(err){db.disabled=false;say(err.message,true)}});box.append(db)}
           row.append(box);return row};
         r.posts.forEach((po,n)=>msgs.append(bubble(po,n===0&&r.page===1)));
         let last=r.posts.length?r.posts[r.posts.length-1].id:0;
         const p2=pg();if(p2)right.append(p2);
-        const f=el('form','fform'),ta=area('Write a reply…',3000),idn=ident(),go=el('button','btn');go.type='submit';go.textContent='Post reply';
+        const f=el('form','fform'),ta=area('Reply....',3000),idn=ident(),go=el('button','btn');go.type='submit';go.textContent='Post reply';
         const fh=el('div','flab');fh.textContent='Reply';f.append(fh,ta,idn.el,go);right.append(f);
         f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v){say('Write something first.',true);return}
           const w=idn.get();if(w.anon&&!w.nickname){say('Type a nickname for your anonymous reply.',true);return}
@@ -321,18 +350,21 @@ const TEMPLATES={
         LOG('Forum',Q('opened a topic'))}
       catch(e){if(openId!==id)return;reset();const t0=el('div','fdesc');t0.append(btn('‹ Back to topics',()=>showList(curParams,curPage)));right.append(t0);say(e.message||'Could not load that topic.',true)}};
     /* new topic */
-    const showNew=()=>{mode='new';openId=0;stopPoll();reset();const f=el('form','fform'),h=el('h3','fh'),ti=inp('Topic title (3-100 characters)',100),ta=area('What do you want to talk about?',5000),idn=ident(),go=el('button','btn');
+    const showNew=()=>{mode='new';openId=0;stopPoll();reset();const f=el('form','fform'),h=el('h3','fh'),ti=inp('Topic (1 - 100 characters)',100),ta=area('Topic summary',5000),idn=ident(),go=el('button','btn');
       h.textContent='New topic'+(board==='suggestions'?' (Suggestions)':'');go.type='submit';go.textContent='Create topic';ta.rows=9;f.append(ti,ta,idn.el,go);right.append(h,f);ti.focus();
       f.onsubmit=async e=>{e.preventDefault();const t1=ti.value.trim(),b=ta.value.trim(),w=idn.get();
-        if(t1.length<3){say('Give the topic a title (at least 3 characters).',true);return}if(!b){say('Write the text of your topic.',true);return}
+        if(t1.length<1){say('Give the topic a title.',true);return}if(!b){say('Write the text of your topic.',true);return}
         if(w.anon&&!w.nickname){say('Type a nickname for your anonymous topic.',true);return}
         go.disabled=true;try{const r=await window.DoritoForum.newTopic({title:t1,body:b,anon:w.anon,nickname:w.nickname,board});addMine(r.post_id);LOG('Forum',Q('created a topic'));showTopic(r.id,1)}
         catch(err){say(err.message,true);go.disabled=false;right.scrollTop=0}}};
+    const showColor=()=>{mode='color';openId=0;stopPoll();reset();
+      if(!(window.DoritoAuth&&window.DoritoAuth.user())){const n=el('div','fhint');n.textContent='Log in with the Account program to pick a display color.';right.append(n);return}
+      right.append(colorPanel());right.scrollTop=0};
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);stopPoll();return}idents.forEach(o=>o.sync())};
     const loadAnn=async()=>{const b=board;ann.hidden=true;try{const a=await window.DoritoForum.announcement(b);if(b!==board)return;if(a.message){ann.textContent='';const h=el('b'),p=el('div');h.textContent='ANNOUNCEMENT';p.textContent=a.message;ann.append(h,p);ann.hidden=false}}catch(e){}};
     const setBoard=b=>{if(b===board&&mode==='list'&&!Object.keys(curParams).length)return;board=b;paintBoard();qin.value=d1.value=d2.value=ui.value='';showList({});loadAnn()};
     const start=async()=>{if(!d.isConnected)return; /* skipped for the throw-away measuring copy made at start-up */
-      window.addEventListener('dorito-auth',onAuth);showList({});loadAnn()};
+      window.addEventListener('dorito-auth',onAuth);onAuth();showList({});loadAnn()};
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(start,0)).catch(()=>{right.textContent='Could not load forum.js - is it in the same folder as index.html?'});
     return d},
@@ -390,7 +422,7 @@ const TEMPLATES={
   account:(t,x)=>{const d=el('div','sres media acct'),modes=el('div','acmodes'),bl=el('button','btn'),br=el('button','btn'),bh=el('button','btn'),how=howStored(),ib=el('button','btn'),cpb=el('button','btn'),cpf=el('form','acform accp'),c0=el('input'),c1=el('input'),c2=el('input'),cgo=el('button','btn'),lob=el('button','btn'),lof=el('form','acform accp'),l0=el('input'),lgo=el('button','btn'),lnote=el('div','acnote'),
       form=el('form','acform'),ui=el('input'),pi=el('input'),p2=el('input'),si=el('input'),ei=el('input'),xt=el('div','acxt'),extra=el('div','acextra'),go=el('button','btn'),
       stat=el('div','acstat'),note=el('div','acnote'),inbox=el('div','acin'),who=el('div','acwho'),out=el('button','btn');
-    let mode='login',busy=false,howOpen=false,cpOpen=false,loOpen=false;form.noValidate=true; /* our own messages, not the browser's pop-up bubbles */
+    let mode='login',busy=false,howOpen=false,cpOpen=false,loOpen=false,coOpen=false;form.noValidate=true; /* our own messages, not the browser's pop-up bubbles */
     /* a password box with a Show / Hide button inside it */
     const pw=i=>{const w=el('div','acpw'),b=el('button','acshow');b.type='button';b.textContent='Show';b.setAttribute('aria-label','Show password');
       b.onclick=()=>{const hid=i.type==='password';i.type=hid?'text':'password';b.textContent=hid?'Hide':'Show';b.setAttribute('aria-label',hid?'Hide password':'Show password')};w.append(i,b);return w};
@@ -408,18 +440,20 @@ const TEMPLATES={
     extra.append(xt,ws,ei);
     bl.type=br.type=bh.type=ib.type=out.type='button';go.type='submit';bl.textContent='Log in';br.textContent='Create account';bh.textContent='How is data stored';ib.textContent='How is data stored';out.textContent='Log out';how.hidden=true;
     note.textContent='DM: MisterGerbelle on Discord if you forgot your account and/or need help.';
-    modes.append(bl,br,bh);form.append(ui,pw(pi),w2,extra,go);inbox.append(who,cpb,out,lob,ib);d.append(modes,form,inbox,cpf,lof,stat,note,how);x.view.classList.add('sv');
+    modes.append(bl,br,bh);form.append(ui,pw(pi),w2,extra,go);const cob=el('button','btn'),cop=el('div','accolor');cob.type='button';cob.textContent='Display color';cop.hidden=true;inbox.append(who,cpb,cob,out,lob,ib);d.append(modes,form,inbox,cpf,lof,cop,stat,note,how);x.view.classList.add('sv');
     const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
     /* one place decides what is visible: logged in or out, which tab, and whether the explanation is open */
     const view=()=>{if(!d.isConnected)return;const u=window.DoritoAuth?window.DoritoAuth.user():'',h=mode==='how';
       modes.hidden=!!u;form.hidden=note.hidden=!!u||h;inbox.hidden=!u;how.hidden=u?!howOpen:!h;ib.textContent=howOpen?'Hide explanation':'How is data stored';cpf.hidden=!u||!cpOpen;cpb.textContent=cpOpen?'Cancel password change':'Change password';lof.hidden=!u||!loOpen;lob.textContent=loOpen?'Cancel log out':'Log out all devices';
-      if(u){who.textContent='';who.append('Logged in as ');const b=el('b');b.textContent=u;who.append(b);say('')}};
+      cop.hidden=!u||!coOpen;cob.textContent=coOpen?'Close color picker':'Display color';
+      if(u){who.textContent='';who.append('Logged in as ');const b=el('b');b.textContent=u;const c=window.DoritoAuth.color();if(c)b.style.color=c;who.append(b);say('')}};
     const setMode=m=>{mode=m;const reg=m==='register';bl.setAttribute('aria-pressed',String(m==='login'));br.setAttribute('aria-pressed',String(reg));bh.setAttribute('aria-pressed',String(m==='how'));w2.hidden=extra.hidden=!reg;
       pi.autocomplete=reg?'new-password':'current-password';go.textContent=reg?'Create account':'Log in';say('');view()};
     const paint=view;
     bl.onclick=()=>{setMode('login');ui.focus()};br.onclick=()=>{setMode('register');ui.focus()};bh.onclick=()=>setMode('how');ib.onclick=()=>{howOpen=!howOpen;view()};
-    cpb.onclick=()=>{cpOpen=!cpOpen;loOpen=false;l0.value='';c0.value=c1.value=c2.value='';say('');view();if(cpOpen)c0.focus()};
-    lob.onclick=()=>{loOpen=!loOpen;cpOpen=false;c0.value=c1.value=c2.value=l0.value='';say('');view();if(loOpen)l0.focus()};
+    cob.onclick=()=>{coOpen=!coOpen;cpOpen=loOpen=false;c0.value=c1.value=c2.value=l0.value='';say('');if(coOpen)cop.replaceChildren(colorPanel());view()};
+    cpb.onclick=()=>{cpOpen=!cpOpen;loOpen=false;coOpen=false;l0.value='';c0.value=c1.value=c2.value='';say('');view();if(cpOpen)c0.focus()};
+    lob.onclick=()=>{loOpen=!loOpen;cpOpen=false;coOpen=false;c0.value=c1.value=c2.value=l0.value='';say('');view();if(loOpen)l0.focus()};
     lof.onsubmit=async e=>{e.preventDefault();if(busy)return;const a=l0.value;
       if(!a){say('Type your password to confirm.',true);return}
       busy=lgo.disabled=true;say('Logging out everywhere...');
@@ -622,12 +656,25 @@ APPS.forEach((a,i)=>{
       const n=Date.now();if(n-last<450||matchMedia('(pointer:coarse)').matches)launch(a);last=n};
     c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)});
   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();launch(a)}};
+  if(a.need){c.style.display='none';c.dataset.need=a.id} /* admin programs stay hidden until the server says you may see them */
   box.appendChild(c);
 });
+
+/* WHO MAY SEE WHAT: the Admin panel is for creator accounts, the Forum log for admins and creators. Everybody else
+   (not logged in, or a normal account) does not see these icons and cannot open them. This only hides things -
+   the server checks the account again on every single action, so hiding is for tidiness, not the lock. */
+const mayOpen=a=>{if(!a.need)return true;const r=window.DoritoAuth?window.DoritoAuth.role():'';return a.need==='creator'?r==='creator':(r==='admin'||r==='creator')};
+function applyRoles(){APPS.forEach(a=>{if(!a.need)return;const ok=mayOpen(a),c=document.querySelector('.cell[data-need="'+a.id+'"]');if(c)c.style.display=ok?'':'none';
+  if(!ok&&wins[a.id]){const x=wins[a.id].querySelector('.x');if(x)x.click()}})}
+window.addEventListener('dorito-auth',applyRoles);
+(()=>{const go=()=>window.DoritoAuth.me().catch(()=>{}).then(applyRoles);
+  if(window.DoritoAuth){go();return}
+  const sc=document.createElement('script');sc.src='auth.js';sc.onload=go;document.head.appendChild(sc)})(); /* ask once at start-up who is logged in */
 
 function front(w){document.querySelectorAll('.win').forEach(x=>x.classList.remove('top'));w.classList.add('top');w.style.zIndex=++z;saveSoon()}
 
 function launch(a){
+  if(!mayOpen(a))return;
   if(wins[a.id]){const o=wins[a.id];LOG('Focus',Q(a.title));if(o._dockTab&&wins.browser){front(wins.browser);o._dockTab.sel()}else front(o);return}
   LOG('Opening',Q(a.title));
   const w=el('div','win'+(a.id==='reset'?' redwin':a.id==='update'?' orangewin':(a.id==='account'||a.id==='forum')?' bluewin':''));
@@ -746,18 +793,23 @@ function howStored(){
 function recoveryPopup(info){
   if(!info){try{info=JSON.parse(localStorage.getItem('dorito-pending-token')||'null')}catch(e){info=null}}
   if(!info||!info.t||document.querySelector('.rcover'))return;
-  const ov=el('div','rcover'),bx=el('div','rcbox'),h=el('h2'),p=el('p'),tk=el('div','rctoken'),p2=el('p'),row=el('div','rcrow'),cp=el('button','btn'),dl=el('button','btn'),ok=el('button','btn rcok');
+  const ov=el('div','rcover'),bx=el('div','rcbox'),h=el('h2'),p=el('p'),tk=el('div','rctoken'),p2=el('p'),p3=el('p'),row=el('div','rcrow'),cp=el('button','btn'),dl=el('button','btn'),ok=el('button','btn rcok');
   ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   h.textContent='Your super secret token';
-  p.textContent='This is your super secret token. Back it up somewhere safe (a password manager, a notes file, a printout). If you ever forget your password it is your last resort proof that this account is yours.';
+  p.textContent='This is a super secret token that is always valid. It is a token you may give me and I can compare it to a token in my database server. ';
   tk.textContent=info.t;
-  p2.textContent='It is shown only this once: the site does not keep a readable copy, so nobody can show it to you again. You get a fresh one every 30 days, and older ones still count. It can never be used to log in.';
+  p2.textContent='It is only shown ONCE. And a new one is generated every 30 days. Older ones are still valid.';
+  p3.textContent='If you ever forget your super secret password, token and are unable to prove email ownership to that is provided to the account then I will have to refuse a password change and your account could pretty much be lost.\nI am a flexible person though but this is the principle behind it';
+  p3.style.cssText='color:#ff4d4d;font-weight:bold;white-space:pre-line';
   cp.type=dl.type=ok.type='button';cp.textContent='Copy';dl.textContent='Download .txt';ok.textContent='I have backed it up';
   cp.onclick=async()=>{try{await navigator.clipboard.writeText(info.t);cp.textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents(tk);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);cp.textContent='Selected: press Ctrl+C'}setTimeout(()=>cp.textContent='Copy',2500)};
-  dl.onclick=()=>{const b=new Blob(['Dorito super secret token\r\n\r\nAccount: '+info.u+'\r\nHanded out: '+(info.d||'')+'\r\nToken: '+info.t+'\r\n\r\nKeep this private. It is a last resort proof that the account is yours.\r\n'],{type:'text/plain'}),a=document.createElement('a');
+  const mask=n=>{n=String(n||'');return n.length>5?n.slice(0,3)+'*'.repeat(n.length-5)+n.slice(-2):n.slice(0,1)+'*'.repeat(Math.max(n.length-1,0))};
+  dl.onclick=()=>{const b=new Blob(['Dorito super secret token\r\n\r\nAccount: '+mask(info.u)+'\r\nHanded out: '+(info.d||'')+'\r\nToken: '+info.t+'\r\n'],{type:'text/plain'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download='dorito-super-secret-token.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
-  ok.onclick=()=>{try{localStorage.removeItem('dorito-pending-token')}catch(e){}ov.remove()};
-  row.append(cp,dl);bx.append(h,p,tk,p2,row,ok);ov.append(bx);document.body.appendChild(ov);ok.focus();
+  let sure=0,sureT;
+  ok.onclick=()=>{if(!sure){sure=1;ok.textContent='DID YOU REALLY ???';sureT=setTimeout(()=>{sure=0;ok.textContent='I have backed it up'},8000);return}
+    clearTimeout(sureT);try{localStorage.removeItem('dorito-pending-token')}catch(e){}ov.remove()};
+  row.append(cp,dl);bx.append(h,p,p2,tk,p3,row,ok);ov.append(bx);document.body.appendChild(ov);ok.focus();
 }
 addEventListener('dorito-recovery',e=>recoveryPopup(e.detail));
 setTimeout(()=>recoveryPopup(),600); /* a token that was handed out but never confirmed comes back after a refresh */
@@ -802,3 +854,35 @@ if(SAVE_LAYOUT){
   restoring=false;saveNow();
   setInterval(saveNow,4000);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 }else APPS.filter(a=>a.open).forEach(launch); /* the Dorito OS Browser opens first */
+
+
+/* ===================== COLOR PICKER (round wheel + brightness slider) =====================
+   colorPanel(onSaved) -> a ready-made box: the wheel (hue = angle, saturation = distance from the middle), a Brightness slider
+   underneath, a hex box (#rrggbb), a live preview, and Save / Reset buttons. Save sends the colour to the server through
+   DoritoAuth.setColor, and from then on everybody sees your name in that colour. Too-dark colours are not possible (unreadable). */
+function colorPanel(onSaved){
+  const A=window.DoritoAuth,root=el('div','cpick'),cv=el('canvas','cwheel'),vrow=el('div','cvrow'),vl=el('span'),sl=el('input','cval'),hrow=el('div','cvrow'),hl=el('span'),hx=el('input','chex'),pv=el('div','cprev'),row=el('div','cbtns'),sv=el('button','btn'),rs=el('button','btn'),st=el('div','chstat');
+  const S=168,R=S/2-4,VMIN=40;let h=190,s=.6,v=100;
+  const hsv=(h,s,v)=>{v/=100;const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)].map(x=>Math.round(x*255))};
+  const hex=()=>'#'+hsv(h,s,v).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const fromHex=t=>{const m=/^#?([0-9a-f]{6})$/i.exec(t.trim());if(!m)return false;const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+    h=d?(mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60:h;s=mx?d/mx:0;v=Math.max(VMIN,Math.round(mx*100));return true};
+  cv.width=cv.height=S;cv.setAttribute('aria-label','Color wheel');cv.style.touchAction='none';
+  const draw=()=>{const g=cv.getContext('2d'),im=g.createImageData(S,S);
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const dx=x-S/2+.5,dy=y-S/2+.5,r=Math.hypot(dx,dy),i=(y*S+x)*4;if(r>R+.5){im.data[i+3]=0;continue}
+      const c=hsv((Math.atan2(dy,dx)*180/Math.PI+360)%360,Math.min(r/R,1),v);im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=255}
+    g.putImageData(im,0,0);const a=h*Math.PI/180,px=S/2+Math.cos(a)*s*R,py=S/2+Math.sin(a)*s*R;
+    g.beginPath();g.arc(px,py,7,0,7);g.lineWidth=3;g.strokeStyle='#000';g.stroke();g.lineWidth=1.5;g.strokeStyle='#fff';g.stroke()};
+  const paint=(fromText)=>{const c=hex();draw();sl.value=v;const top=hsv(h,s,100);sl.style.background='linear-gradient(90deg,#000,rgb('+top.join(',')+'))';if(!fromText)hx.value=c;pv.style.color=c;pv.textContent=(A&&A.user()?A.user().replace(/ \(Not the real dorito\)$/,''):'Your name')};
+  const pick=e=>{const r=cv.getBoundingClientRect(),dx=(e.clientX-r.left)*S/r.width-S/2,dy=(e.clientY-r.top)*S/r.height-S/2;h=(Math.atan2(dy,dx)*180/Math.PI+360)%360;s=Math.min(Math.hypot(dx,dy)/R,1);paint()};
+  let down=false;cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);pick(e)};cv.onpointermove=e=>{if(down)pick(e)};cv.onpointerup=cv.onpointercancel=()=>{down=false};
+  sl.type='range';sl.min=VMIN;sl.max=100;sl.setAttribute('aria-label','Brightness');sl.oninput=()=>{v=+sl.value;paint()};
+  hx.maxLength=7;hx.spellcheck=false;hx.setAttribute('aria-label','Hex color');hx.oninput=()=>{if(fromHex(hx.value))paint(true)};
+  vl.textContent='Brightness';hl.textContent='Hex';vrow.append(vl,sl);hrow.append(hl,hx);pv.className='cprev';
+  sv.type=rs.type='button';sv.textContent='Save color';rs.textContent='Reset to normal';
+  const say=(m,bad)=>{st.textContent=m||'';st.style.color='';st.classList.toggle('bad',!!bad)};
+  const go=async c=>{sv.disabled=rs.disabled=true;say('Saving...');try{await A.setColor(c);if(!c){h=190;s=.6;v=100}paint();say('Saved.');if(c)st.style.color=c;else st.style.color='';if(onSaved)onSaved()}catch(err){say(err.message||'Could not save.',true)}sv.disabled=rs.disabled=false};
+  sv.onclick=()=>go(hex());rs.onclick=()=>go('');
+  row.append(sv,rs);const ctl=el('div','cctl');ctl.append(vrow,hrow,pv,row,st);root.append(cv,ctl);
+  const cur=A&&A.color?A.color():'';if(!cur||!fromHex(cur)){h=190;s=.6;v=100}
+  paint();return root}

@@ -197,12 +197,35 @@ img{image-rendering:pixelated}
 .chonline{font-size:15px;color:#7df9ff;line-height:1.25;max-height:3.8em;overflow-y:auto}
 .chonline[hidden]{display:none}
 .cnm{font-weight:bold}
+.cico{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:4px}
+.canon{color:#9a9ab0;font-weight:normal;font-size:.85em}
 
 /* join box above the live preview */
 .chjoin{padding:2px 2px 4px;gap:6px;font-size:16px}.chjoin[hidden]{display:none}
 .chjr{display:flex;gap:6px}.chjr input{flex:1}
 
 .chtop[hidden]{display:none}
+.chjoin .btn[hidden]{display:none}
+
+/* colour picker */
+.cpick{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;padding:6px;color:#7df9ff}
+.cctl{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:230px;flex:1;max-width:300px}
+.media .cwheel{width:168px;height:168px;flex:none;cursor:crosshair;border-radius:50%;box-shadow:0 0 0 2px #0157c9}
+.cvrow{display:flex;align-items:center;gap:8px;width:100%;max-width:260px;font-size:16px}.cvrow>span{width:84px;flex:none}
+.cval{flex:1;height:14px;border-radius:7px;border:1px solid #0157c9;-webkit-appearance:none;appearance:none;outline:0;cursor:pointer}
+.cval::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;border-radius:4px;background:#fff;border:2px solid #000}
+.cval::-moz-range-thumb{width:12px;height:18px;border-radius:4px;background:#fff;border:2px solid #000}
+.chex{flex:1;min-width:0;font:inherit;font-size:17px;color:#ffa600;background:#0000008c;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:2px 8px;outline:0}
+.cprev{font-size:22px;font-weight:bold;padding:6px 14px;background:#0000008c;border:1px solid #0017e77a}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cpick .btn{font-size:17px;padding:1px 12px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}.cpick .btn:disabled{opacity:.5}
+.cpick .chstat{min-height:1.2em;text-align:center}
+.accolor[hidden]{display:none}
+.cmore{align-self:center;font-size:14px;padding:1px 12px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer;flex-shrink:0}.cmore[hidden]{display:none}.cmore:disabled{opacity:.6;cursor:default}
+
+/* a faint line with the date whenever a new day starts */
+.cday{display:flex;align-items:center;gap:8px;align-self:stretch;color:#ffffff73;font-size:13px;margin:2px 0}
+.cday::before,.cday::after{content:'';flex:1;height:1px;background:#ffffff33}
 
 /* message box greyed out until you have joined with a nickname */
 .chform input:disabled{opacity:.4;cursor:not-allowed;background:#0000004d;border-color:#555a7a;color:#9a9ab0}
@@ -364,3 +387,5 @@ img{image-rendering:pixelated}
 .flogq{margin:3px 0 2px 14px;padding:2px 8px;border-left:3px solid #ffa600;color:#ffd27a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 .flog .ftrow b{font-weight:normal;color:#7df9ff}
 .icon.dlblue span{color:#8fdcff;text-shadow:1px 1px 0 #000,0 0 6px #3aa0ff}
+.fmsg.fsum{justify-content:stretch}.fmsg.fsum .fbub{max-width:none;width:100%;box-sizing:border-box;border-radius:0}
+.fmsg.fsum{padding-bottom:10px;margin-bottom:4px;border-bottom:2px solid #0157c9}
