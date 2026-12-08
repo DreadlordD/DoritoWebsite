@@ -470,5 +470,28 @@ img{image-rendering:pixelated}
 
 /* DM notification numbers: bold bright blue; on the chat icon a round badge at the bottom right */
 .dmn,.chdmun{color:#3fb4ff!important;font-weight:bold;background:none!important;padding:0!important;border-radius:0!important;text-shadow:0 0 6px #3fb4ff88}.chdmun{margin-left:auto;font-size:20px}
-.dmbadge{position:absolute;right:10px;top:50px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#1478ff;color:#fff;font-weight:bold;font-size:17px;line-height:22px;text-align:center;border:2px solid #fff;box-shadow:0 0 8px #3fb4ffcc;pointer-events:none;z-index:2}.dmbadge[hidden]{display:none}
+.dmbadge{position:absolute;right:12px;top:48px;background:none;color:#ff2a2a;font-weight:bold;font-size:24px;line-height:1;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #000;pointer-events:none;z-index:2}.dmbadge[hidden]{display:none}
+/* the number floats up and down together with the icon (same animation, starts on the same hover) */
+.cell:hover .dmbadge,.cell:focus-within .dmbadge{animation:float 1.5s ease-in-out infinite}.cell.drag .dmbadge{animation:none}
 .chdmrole{font-weight:bold}.chdmrole.r-admin{color:#ff4d4d}.chdmrole.r-creator{color:#e3a8ff}
+
+/* DM report + Reports center */
+.chdmbar .btn.red,.chdmrep .btn.red{color:#ff6b6b;background:#b0000040;border-color:#ff6b6b #8a0000 #8a0000 #ff6b6b}.chdmbar .btn.red{margin-left:auto}
+.chdmrep{display:flex;flex-direction:column;gap:6px;flex-shrink:0}.chdmrep[hidden],.chdmform[hidden]{display:none}.chdmrep input{font:inherit;font-size:17px;color:#ffa600;background:#0000008c;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:3px 8px;outline:0;min-width:0}
+.chdmrep .btn{font-size:16px;padding:1px 10px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}.chdmrep .btn:disabled{opacity:.4;cursor:default}
+.chdmpw{display:flex;flex-direction:column;gap:2px;align-items:flex-start}.chdmtip{font-size:13px;color:#9a9ab0}.chdmra{display:flex;gap:6px}
+.chdmmsgs.picking .chdmmsg{cursor:pointer;outline:1px dashed #7df9ff88}.chdmmsg.pick{background:#ff4d4d33!important;outline:2px solid #ff6b6b!important}.chdmmsg.pick::before{content:'\2713 ';color:#ff6b6b;font-weight:bold}
+.repbox{display:flex;flex-direction:column;gap:4px;border:1px solid #0157c9;padding:6px 8px;margin-bottom:6px}.repwhy{color:#ffd27a;overflow-wrap:anywhere}
+.repmsgs{display:flex;flex-direction:column;gap:2px}.repmsg{background:#ffffff14;border-left:3px solid #7df9ff;padding:2px 8px;overflow-wrap:anywhere;white-space:pre-wrap}.repfull .repmsg{border-left-color:#e3a8ff}.repact{display:flex;gap:6px}
+
+.reppen{display:flex;flex-direction:column;gap:4px;margin:2px 0}.repdo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.repdo input,.repdo select{font:inherit;font-size:16px;color:#ffa600;background:#0000008c;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:1px 6px;outline:0;color-scheme:dark}.repdo input{width:80px}
+.repdid{color:#7dff9a}.offk{font-weight:bold}.offk.off-mute{color:#ffd23f}.offk.off-tempban{color:#ff9a3f}.offk.off-ban{color:#ff4d4d}
+
+/* penalty bar (mute / ban) replaces the typing fields */
+.penbar{display:none;flex:1;background:#b00000;color:#fff;font-weight:bold;letter-spacing:1px;text-align:center;padding:6px 8px;border:2px solid #ff6b6b;text-shadow:1px 1px 0 #400}
+.penned>.penbar{display:block}.penned>*:not(.penbar){display:none!important}
+/* a penalised account can not "Join anonymously" from the chat window either */
+.chat:has(.chform.penned) .chjoin{display:none!important}
+/* DM lists: rows keep their full height and the list scrolls (they used to be squeezed flat when there were many) */
+.chdmlist>*,.chdmrow{flex:0 0 auto}.chdmlist{min-height:80px}.chdmnote{max-height:none}
+.chdmbox>.chdmnote:not(.bad){font-size:13px;line-height:1.25}

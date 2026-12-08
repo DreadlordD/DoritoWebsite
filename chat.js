@@ -140,5 +140,15 @@ window.DoritoChat = {
   async dmUsers(q) { return this._get('/api/dm/users?q=' + encodeURIComponent(q || ''), true); },
   async dmThreads() { return this._get('/api/dm/threads', true); },
   async dmWith(username, after) { return this._get('/api/dm/with/' + encodeURIComponent(username) + '?after=' + (after || 0), true); },
-  async dmSend(to, text) { return this._post('/api/dm/send', { to: to, message: text }, false, true); }
+  async dmSend(to, text) { return this._post('/api/dm/send', { to: to, message: text }, false, true); },
+  /* reports: a user reports chosen DM messages; admins and creators read them in the Reports center (creators may open the whole DM) */
+  async dmReport(user, reason, ids) { return this._post('/api/dm/report', { user: user, reason: reason, ids: ids }, false, true); },
+  async reports(status) { return this._get('/api/reports?status=' + (status === 'closed' ? 'closed' : 'open'), true); },
+  async reportClose(id, closed) { return this._post('/api/reports/' + id + '/status', { closed: !!closed }, true, true); },
+  async reportFull(id) { return this._get('/api/reports/' + id + '/full', true); },
+  async reportGet(id) { return this._get('/api/reports/' + id, true); },
+  /* penalty on the reported account: kind = mute | tempban | ban (amount + unit are for mute and tempban) */
+  async reportAction(id, kind, amount, unit) { return this._post('/api/reports/' + id + '/action', { kind: kind, amount: amount, unit: unit }, true, true); },
+  async offenses(all) { return this._get('/api/offenses?show=' + (all ? 'all' : 'active'), true); },
+  async offenseLift(id) { return this._post('/api/offenses/' + id + '/lift', {}, true, true); }
 };
