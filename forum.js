@@ -8,15 +8,26 @@
    When you are logged in (Account program) your login key is sent along automatically. Errors are thrown with a readable message. */
 (function () {
   const API = window.DoritoAuth ? window.DoritoAuth.API : 'https://api.dorito.net';
-  async function call(path, method, body) {
+  /* the human check (see human.js): a pass is sent along with writes. '' when the check is switched off on the server. */
+  const humanPass = async () => {
+    if (!window.DoritoHuman) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'human.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { return ''; } }
+    return window.DoritoHuman ? window.DoritoHuman.get() : '';
+  };
+  const humanWrite = path => path === '/api/forum/topics' || /^\/api\/forum\/topics\/\d+\/posts$/.test(path);
+  async function call(path, method, body, again) {
     const headers = { 'Content-Type': 'application/json' };
     const t = window.DoritoAuth ? window.DoritoAuth.token() : '';
     if (t) headers.Authorization = 'Bearer ' + t;
+    const human = method === 'POST' && humanWrite(path);
+    if (human) body = Object.assign({}, body, { human: await humanPass() });
     let r;
     try { r = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
     catch (e) { const err = new Error('Could not reach the server right now.'); err.status = 0; throw err; }
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) { const err = new Error(data.error || ('Server error ' + r.status)); err.status = r.status; throw err; }
+    if (!r.ok) {
+      if (human && data.code === 'human' && !again && window.DoritoHuman) { window.DoritoHuman.forget(); return call(path, method, body, true); }
+      const err = new Error(data.error || ('Server error ' + r.status)); err.status = r.status; throw err;
+    }
     return data;
   }
   const clean = o => { const p = {}; Object.keys(o).forEach(k => { if (o[k] !== '' && o[k] != null) p[k] = o[k]; }); return new URLSearchParams(p).toString(); };
@@ -32,6 +43,17 @@
     users: (q, page) => call('/api/auth/users?' + clean({ q: q || '', page: page || 1 }), 'GET'),   /* creators only */
     setAdmin: (id, admin) => call('/api/auth/users/' + id + '/admin', 'POST', { admin: !!admin }), /* creators only */
     log: (kind, page) => call('/api/forum/log?kind=' + (kind === 'all' ? 'all' : 'admin') + '&page=' + (page || 1), 'GET'),  /* admins: kind=admin, creators: kind=all */
+    removals: () => call('/api/auth/removals', 'GET'),                                          /* creators only: the waiting list + history of account removal requests */
+    requestRemoval: id => call('/api/auth/removals', 'POST', { id }),                           /* creators only: only ASKS - process_removals.py on the laptop does the real removing */
+    cancelRemoval: id => call('/api/auth/removals/' + id + '/cancel', 'POST', {}),              /* creators only: takes back a request that is still waiting */
+    accounts: (q, page) => call('/api/auth/accounts?' + clean({ q: q || '', page: page || 1 }), 'GET'),  /* admins + creators: read-only account list */
+    bulkRemoval: (days, dry) => call('/api/auth/removals/bulk', 'POST', { days, dry: !!dry }),  /* creators only: queue every empty account older than N days (dry = only count) */
+    archive: () => call('/api/auth/archive', 'GET'),                                            /* creators only: removed accounts */
+    requestRestore: id => call('/api/auth/archive/' + id + '/restore', 'POST', {}),             /* creators only: only ASKS - process_removals.py puts the account back */
+    cancelRestore: id => call('/api/auth/archive/' + id + '/cancel', 'POST', {}),
+    restoreTopic: id => call('/api/forum/deleted/' + id + '/restore', 'POST', {}),                /* admins: put a deleted topic back in the forum */
+    updates: () => call('/api/updates', 'GET'),                                                  /* everybody: the update log {entries:[{id,created,text}], latest} */
+    deletedTopic: id => call('/api/forum/deleted/' + id, 'GET'),                                 /* admins: a deleted topic with all its replies (kept 30 days) */
     deleteTopic: id => call('/api/forum/topics/' + id + '/delete', 'POST', {}),   /* admins only */
     deletePost: id => call('/api/forum/posts/' + id + '/delete', 'POST', {}),     /* admins only */
   };

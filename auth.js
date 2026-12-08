@@ -31,10 +31,18 @@ window.DoritoAuth = (() => {
   const keep = t => { try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch (e) {} };
   const fire = () => window.dispatchEvent(new CustomEvent('dorito-auth', { detail: { username: name } }));
 
-  async function call(path, method, body) {
+  /* the human check (see human.js): a pass is sent along with writes. '' when the check is switched off on the server. */
+  const humanPass = async () => {
+    if (!window.DoritoHuman) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'human.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { return ''; } }
+    return window.DoritoHuman ? window.DoritoHuman.get() : '';
+  };
+  const NEEDS_HUMAN = ['/api/auth/register', '/api/auth/login'];
+  async function call(path, method, body, again) {
     const headers = { 'Content-Type': 'application/json' };
     const t = token();
     if (t) headers.Authorization = 'Bearer ' + t;
+    const human = NEEDS_HUMAN.indexOf(path) >= 0;
+    if (human) body = Object.assign({}, body, { human: await humanPass() });
     let r;
     try {
       r = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
@@ -45,6 +53,7 @@ window.DoritoAuth = (() => {
     }
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
+      if (human && data.code === 'human' && !again && window.DoritoHuman) { window.DoritoHuman.forget(); return call(path, method, body, true); }
       const err = new Error(data.error || ('Server error ' + r.status));
       err.status = r.status;
       throw err;

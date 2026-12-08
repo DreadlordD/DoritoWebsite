@@ -47,19 +47,30 @@ window.DoritoChat = {
   _fail(r, data) {
     const e = new Error(data.error || ('Server error ' + r.status));
     e.status = r.status;
+    e.code = data.code;
     return e;
+  },
+
+  /* the human check (see human.js): a pass is sent along with the message / the ping. '' when the check is switched off on the server. */
+  async _human(quiet) {
+    if (!window.DoritoHuman) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'human.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { return ''; } }
+    return window.DoritoHuman ? window.DoritoHuman.get(quiet) : '';
+  },
+  /* POST with the human pass in the body; if the server says the pass is no good (expired), ask for a new one once and try again */
+  async _post(path, payload, quiet) {
+    for (let n = 0; n < 2; n++) {
+      const body = Object.assign({}, payload, { human: await this._human(quiet) });
+      const r = await fetch(this.API + path, { method: 'POST', headers: this._headers(), body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) return data;
+      if (data.code === 'human' && n === 0 && !quiet && window.DoritoHuman) { window.DoritoHuman.forget(); continue; }
+      throw this._fail(r, data);
+    }
   },
 
   /* Send one message. Returns when the server has saved it, throws an Error with a readable message if not. */
   async send(nickname, text) {
-    const r = await fetch(this.API + '/api/chat/messages', {
-      method: 'POST',
-      headers: this._headers(),
-      body: JSON.stringify({ nickname: nickname, message: text, token: this.token() })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw this._fail(r, data);
-    return data;
+    return this._post('/api/chat/messages', { nickname: nickname, message: text, token: this.token() });
   },
 
   /* Get messages with message_id GREATER than afterId (0 = "the latest ones").
@@ -79,16 +90,29 @@ window.DoritoChat = {
     return data;
   },
 
-  /* Say "this nickname is here right now". The server remembers it and answers with everybody
-     seen recently: [{nickname}, ...]. Called every PING_MS by the window (that is the "who is online" list). */
-  async ping(nickname) {
-    const r = await fetch(this.API + '/api/chat/ping', {
-      method: 'POST',
-      headers: this._headers(),
-      body: JSON.stringify({ nickname: nickname, token: this.token() })
-    });
+  /* Remove one chat message (admins and creators only - the server checks the login). */
+  async deleteMessage(id) {
+    const h = { 'Content-Type': 'application/json' };
+    try { const t = localStorage.getItem('dorito-auth-token'); if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
+    const r = await fetch(this.API + '/api/chat/messages/' + encodeURIComponent(id) + '/delete', { method: 'POST', headers: h, body: '{}' });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw this._fail(r, data);
     return data;
+  },
+
+  /* Remove many chat messages at once (admins and creators only): the Chat moderation program. */
+  async deleteMessages(ids) {
+    const h = { 'Content-Type': 'application/json' };
+    try { const t = localStorage.getItem('dorito-auth-token'); if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
+    const r = await fetch(this.API + '/api/chat/messages/delete', { method: 'POST', headers: h, body: JSON.stringify({ ids: ids }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw this._fail(r, data);
+    return data;
+  },
+
+  /* Say "this nickname is here right now". The server remembers it and answers with everybody
+     seen recently: [{nickname}, ...]. Called every PING_MS by the window (that is the "who is online" list). */
+  async ping(nickname, quiet) {
+    return this._post('/api/chat/ping', { nickname: nickname, token: this.token() }, quiet);
   }
 };

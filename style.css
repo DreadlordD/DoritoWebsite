@@ -399,3 +399,43 @@ img{image-rendering:pixelated}
 .btn.red{color:#ff6b6b!important;background:#b0000040;border-color:#ff6b6b #8a0000 #8a0000 #ff6b6b}.chjar .btn[hidden]{display:none}.chcolorbox>.btn{align-self:flex-start;margin:0 0 8px}
 .chbtns .btn,.chjar .btn{font-size:15px;padding:0 8px}.chbtns{flex:1}
 .chbtns{flex-wrap:nowrap;gap:4px}.chbtns .btn{font-size:14px;padding:0 6px}
+
+/* chat: the Delete button admins see on messages */
+.cdel{float:right;font:inherit;font-size:13px;color:#ff6b6b;background:#b0000030;border:1px solid #8a0000;padding:0 8px;cursor:pointer;margin-left:8px}.cdel:disabled{opacity:.5}
+/* account removal program */
+.aclean .rqs{margin:0 8px;font-size:15px;color:#ffd23f}.aclean .rq-done .rqs{color:#7dff9e}.aclean .rq-failed .rqs{color:#ff6b6b}.aclean .rq-cancelled .rqs{color:#9a9ab0}
+.aclean .arow .fdim{font-size:14px}
+.delbox{margin:6px 0 2px 10px;padding:6px 8px;border-left:3px solid var(--orange);font-size:15px}.delbox.bad{color:#ff8080}.delpost{margin:6px 0}.delpost .flogq{white-space:pre-wrap}
+
+/* tools folders (Creator / Admin): big icon + name per program */
+.gal.tools .gg{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.th.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:auto;min-height:118px;padding:8px;color:var(--yellow);text-align:center;word-break:normal}.th.tl img{width:64px;height:64px;object-fit:contain;flex:none}
+
+/* the window of a deleted topic: purple (opened from the Creator log) or red (Admin log), with a bold high contrast title */
+.win.purplewin{background:#b9a0d9;border-color:#ead9ff #1a0033 #1a0033 #ead9ff;box-shadow:6px 6px 0 #000a,0 0 50px #8a2be299}
+.win.purplewin .tb{background:linear-gradient(90deg,#5a0fa8,#3a0070);color:#fff}
+.win.purplewin:not(.top) .tb{background:linear-gradient(90deg,#2a1a3a,#35224a)}
+.win.purplewin .view{background:#1c0a2e}.win.purplewin .tab{background:#a889cc}.win.purplewin .tab[aria-selected=true]{background:#b9a0d9}.win.purplewin .addr{color:#1a0033}
+.win.delwin .tb b{font-weight:900;font-size:1.15em;color:#fff;text-shadow:2px 2px 0 #000,0 0 6px #000,0 0 10px #000;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win.delwin.redwin .tb{background:linear-gradient(90deg,#b0001a,#6a0030)}
+.fdeleted .fdesc{color:#ffd27a}
+.btn.yel{color:#ffd23a!important;background:#a8820040;border-color:#ffd23a #8a6a00 #8a6a00 #ffd23a}.btn.yel:disabled{opacity:.5}
+.forum .btn.red{color:#ff6b6b;background:#b0000040;border-color:#ff6b6b #8a0000 #8a0000 #ff6b6b}
+
+/* CHAT MODERATION */
+.cmod{display:flex;flex-direction:column;gap:6px;padding:8px;position:absolute;inset:0}
+.cmbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cmbar .btn{padding:1px 10px;font-size:16px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer;white-space:nowrap}
+.cmbar .btn.yel{color:#ffd23a;background:#a8820040;border-color:#ffd23a #8a6a00 #8a6a00 #ffd23a}.cmbar .btn.yel.on{background:#ffd23a;color:#2a1a00!important}
+.cmbar .btn.red{color:#ff6b6b;background:#b0000040;border-color:#ff6b6b #8a0000 #8a0000 #ff6b6b;margin-left:auto}.cmbar .btn:disabled{opacity:.4;cursor:default}
+.cmcount{color:#ffd27a;font-size:15px}
+.cmod .cme{align-self:stretch;max-width:none;cursor:pointer;user-select:none}.cmod .cme:hover{background:#2a2a8a55}
+.cmod .cme.sel{background:#ff4d4d40;border-color:#ff4d4d #ff4d4d #ff4d4d #ff4d4d;box-shadow:0 0 0 2px #ffd23a inset}
+.cmod.paused .chlist{border-color:#ffd23a}
+.cmod .chstat{min-height:1.3em}
+
+/* UPDATE LOG: the newest entry is the biggest, older ones get smaller */
+.win .page.upd p.ue{max-width:none;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 .65em;line-height:1.12}
+.win .page.upd p.u0{font-size:32px;color:#fff;text-shadow:0 0 10px #ff8a00,2px 2px 0 #000}
+.win .page.upd p.u1{font-size:25px;color:#ffe2b8}
+.win .page.upd p.u2{font-size:21px;color:#f0cfa6}
+.win .page.upd p.u3,.win .page.upd p.u4{font-size:17px;color:#cfae8a}
+.upd .ud{color:#ffb347}.upd .unew{display:inline-block;font-size:.5em;vertical-align:middle;background:#ff4d4d;color:#fff;padding:0 6px;letter-spacing:1px}

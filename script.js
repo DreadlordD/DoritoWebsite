@@ -3,7 +3,7 @@
    Put files in the media folder, add a line here, then use the
    nickname as an app's icon or in a gallery / video / shake tab.
    =============================================================== */
-const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",logIcon:"media/Dorito_log.png",adminIcon:"media/Dorito_admin.png",creatorIcon:"media/Dorito_creator.png",forum:"media/Dorito_forum.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png",account:"media/Dorito_account.png"};
+const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",chatGrey:"media/Dorito_chat_grey.png",logIcon:"media/Dorito_log.png",adminIcon:"media/Dorito_admin.png",creatorIcon:"media/Dorito_creator.png",folderCreator:"media/Dorito_folder_creator.png",folderAdmin:"media/Dorito_folder_admin.png",forum:"media/Dorito_forum.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png",account:"media/Dorito_account.png"};
 
 /* ===============================================================
    YOUR APPS. Add one object here to add an icon + popup.
@@ -38,16 +38,25 @@ const APPS=[
     {label:'Console',template:'console'}]},
   {id:'chat',title:'Dorito chat',icon:'chat',address:'dorito.net://chat',w:480,h:520,open:true,wpos:[.217,.45],fw:.187,fh:.4,pos:[.492,.293],tabs:[
     {label:'Chat',template:'chat'}]},
-  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:380,open:!!UPDATE_LOG.trim(),wpos:[.56,.2],fw:.26,fh:.3,pos:[.063,.889],tabs:[
+  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:400,h:400,wpos:[.56,.2],fw:.26,fh:.3,pos:[.063,.889],tabs:[
     {label:'Updates',template:'update'}]},
   {id:'account',title:'Account',label:'Account',icon:'account',address:'dorito.net://account',w:440,h:540,pos:[.372,.17],tabs:[
     {label:'Account',template:'account'}]},
   {id:'forum',title:'Dorito Forum',label:'Dorito Forum',icon:'forum',address:'dorito.net://forum',w:800,h:600,open:true,wpos:[.99,.34],fw:.52,fh:.64,pos:[.327,.251],tabs:[
     {label:'Forum',template:'forum'}]},
-  {id:'adminpanel',need:'creator',title:'Admin panel',label:'Admin panel',icon:'adminIcon',address:'dorito.net://admin',w:560,h:520,pos:[.115,.889],tabs:[
-    {label:'Users',template:'adminpanel'}]},
-  {id:'forumlog',need:'admin',title:'Forum log',label:'Forum log',icon:'adminIcon',address:'dorito.net://forum-log',w:680,h:520,pos:[.161,.889],tabs:[
-    {label:'Log',template:'forumlog'}]},
+  /* The two tool FOLDERS (purple = creators, red = admins). Opening one shows the programs inside; every program opens in its own window. */
+  {id:'creatortools',need:'creator',title:'Creator tools',label:'Creator tools',icon:'folderCreator',address:'dorito.net://creator-tools',w:520,h:360,pos:[.115,.889],tabs:[
+    {label:'Creator tools',template:'toolsfolder',items:['creatorpanel','acctclean','acctrestore','creatorlog','chatmod']}]},
+  {id:'admintools',need:'admin',title:'Admin tools',label:'Admin tools',icon:'folderAdmin',address:'dorito.net://admin-tools',w:520,h:300,pos:[.161,.889],tabs:[
+    {label:'Admin tools',template:'toolsfolder',items:['adminpanel','adminlog','chatmod']}]},
+  /* the programs inside the folders (hidden:true = no icon on the desktop) */
+  {id:'chatmod',hidden:true,need:'admin',title:'Chat moderation',label:'Chat moderation',icon:'adminIcon',address:'dorito.net://chat-moderation',w:720,h:560,tabs:[{label:'Chat moderation',template:'chatmod'}]},
+  {id:'creatorpanel',hidden:true,need:'creator',title:'Creator account viewer',label:'Creator account viewer',icon:'creatorIcon',address:'dorito.net://creator-account-viewer',w:620,h:520,tabs:[{label:'Creator account viewer',template:'adminpanel',mode:'full'}]},
+  {id:'acctclean',hidden:true,need:'creator',title:'Account removal',label:'Account removal',icon:'creatorIcon',address:'dorito.net://account-removal',w:700,h:540,tabs:[{label:'Account removal',template:'acctclean'}]},
+  {id:'acctrestore',hidden:true,need:'creator',title:'Account restore',label:'Account restore',icon:'creatorIcon',address:'dorito.net://account-restore',w:700,h:520,tabs:[{label:'Account restore',template:'acctrestore'}]},
+  {id:'creatorlog',hidden:true,need:'creator',title:'Creator log',label:'Creator log',icon:'creatorIcon',address:'dorito.net://creator-log',w:700,h:540,tabs:[{label:'Creator log',template:'forumlog',kind:'all'}]},
+  {id:'adminpanel',hidden:true,need:'admin',title:'Admin account viewer',label:'Admin account viewer',icon:'adminIcon',address:'dorito.net://admin-account-viewer',w:600,h:500,tabs:[{label:'Admin account viewer',template:'adminpanel',mode:'view'}]},
+  {id:'adminlog',hidden:true,need:'admin',title:'Admin log',label:'Admin log',icon:'adminIcon',address:'dorito.net://admin-log',w:700,h:540,tabs:[{label:'Admin log',template:'forumlog',kind:'admin'}]},
   {id:'reset',title:'Reset Settings',label:'Reset dorito.net to default',icon:'reset',address:'dorito.net://reset',w:380,pos:[.012,.9],tabs:[
     {label:'Reset',template:'reset'}]},
   {id:'dorito',title:'Spinning Dorito',icon:'dorito',address:'dorito.net://spinning',w:340,pos:[.32,.541],tabs:[
@@ -187,9 +196,18 @@ const TEMPLATES={
     const beep=()=>{if(muted)return;try{ding.currentTime=0;const p=ding.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}; /* browsers may block sound until you have clicked on the page once: then it just stays silent */
     const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
     const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp}; /* a faint dated line whenever a new day starts */
+    /* admins and creators get a Delete button on every message (two clicks: Delete, then Sure?). The server checks again. */
+    const isMod=()=>{const A=window.DoritoAuth,r=A&&A.role&&A.role();return r==='admin'||r==='creator'};
+    const decorate=e=>{const old=e.querySelector('.cdel');if(old)old.remove();if(!isMod()||!e.dataset.mid)return;
+      const bt=el('button','cdel');bt.type='button';bt.textContent='Delete';let sure=0,t0=0;
+      bt.onclick=async()=>{if(!sure){sure=1;bt.textContent='Sure?';t0=setTimeout(()=>{sure=0;bt.textContent='Delete'},6000);return}
+        clearTimeout(t0);bt.disabled=true;
+        try{await window.DoritoChat.deleteMessage(e.dataset.mid);LOG('Chat',Q('message removed'));e.remove()}
+        catch(err){bt.disabled=false;sure=0;bt.textContent='Delete';say(err.message||'Could not remove that message.',true)}};
+      e.querySelector('.cmh').append(bt)};
     const mk=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
       const nm=nameSpan(r.nickname,r),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
-      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.append(h,b);return e};
+      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.dataset.mid=r.message_id;e.append(h,b);decorate(e);return e};
     const add=r=>{if(!oldest)oldest=r.message_id;const day=String(r.created).slice(0,10);if(day!==lastDay){lastDay=day;list.appendChild(sepFor(day))}list.appendChild(mk(r))};
     /* the button at the very top of the list: loads the day before the oldest one shown, keeping your scroll position */
     const more=el('button','btn cmore');more.type='button';more.textContent='Load previous day';more.hidden=true;list.appendChild(more);
@@ -214,16 +232,17 @@ const TEMPLATES={
       people.forEach((p,i)=>{if(i)online.appendChild(document.createTextNode(', '));online.appendChild(nameSpan(p.nickname,p))});online.hidden=false};
     const pulse=async()=>{
       if(!d.isConnected||!nick)return;let wait=window.DoritoChat.PING_MS||8000;
-      try{showOnline(await window.DoritoChat.ping(nick))}
+      try{showOnline(await window.DoritoChat.ping(nick,true))} /* true = quiet: this background signal never shows the human check */
       catch(err){
-        if(err.status===409||err.status===403){ask();say(err.message,true);return} /* somebody else took our nickname while we were away (or the login ran out) */
-        if(err.status===429)wait=3000; /* just too quick: try again soon, keep the bar */
+        if(err.code==='human'){wait=20000} /* the pass ran out: the next message you send asks for a new one, nothing else happens */
+        else if(err.status===409||err.status===403){ask();say(err.message,true);return} /* somebody else took our nickname while we were away (or the login ran out) */
+        else if(err.status===429)wait=3000; /* just too quick: try again soon, keep the bar */
         else{online.hidden=true;wait=20000} /* presence is optional: if the server cannot do it yet, just hide the bar */}
       if(d.isConnected&&nick)ptimer=setTimeout(pulse,document.hidden?20000:wait)};
     const enter=people=>{clearTimeout(ptimer);tbar.insertBefore(cb,chg); /* Username color, then the red Disconnect */chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';{const A=window.DoritoAuth;who.append('You are: ',nameSpan(nick,acctMode?{anon:false,role:A&&A.role(),color:A&&A.color()}:{anon:true}))}
       if(people){showOnline(people);ptimer=setTimeout(pulse,window.DoritoChat.PING_MS||8000)}else pulse(); /* the join check already returned the online list: use it, ping again later */
       inp.disabled=sb.disabled=false;inp.placeholder='Type a message...';list.scrollTop=list.scrollHeight;inp.focus()};
-    const paintJoin=()=>{const u=authName();cb.hidden=!u;if(!u&&colorOpen())colorClose();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
+    const paintJoin=()=>{list.querySelectorAll('.cme').forEach(decorate);const u=authName();cb.hidden=!u;if(!u&&colorOpen())colorClose();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
     const ask=()=>{clearTimeout(ptimer);jar.append(cb);acctMode=false;window.DoritoChat.acct=false;paintJoin();top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
     joinbox.onsubmit=async e=>{e.preventDefault();const v=ji.value.trim();
       if(!/^[A-Za-z0-9_\- ]{1,20}$/.test(v)){say('Use 1-20 letters, numbers, spaces, _ or -',true);return}
@@ -292,7 +311,7 @@ const TEMPLATES={
     /* the author: name + icon. Anonymous = chat icon + "From anonymous user". Admin = red icon + (Admin). Creator = purple icon + (Creator). */
     const ROLE={admin:['adminIcon','(Admin)'],creator:['creatorIcon','(Creator)']};
     const nameEl=(a,inline)=>{const s=el('span','fau'+(inline?' fin':'')+(a.role?' r-'+a.role:'')),b=el('b');b.textContent=a.name;if(!a.anon&&/^#[0-9a-f]{6}$/i.test(a.color||''))b.style.color=a.color; /* the colour the account picked */
-      if(a.anon){const im=el('img');im.src=MEDIA.chat;im.alt='';s.append(im,b);const sm=el(inline?'span':'small');sm.textContent=(inline?' ':'')+'From anonymous user';s.append(sm)}
+      if(a.anon){const im=el('img');im.src=MEDIA.chatGrey;im.alt='';s.append(im,b);const sm=el(inline?'span':'small');sm.textContent=(inline?' ':'')+'From anonymous user';s.append(sm)}
       else if(a.role&&ROLE[a.role]){const im=el('img');im.src=MEDIA[ROLE[a.role][0]];im.alt='';const tg=el(inline?'span':'small','frole');tg.textContent=(inline?' ':'')+ROLE[a.role][1];s.append(im,b,tg)}
       else s.append(b);return s};
     const sure=(b,label,run)=>{const t=b.textContent;let armed=0,tm=0;b.onclick=()=>{if(!armed){armed=1;b.textContent=label;tm=setTimeout(()=>{armed=0;b.textContent=t},4000);return}clearTimeout(tm);b.disabled=true;run()}}; /* two clicks to delete */
@@ -377,44 +396,230 @@ const TEMPLATES={
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(start,0)).catch(()=>{right.textContent='Could not load forum.js - is it in the same folder as index.html?'});
     return d},
+  /* CHAT MODERATION: admins and creators. The chat as it is right now (it keeps scrolling by itself), with a Pause button, click messages to select
+     them (highlighted; shift+click selects a range) and one button to delete all the selected messages. Every deleted message is written in the log. */
+  chatmod:(t,x)=>{
+    const d=el('div','sres media chat cmod'),bar=el('div','cmbar'),pz=el('button','btn yel'),mr=el('button','btn'),sa=el('button','btn'),sn=el('button','btn'),cnt=el('span','cmcount'),del=el('button','btn red'),list=el('div','chlist'),stat=el('div','chstat');
+    pz.type=mr.type=sa.type=sn.type=del.type='button';pz.textContent='Pause';mr.textContent='Load previous day';sa.textContent='Select all shown';sn.textContent='Clear selection';del.textContent='Delete selected';del.disabled=true;
+    bar.append(pz,mr,sa,sn,cnt,del);d.append(bar,list,stat);x.view.classList.add('sv');
+    const RC={admin:['adminIcon','(Admin)','#ff4d4d'],creator:['creatorIcon','(Creator)','#e3a8ff']};
+    const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
+    const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};if(i.anon!==true&&i.anon!==false)return sp;const w=el('span');
+      if(i.anon){const g=el('span','canon');g.textContent=' (anonymous)';w.append(sp,g)}
+      else{const rc=RC[i.role],im=el('img','cico');im.src=MEDIA[rc?rc[0]:'chat'];im.alt='';w.append(im,sp);if(rc){sp.style.color=rc[2];const tg=el('span','canon');tg.textContent=' '+rc[1];tg.style.color=rc[2];w.append(tg)}if(/^#[0-9a-f]{6}$/i.test(i.color||''))sp.style.color=i.color}return w};
+    const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp};
+    let lastId=0,oldest=0,lastDay='',paused=false,timer=0,polling=false,armed=0,armT=0,anchor=null,dragging=false;const sel=new Set();
+    const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
+    const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
+    const paint=()=>{const n=sel.size;cnt.textContent=n?n+' selected':'Click messages to select them';del.disabled=!n;if(!armed)del.textContent=n?'Delete selected ('+n+')':'Delete selected'};
+    const unarm=()=>{armed=0;clearTimeout(armT);paint()};
+    const rows=()=>[...list.querySelectorAll('.cme')];
+    const toggle=(e,on)=>{const id=e.dataset.mid;if(on===undefined)on=!sel.has(id);if(on)sel.add(id);else sel.delete(id);e.classList.toggle('sel',on)};
+    const mk=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb'),tm=el('span');tm.textContent='  ·  '+String(r.created).slice(11,16);h.append(nameSpan(r.nickname,r),tm);
+      e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text;e.dataset.mid=r.message_id;e.append(h,b);
+      return e};
+    /* selecting with the mouse: click = toggle one, shift+click = a range, DRAG over messages = select them all (the list scrolls by itself when you drag to its top or bottom edge) */
+    {let st=null,iv=0,py=0,px=0;
+      const rowAt=()=>{const r=list.getBoundingClientRect(),y=Math.max(r.top+4,Math.min(r.bottom-4,py)),h=document.elementFromPoint(Math.max(r.left+4,Math.min(r.right-4,px)),y),m=h&&h.closest&&h.closest('.cme');return m&&list.contains(m)?m:null};
+      const apply=()=>{if(!st)return;const cur=rowAt();if(!cur)return;const all=rows(),a=all.indexOf(st.el),z=all.indexOf(cur);if(a<0||z<0)return;const lo=Math.min(a,z),hi=Math.max(a,z);
+        all.forEach((e,k)=>{const on=k>=lo&&k<=hi?st.on:st.base.has(e.dataset.mid);if(e.classList.contains('sel')!==on)toggle(e,on)});paint()};
+      const edge=()=>{if(!st||!st.moved)return;const r=list.getBoundingClientRect(),z=36;let v=0;if(py<r.top+z)v=-Math.ceil((r.top+z-py)/4);else if(py>r.bottom-z)v=Math.ceil((py-(r.bottom-z))/4);
+        if(v){list.scrollTop+=Math.max(-40,Math.min(40,v));apply()}};
+      const end=ev=>{if(!st)return;clearInterval(iv);iv=0;const s0=st;st=null;dragging=false;try{list.releasePointerCapture(ev.pointerId)}catch(_){}
+        if(!s0.moved){ /* a plain click */
+          if(ev.shiftKey&&anchor&&anchor.isConnected){const all=rows(),a=all.indexOf(anchor),z=all.indexOf(s0.el),lo=Math.min(a,z),hi=Math.max(a,z),on=anchor.classList.contains('sel');for(let k=lo;k<=hi;k++)toggle(all[k],on)}
+          else{toggle(s0.el,s0.on);anchor=s0.el}paint()}
+        else anchor=s0.el};
+      list.addEventListener('pointerdown',ev=>{if(ev.button!==0||ev.pointerType==='touch')return;const e=ev.target.closest&&ev.target.closest('.cme');if(!e)return;ev.preventDefault();unarm();
+        st={el:e,on:!sel.has(e.dataset.mid),base:new Set(sel),moved:false,x0:ev.clientX,y0:ev.clientY};px=ev.clientX;py=ev.clientY;try{list.setPointerCapture(ev.pointerId)}catch(_){}});
+      list.addEventListener('pointermove',ev=>{if(!st)return;px=ev.clientX;py=ev.clientY;
+        if(!st.moved&&Math.hypot(px-st.x0,py-st.y0)>5){st.moved=true;dragging=true;iv=setInterval(edge,40)}if(st.moved)apply()});
+      list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end);
+      /* touch screens: tapping a message selects it (dragging there scrolls the list as usual) */
+      list.addEventListener('click',ev=>{if(ev.pointerType!=='touch'&&ev.detail!==0)return;const e=ev.target.closest&&ev.target.closest('.cme');if(e){unarm();toggle(e);anchor=e;paint()}})}
+    const add=r=>{if(!oldest)oldest=r.message_id;const day=String(r.created).slice(0,10);if(day!==lastDay){lastDay=day;list.appendChild(sepFor(day))}list.appendChild(mk(r))};
+    const tick=async()=>{if(!d.isConnected||polling||paused)return;polling=true;let wait=window.DoritoChat.POLL_MS||2000;
+      try{const r=await window.DoritoChat.fetchNew(lastId),stick=near()&&!dragging;r.forEach(m=>{if(m.message_id>lastId){add(m);lastId=m.message_id}});if(r.length&&stick&&!paused)list.scrollTop=list.scrollHeight;if(oldest)mr.hidden=false;say('')}
+      catch(err){say(err.message||'Could not reach the chat right now.',true);wait=6000}
+      polling=false;if(d.isConnected&&!paused)timer=setTimeout(tick,document.hidden?10000:wait)};
+    pz.onclick=()=>{paused=!paused;pz.textContent=paused?'Resume':'Pause';pz.classList.toggle('on',paused);d.classList.toggle('paused',paused);
+      if(paused){clearTimeout(timer)}else{clearTimeout(timer);tick()}};
+    mr.onclick=async()=>{if(!oldest)return;mr.disabled=true;
+      try{const r=await window.DoritoChat.fetchBefore(oldest);if(!r.length){mr.textContent='No older messages';setTimeout(()=>{mr.textContent='Load previous day';mr.hidden=true},2000);return}
+        const fr=document.createDocumentFragment();let dd='';r.forEach(m=>{const day=String(m.created).slice(0,10);if(day!==dd){dd=day;fr.appendChild(sepFor(day))}fr.appendChild(mk(m))});
+        const h0=list.scrollHeight,t0=list.scrollTop;list.insertBefore(fr,list.firstChild);oldest=r[0].message_id;list.scrollTop=t0+(list.scrollHeight-h0)}
+      catch(err){say(err.message||'Could not load older messages.',true)}finally{mr.disabled=false}};
+    sa.onclick=()=>{unarm();rows().forEach(e=>toggle(e,true));paint()};sn.onclick=()=>{unarm();rows().forEach(e=>toggle(e,false));paint()};
+    del.onclick=async()=>{const n=sel.size;if(!n)return;
+      if(!armed){armed=1;del.textContent='ARE YOU SURE? Delete '+n;armT=setTimeout(unarm,6000);return}
+      clearTimeout(armT);del.disabled=true;const ids=[...sel];
+      try{const r=await window.DoritoChat.deleteMessages(ids);ids.forEach(id=>{const e=list.querySelector('.cme[data-mid="'+id+'"]');if(e)e.remove();sel.delete(id)});
+        list.querySelectorAll('.cday').forEach(s=>{const nx=s.nextElementSibling;if(!nx||nx.classList.contains('cday'))s.remove()});
+        armed=0;paint();say('Removed '+r.removed+' message'+(r.removed===1?'':'s')+'. Written in the log.')}
+      catch(err){armed=0;paint();say(err.message||'Could not remove them.',true)}};
+    mr.hidden=true;paint();
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}};
+    const ready=window.DoritoChat?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='chat.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);tick()},0)).catch(()=>say('Could not load chat.js - is it in the same folder as index.html?',true));
+    return d},
+  /* TOOLS FOLDER: a window with the programs of the Creator / Admin tools as icons. Click one to open it in its own window. */
+  toolsfolder:(t,x)=>{
+    const d=el('div','gal tools'),g=el('div','gg');x.view.classList.add('galv');
+    (t.items||[]).forEach(id=>{const a=APPS.find(v=>v.id===id);if(!a||!mayOpen(a))return;
+      const b=el('button','th tl'),im=el('img'),lb=el('span');b.type='button';im.src=MEDIA[a.icon];im.alt='';lb.textContent=a.label||a.title;b.append(im,lb);
+      b.onclick=()=>launch(a);g.appendChild(b)});
+    d.appendChild(g);return d},
   /* ADMIN PANEL: only the creator accounts can use it (the server checks). Lists everybody; promote a user to admin or demote them again. */
   adminpanel:(t,x)=>{
     const d=el('div','sres media forum apanel'),bar=el('div','fbar'),ttl=el('div','ftitle'),qin=el('input'),list=el('div','fright'),note=el('div','fhint');
-    ttl.textContent='Admin panel';qin.placeholder='Search users';qin.maxLength=40;qin.setAttribute('aria-label','Search users');
-    bar.append(ttl,qin);note.textContent='Creators only. Creators and built-in admins (listed in auth_api.py) can not be changed here.';d.append(bar,note,list);x.view.classList.add('sv');
+    const ro=t.mode==='view';ttl.textContent=ro?'Admin account viewer':'Creator account viewer';qin.placeholder='Search users';qin.maxLength=40;qin.setAttribute('aria-label','Search users');
+    bar.append(ttl,qin);note.textContent=ro?'Admins can look at the accounts here. Only creators can change anything.':'Creators only. Creators and built-in admins (listed in auth_api.py) can not be changed here.';d.append(bar,note,list);x.view.classList.add('sv');
     let page=1,q='',qt=0;
     const tag={creator:'(Creator)',builtin:'(Admin, built in)',admin:'(Admin)'};
     const load=async()=>{list.textContent='Loading…';
-      try{const r=await window.DoritoForum.users(q,page);list.textContent='';
+      try{const r=await (ro?window.DoritoForum.accounts(q,page):window.DoritoForum.users(q,page));list.textContent='';
         if(!r.users.length){list.textContent='No users found.';return}
         r.users.forEach(u=>{const row=el('div','ftrow arow'+(u.role==='creator'?' r-creator':u.role?' r-admin':'')),nm=el('span','aname'),b=el('b');b.textContent=u.username;nm.append(b);
           if(tag[u.role]){const tg=el('span');tg.textContent=' '+tag[u.role];nm.append(tg)}row.append(nm);
-          if(u.role==='admin'||!u.role){const bt=el('button','btn');bt.type='button';bt.textContent=u.role?'Demote':'Promote to admin';
+          if(!ro&&(u.role==='admin'||!u.role)){const bt=el('button','btn');bt.type='button';bt.textContent=u.role?'Demote':'Promote to admin';
             bt.onclick=async()=>{bt.disabled=true;try{await window.DoritoForum.setAdmin(u.id,!u.role);load()}catch(err){bt.disabled=false;note.textContent=err.message;note.classList.add('bad')}};row.append(bt)}
           list.append(row)});
         const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Previous';b1.onclick=()=>{page--;load()};p.append(b1)}
         if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Next ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
-      catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with a creator account first (Account program).':err.message||'Could not load the users.';list.append(m)}};
+      catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with '+(ro?'an admin':'a creator')+' account first (Account program).':err.message||'Could not load the users.';list.append(m)}};
     qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=qin.value.trim();page=1;load()},350)};
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
     return d},
+  /* ACCOUNT REMOVAL: creators only. This program can only ASK for an account to be removed (a request in a waiting list). The accounts are really
+     removed when YOU run process_removals.py on the laptop and confirm there. Until then a request can be taken back with one button. */
+  acctclean:(t,x)=>{
+    const d=el('div','sres media forum apanel aclean'),bar=el('div','fbar'),ttl=el('div','ftitle'),b1=el('button','btn'),b2=el('button','btn'),qin=el('input'),list=el('div','fright'),note=el('div','fhint');
+    ttl.textContent='Account removal';b1.type=b2.type='button';b1.textContent='Accounts';b2.textContent='Requests';qin.placeholder='Search users';qin.maxLength=40;qin.setAttribute('aria-label','Search users');
+    const bulk=el('div','fbar abulk'),bl=el('span','fdim'),bd=el('input'),bg=el('button','btn'),bq=el('button','btn');
+    bl.textContent='Queue every account with no posts, topics or chat messages that is older than';bd.type='number';bd.min=1;bd.max=3650;bd.value=3;bd.setAttribute('aria-label','Days');bg.type=bq.type='button';bg.textContent='days: count them';bq.hidden=true;bulk.append(bl,bd,bg,bq);
+    bar.append(ttl,b1,b2,qin);d.append(bar,bulk,note,list);x.view.classList.add('sv');
+    let view='users',page=1,q='',qt=0;const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',day=s=>s?String(s).slice(0,10):'';
+    const say=(m,bad)=>{note.textContent=m;note.classList.toggle('bad',!!bad)};
+    const paint=()=>{b1.setAttribute('aria-pressed',String(view==='users'));b2.setAttribute('aria-pressed',String(view==='reqs'));qin.hidden=bulk.hidden=view!=='users';
+      say(view==='users'?'Creators only. "Request removal" only puts the account in the waiting list (see Requests). Nothing is deleted until you run process_removals.py on the laptop and confirm there.':'Waiting requests are carried out the next time you run process_removals.py on the laptop (it saves every account in a file first, so it can be restored). You can still take one back here until then.')};
+    const pager=(r)=>{const p=el('div','fpager');if(page>1){const a=el('button','btn');a.type='button';a.textContent='‹ Previous';a.onclick=()=>{page--;load()};p.append(a)}
+      if(r.more){const a=el('button','btn');a.type='button';a.textContent='Next ›';a.onclick=()=>{page++;load()};p.append(a)}if(p.childNodes.length)list.append(p)};
+    const fail=err=>{list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with a creator account first (Account program).':err.message||'Could not load.';list.append(m)};
+    const loadUsers=async()=>{const r=await window.DoritoForum.users(q,page);list.textContent='';
+      if(!r.users.length){list.textContent='No users found.';return}
+      r.users.forEach(u=>{const row=el('div','ftrow arow'+(u.role==='creator'?' r-creator':u.role?' r-admin':'')),nm=el('span','aname'),bn=el('b'),sm=el('span','fdim');bn.textContent=u.username;nm.append(bn);
+        sm.textContent='  ·  made '+day(u.created)+'  ·  '+(u.posts||0)+' forum post'+((u.posts||0)===1?'':'s');nm.append(sm);row.append(nm);
+        if(!u.role){const bt=el('button','btn red');bt.type='button';bt.textContent='Request removal';let sure=0,t0=0;
+          bt.onclick=async()=>{if(!sure){sure=1;bt.textContent='Sure?';t0=setTimeout(()=>{sure=0;bt.textContent='Request removal'},6000);return}
+            clearTimeout(t0);bt.disabled=true;try{await window.DoritoForum.requestRemoval(u.id);bt.textContent='Requested';say('Requested: '+u.username+' is in the waiting list. Run process_removals.py on the laptop to carry it out.')}
+            catch(err){bt.disabled=false;sure=0;bt.textContent='Request removal';say(err.message,true)}};row.append(bt)}
+        else if(u.role==='admin'){ /* a yellow Demote button with THREE clicks, so an admin can be made a normal account (and then removed) in a hurry */
+          const bd=el('button','btn yel'),L=['Demote admin','Sure?','Really sure? Demote now'];let step=0,t1=0;bd.type='button';bd.textContent=L[0];
+          bd.onclick=async()=>{if(step<2){step++;bd.textContent=L[step];clearTimeout(t1);t1=setTimeout(()=>{step=0;bd.textContent=L[0]},6000);return}
+            clearTimeout(t1);bd.disabled=true;try{await window.DoritoForum.setAdmin(u.id,false);say(u.username+' is a normal account now. You can request its removal.');load()}catch(err){bd.disabled=false;step=0;bd.textContent=L[0];say(err.message,true)}};row.append(bd)}
+        else{const tg=el('span','fdim');tg.textContent=u.role==='creator'?'creator':'built-in admin (set in auth_api.py)';row.append(tg)}
+        list.append(row)});pager(r)};
+    const STAT={queued:'waiting',done:'done',cancelled:'taken back',failed:'failed'};
+    const loadReqs=async()=>{const r=await window.DoritoForum.removals();list.textContent='';
+      if(!r.requests.length){list.textContent='No requests yet.';return}
+      r.requests.forEach(u=>{const row=el('div','ftrow arow rq-'+u.status),nm=el('span','aname'),bn=el('b'),sm=el('span','fdim'),st=el('span','rqs');bn.textContent=u.username;nm.append(bn);
+        sm.textContent='  ·  asked by '+u.requested_by_name+' on '+fmt(u.created)+(u.finished&&u.status!=='queued'?'  ·  '+fmt(u.finished):'')+(u.note?'  ·  '+u.note:'');nm.append(sm);row.append(nm);
+        st.textContent=STAT[u.status]||u.status;row.append(st);
+        if(u.status==='queued'){const bt=el('button','btn');bt.type='button';bt.textContent='Remove request';bt.onclick=async()=>{bt.disabled=true;try{await window.DoritoForum.cancelRemoval(u.id);load()}catch(err){bt.disabled=false;say(err.message,true)}};row.append(bt)}
+        list.append(row)})};
+    const load=async()=>{paint();list.textContent='Loading…';try{if(view==='users')await loadUsers();else await loadReqs()}catch(err){fail(err)}};
+    b1.onclick=()=>{view='users';page=1;load()};b2.onclick=()=>{view='reqs';page=1;load()};
+    let found=0;const days=()=>Math.max(1,Math.min(3650,parseInt(bd.value,10)||3));
+    bd.oninput=()=>{bq.hidden=true;found=0};
+    bg.onclick=async()=>{bg.disabled=true;try{const r=await window.DoritoForum.bulkRemoval(days(),true);found=r.count;
+      say(r.count?r.count+' empty account'+(r.count===1?'':'s')+' older than '+r.days+' days, for example: '+(r.sample||[]).slice(0,8).join(', ')+(r.count>8?' …':'')+'. Nothing is requested until you press the button next to this.':'No empty accounts older than '+r.days+' days.');
+      bq.hidden=!r.count;bq.textContent='Request removal of '+Math.min(r.count,500);bq.dataset.sure=''}catch(err){say(err.message,true)}bg.disabled=false};
+    bq.onclick=async()=>{if(!bq.dataset.sure){bq.dataset.sure='1';bq.textContent='Sure? Press again';setTimeout(()=>{bq.dataset.sure='';if(found)bq.textContent='Request removal of '+Math.min(found,500)},6000);return}
+      bq.disabled=true;try{const r=await window.DoritoForum.bulkRemoval(days(),false);say('Requested: '+r.count+' account'+(r.count===1?'':'s')+' in the waiting list. Run process_removals.py on the laptop to carry it out.');bq.hidden=true;view='reqs';load()}catch(err){say(err.message,true)}bq.disabled=false};
+    qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=qin.value.trim();page=1;load()},350)};
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
+    return d},
+  /* ACCOUNT RESTORE: creators only. Lists the accounts that were removed (each one was saved in a file on the laptop first). "Request restore" only ASKS;
+     process_removals.py on the laptop puts the account back after you confirm there. */
+  acctrestore:(t,x)=>{
+    const d=el('div','sres media forum apanel aclean'),bar=el('div','fbar'),ttl=el('div','ftitle'),rf=el('button','btn'),list=el('div','fright'),note=el('div','fhint');
+    ttl.textContent='Account restore';rf.type='button';rf.textContent='Refresh';bar.append(ttl,rf);d.append(bar,note,list);x.view.classList.add('sv');
+    const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',STAT={removed:'removed',restore_queued:'restore waiting',restored:'restored'};
+    const say=(m,bad)=>{note.textContent=m;note.classList.toggle('bad',!!bad)};
+    const load=async()=>{say('Removed accounts. "Request restore" only puts it in the waiting list: run process_removals.py on the laptop to put the account back (same password, posts and chat messages).');list.textContent='Loading…';
+      try{const r=await window.DoritoForum.archive();list.textContent='';
+        if(!r.archive.length){list.textContent='No removed accounts yet.';return}
+        r.archive.forEach(u=>{const row=el('div','ftrow arow rq-'+(u.status==='restore_queued'?'queued':u.status==='restored'?'done':'')),nm=el('span','aname'),bn=el('b'),sm=el('span','fdim'),st=el('span','rqs');
+          bn.textContent=u.username;nm.append(bn);sm.textContent='  ·  removed '+fmt(u.removed)+(u.summary?'  ·  '+u.summary:'')+(u.restored?'  ·  restored '+fmt(u.restored):'')+(u.note?'  ·  '+u.note:'');nm.append(sm);row.append(nm);
+          st.textContent=STAT[u.status]||u.status;row.append(st);
+          if(u.status==='removed'||u.status==='restore_queued'){const bt=el('button','btn');bt.type='button';const q=u.status==='restore_queued';bt.textContent=q?'Remove request':'Request restore';
+            bt.onclick=async()=>{bt.disabled=true;try{await (q?window.DoritoForum.cancelRestore(u.id):window.DoritoForum.requestRestore(u.id));load()}catch(err){bt.disabled=false;say(err.message,true)}};row.append(bt)}
+          list.append(row)})}
+      catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with a creator account first (Account program).':err.message||'Could not load.';list.append(m)}};
+    rf.onclick=load;
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
+    return d},
+  /* DELETED TOPIC: the copy that was saved when an admin deleted a topic (kept 30 days), shown like the forum shows a topic. Read only. */
+  deletedtopic:(t,x)=>{
+    const d=el('div','sres media forum fdeleted'),right=el('div','fright'),fmt=s=>s?String(s).replace('T',' ').slice(0,16):'';d.append(right);x.view.classList.add('sv');
+    const fail=m=>{right.textContent='';const o=el('div','fsay bad');o.textContent=m;right.append(o)};
+    const load=async()=>{right.textContent='Loading…';
+      try{const r=await window.DoritoForum.deletedTopic(t.topicId);right.textContent='';
+        const note=el('div','fdesc');note.textContent='Deleted '+fmt(r.deleted)+' by '+r.deleted_by+'. This is a read-only copy and will be permanently removed 30 days after deletion.';
+        const h=el('h3','fh');h.append(r.title);const meta=el('div','fhint');meta.textContent=(r.board==='suggestions'?'Suggestions':'Main forum')+' · '+(r.posts.length-1)+' repl'+(r.posts.length===2?'y':'ies');
+        const msgs=el('div','fmsgs');
+        r.posts.forEach((po,n)=>{const anon=/ \(anonymous\)$/.test(po.author),row=el('div','fmsg'+(n===0?' fsum':'')),box=el('div','fbub'),hd=el('div','fbh'),bd=el('div','fbb'),dt=el('span','fdim'),nm=el('span','fau fin'),b=el('b');
+          b.textContent=anon?po.author.replace(/ \(anonymous\)$/,''):po.author;
+          if(anon){const im=el('img');im.src=MEDIA.chatGrey;im.alt='';const sm=el('span');sm.textContent=' From anonymous user';nm.append(im,b,sm)}else nm.append(b);
+          dt.textContent=' · '+fmt(po.created);hd.append(nm,dt);bd.textContent=po.body;box.append(hd,bd);row.append(box);msgs.append(row)});
+        const rb=el('button','btn yel'),rs=el('span','fdim');rb.type='button';rb.textContent='Restore topic';
+        if(r.restored){rb.disabled=true;rb.textContent='Already back in the forum'}
+        else{let armed=0,tm=0;rb.onclick=async()=>{if(!armed){armed=1;rb.textContent='ARE YOU SURE?';tm=setTimeout(()=>{armed=0;rb.textContent='Restore topic'},5000);return}
+          clearTimeout(tm);rb.disabled=true;try{await window.DoritoForum.restoreTopic(t.topicId);rb.textContent='Restored';rs.textContent=' Restored forum topic and replies :)';rs.style.color='#7dff9a'}
+          catch(err){rb.disabled=false;armed=0;rb.textContent='Restore topic';rs.textContent=' '+(err.message||'Could not restore it.');rs.style.color='#ff8080'}}}
+        const act=el('div','fdesc');act.append(rb,rs);
+        right.append(note,act,h,meta,msgs)}
+      catch(err){fail(err.status===401?'Log in with an admin account first (Account program).':err.message||'Could not load the topic.')}};
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{right.textContent='Could not load forum.js.'});
+    return d},
   /* FORUM LOG: "Admin log" = who deleted which reply / topic (admins + creators may look). "Creator log" = every admin action (creators only). The server checks who is asking. */
   forumlog:(t,x)=>{
     const d=el('div','sres media forum flog'),bar=el('div','fbar'),ttl=el('div','ftitle'),ba=el('button','btn'),bc=el('button','btn'),rf=el('button','btn'),note=el('div','fhint'),list=el('div','fright');
-    ttl.textContent='Forum log';ba.type=bc.type=rf.type='button';ba.textContent='Admin log';bc.textContent='Creator log';rf.textContent='Refresh';bar.append(ttl,ba,bc,rf);d.append(bar,note,list);x.view.classList.add('sv');
-    let kind='admin',page=1;const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',BOARD={main:'Main forum',suggestions:'Suggestions'};
+    ttl.textContent=t.kind==='all'?'Creator log':'Admin log';ba.type=bc.type=rf.type='button';ba.textContent='Admin log';bc.textContent='Creator log';rf.textContent='Refresh';bar.append(ttl,rf);d.append(bar,note,list);x.view.classList.add('sv');
+    let kind=t.kind==='all'?'all':'admin',page=1;const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',BOARD={main:'Main forum',suggestions:'Suggestions'};
     const paint=()=>{ba.setAttribute('aria-pressed',String(kind==='admin'));bc.setAttribute('aria-pressed',String(kind==='all'));
-      note.textContent=kind==='admin'?'Admin log: topics and replies that admins deleted (with the reply text).':'Creator log: everything admins do in the forum: deletes, pins and admin promotions (creators only).'};
+      note.textContent=kind==='admin'?'Admin log: topics, replies and chat messages that admins deleted (with the text).':'Creator log: everything admins do: deletes, pins, admin promotions and account removals (creators only).'};
     const line=e=>{const row=el('div','ftrow'),h=el('div'),tm=el('span','fdim'),bd=BOARD[e.board]?' ('+BOARD[e.board]+')':'',T='“'+(e.topic_title||'')+'”';tm.textContent=fmt(e.created)+' · ';
       const who=el('b');who.textContent=e.actor_name;let txt='';
       if(e.action==='delete_post')txt=' deleted a reply by '+e.target+' from the topic '+T+bd;
       else if(e.action==='delete_topic')txt=' deleted the topic '+T+bd+(e.target?' ('+e.target+')':'');
       else if(e.action==='pin')txt=' pinned the topic '+T+bd;else if(e.action==='unpin')txt=' unpinned the topic '+T+bd;
-      else if(e.action==='promote')txt=' made '+e.target+' an admin';else if(e.action==='demote')txt=' removed admin from '+e.target;else txt=' did '+e.action;
+      else if(e.action==='promote')txt=' made '+e.target+' an admin';else if(e.action==='demote')txt=' removed admin from '+e.target;
+      else if(e.action==='delete_message')txt=' deleted a chat message by '+e.target;
+      else if(e.action==='request_removal')txt=/ empty accounts /.test(e.target||'')?' asked for '+e.target+' to be removed':' asked for the account '+e.target+' to be removed';
+      else if(e.action==='cancel_removal')txt=' took back the removal request for the account '+e.target;
+      else if(e.action==='restore_topic')txt=' restored the topic '+T+bd+(e.target?' ('+e.target+')':'');
+      else if(e.action==='request_restore')txt=' asked for the removed account '+e.target+' to be restored';
+      else if(e.action==='cancel_restore')txt=' took back the restore request for the account '+e.target;
+      else if(e.action==='account_restored')txt=' restored the account '+e.target;
+      else if(e.action==='account_removed')txt=' removed the account '+e.target+(e.body?' ('+e.body+')':'');else txt=' did '+e.action;
       h.append(tm,who,txt);row.append(h);
-      if(e.body){const q=el('div','flogq');q.textContent=e.body;row.append(q)}return row};
+      if(e.action==='delete_topic'){
+        if(e.kept){const sb=el('button','btn');sb.type='button';sb.textContent='Show topic';
+          sb.onclick=()=>{const all=t.kind==='all'; /* the deleted topic opens in its own purple (creator log) or red (admin log) window */
+            launch({id:'deleted-'+e.topic_id+(all?'c':'a'),need:all?'creator':'admin',title:e.topic_title+' ('+(all?'Creator':'Admin')+' log tool)',label:e.topic_title,icon:all?'creatorIcon':'adminIcon',winclass:'delwin '+(all?'purplewin':'redwin'),
+              address:'dorito.net://deleted-topic/'+e.topic_id,w:640,h:520,tabs:[{label:'Deleted topic',template:'deletedtopic',topicId:e.topic_id}]})};
+          h.append(' ',sb)}
+        else{const gone=el('span','fdim');gone.textContent=' (copy no longer stored)';h.append(gone)}}
+      if(e.body&&e.action!=='account_removed'&&e.action!=='request_removal'){const q=el('div','flogq');q.textContent=e.body;row.append(q)}return row};
     const load=async()=>{paint();list.textContent='Loading…';
       try{const r=await window.DoritoForum.log(kind,page);list.textContent='';
         if(!r.entries.length){list.textContent='Nothing logged yet.';return}
@@ -422,12 +627,22 @@ const TEMPLATES={
         const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Newer';b1.onclick=()=>{page--;load()};p.append(b1)}
         if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Older ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
       catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with an admin account first (Account program).':err.message||'Could not load the log.';list.append(m)}};
-    ba.onclick=()=>{kind='admin';page=1;load()};bc.onclick=()=>{kind='all';page=1;load()};rf.onclick=load;
+    rf.onclick=load;
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
     return d},
-  update:(t,x)=>{const d=el('div','page'),h=el('h2');h.textContent='Update log';d.append(h);(UPDATE_LOG.trim()||'Nothing new right now.').split('\n').forEach(t=>{const q=el('p');q.textContent=t;q.style.maxWidth='none';d.append(q)});return d},
+  /* UPDATE LOG: the entries live in the database (table update_log; you edit them with edit_updates.py on the laptop). The newest entry is the biggest. If the
+     server cannot be reached, the built-in text UPDATE_LOG at the top of this file is shown instead. Opening this window marks the newest entry as seen. */
+  update:(t,x)=>{const d=el('div','page upd'),h=el('h2'),list=el('div','ulist');h.textContent='Update log';d.append(h,list);
+    const showText=(s,cls)=>{const q=el('p',cls||'ue u4');q.textContent=s;list.append(q)};
+    (UPDATE_LOG.trim()||'Nothing new right now.').split('\n').forEach(l=>showText(l));
+    const day=c=>{const m=String(c).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''};
+    loadUpdates().then(r=>{if(!d.isConnected||!r||!r.entries||!r.entries.length)return;list.textContent='';
+      r.entries.forEach((e,i)=>{const p=el('p','ue u'+Math.min(i,4)),dt=el('b','ud');dt.textContent=day(e.created)+': ';p.append(dt,e.text);
+        if(i===0){const nw=el('span','unew');nw.textContent='NEW';p.append(' ',nw)}list.append(p)});
+      try{localStorage.setItem('dorito-update-seen',r.latest||'')}catch(_){}}).catch(()=>{});
+    return d},
   account:(t,x)=>{const d=el('div','sres media acct'),modes=el('div','acmodes'),bl=el('button','btn'),br=el('button','btn'),bh=el('button','btn'),how=howStored(),ib=el('button','btn'),cpb=el('button','btn'),cpf=el('form','acform accp'),c0=el('input'),c1=el('input'),c2=el('input'),cgo=el('button','btn'),lob=el('button','btn'),lof=el('form','acform accp'),l0=el('input'),lgo=el('button','btn'),lnote=el('div','acnote'),
       form=el('form','acform'),ui=el('input'),pi=el('input'),p2=el('input'),si=el('input'),ei=el('input'),xt=el('div','acxt'),extra=el('div','acextra'),go=el('button','btn'),
       stat=el('div','acstat'),note=el('div','acnote'),inbox=el('div','acin'),who=el('div','acwho'),out=el('button','btn');
@@ -652,6 +867,7 @@ const REMEMBER=SAVE_LAYOUT; /* icon positions follow the same switch */
 let saved={};if(REMEMBER){try{saved=JSON.parse(localStorage.getItem('dorito-icons-2')||'{}')}catch(e){}}
 const rows=Math.max(1,Math.floor((innerHeight-24)/ROW));
 APPS.forEach((a,i)=>{
+  if(a.hidden)return;
   const c=el('div','cell'),b=el('button','icon'+(a.id==='chat'?' hot':a.id==='reset'?' dred':(a.id==='forum'||a.id==='account')?' dlblue':''));b.type='button';b.innerHTML='<img alt=""><span></span>';
   b.firstChild.src=MEDIA[a.icon];b.lastChild.textContent=a.label||a.title;c.appendChild(b);
   const place=(x,y)=>{c.style.left=Math.max(0,Math.min(innerWidth-104,x))+'px';c.style.top=Math.max(0,Math.min(innerHeight-122,y))+'px'};
@@ -669,7 +885,7 @@ APPS.forEach((a,i)=>{
   box.appendChild(c);
 });
 
-/* WHO MAY SEE WHAT: the Admin panel is for creator accounts, the Forum log for admins and creators. Everybody else
+/* WHO MAY SEE WHAT: the Creator tools are for creator accounts, the Forum log for admins and creators. Everybody else
    (not logged in, or a normal account) does not see these icons and cannot open them. This only hides things -
    the server checks the account again on every single action, so hiding is for tidiness, not the lock. */
 const mayOpen=a=>{if(!a.need)return true;const r=window.DoritoAuth?window.DoritoAuth.role():'';return a.need==='creator'?r==='creator':(r==='admin'||r==='creator')};
@@ -680,13 +896,15 @@ window.addEventListener('dorito-auth',applyRoles);
   if(window.DoritoAuth){go();return}
   const sc=document.createElement('script');sc.src='auth.js';sc.onload=go;document.head.appendChild(sc)})(); /* ask once at start-up who is logged in */
 
+/* the update log from the server (forum.js talks to the API). Resolves with {entries, latest}. */
+function loadUpdates(){return (window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})).then(()=>window.DoritoForum.updates())}
 function front(w){document.querySelectorAll('.win').forEach(x=>x.classList.remove('top'));w.classList.add('top');w.style.zIndex=++z;saveSoon()}
 
 function launch(a){
   if(!mayOpen(a))return;
   if(wins[a.id]){const o=wins[a.id];LOG('Focus',Q(a.title));if(o._dockTab&&wins.browser){front(wins.browser);o._dockTab.sel()}else front(o);return}
   LOG('Opening',Q(a.title));
-  const w=el('div','win'+(a.id==='reset'?' redwin':a.id==='update'?' orangewin':(a.id==='account'||a.id==='forum')?' bluewin':''));
+  const w=el('div','win'+(a.winclass?' '+a.winclass:a.id==='reset'?' redwin':a.id==='update'?' orangewin':(a.id==='account'||a.id==='forum')?' bluewin':''));
   w.innerHTML='<div class="tb"><img alt=""><b></b><button class="btn x" type="button" aria-label="Close">X</button></div><div class="addr"><span>Address:</span><input class="url" type="text" spellcheck="false" autocomplete="off" aria-label="Address"></div><div class="tabs" role="tablist"></div><div class="view"><div class="load"><img alt="" src="'+MEDIA.dorito+'"><div>Loading\u2026</div><div class="bar"><u></u></div></div><div class="pg"></div></div><div class="stat"><span class="stt"></span><span>Dorito OS</span><span class="ex"></span><i class="grip" title="Resize"></i></div>';
   let curTab;const $=s=>w.querySelector(s),pg=$('.pg'),load=$('.load'),st=$('.stt'),tabsEl=$('.tabs');
   $('.tb img').src=MEDIA[a.icon];$('.tb b').textContent=a.title;const url=$('.url'),home=a.address||'dorito.net://';url.value=home;
@@ -863,6 +1081,10 @@ if(SAVE_LAYOUT){
   restoring=false;saveNow();
   setInterval(saveNow,4000);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 }else APPS.filter(a=>a.open).forEach(launch); /* the Dorito OS Browser opens first */
+
+/* every time the site loads: is the newest update log entry newer than the last one this browser has seen? Then show the Update Log window. */
+loadUpdates().then(r=>{const l=r&&r.latest;if(!l)return;let seen='';try{seen=localStorage.getItem('dorito-update-seen')||''}catch(_){}
+  if(l>seen){const a=APPS.find(v=>v.id==='update');if(a&&!wins.update)launch(a)}}).catch(()=>{});
 
 
 /* ===================== COLOR PICKER (round wheel + brightness slider) =====================
