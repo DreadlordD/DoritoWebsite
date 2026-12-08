@@ -43,6 +43,21 @@ window.DoritoChat = {
     return h;
   },
 
+  /* Headers with the login always included (reading a room, DMs, and admins seeing the verified marks need to say who is asking). */
+  _authHeaders() {
+    const h = { 'Content-Type': 'application/json' };
+    try { const t = localStorage.getItem('dorito-auth-token'); if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
+    return h;
+  },
+  /* admins and creators send their login even when reading the public room (that is how they get to see the Verified marks); everybody else only when a room needs it */
+  _staff() { const A = window.DoritoAuth, r = A && A.role && A.role(); return r === 'admin' || r === 'creator'; },
+  async _get(path, auth) {
+    const r = await fetch(this.API + path, auth ? { headers: this._authHeaders() } : undefined);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw this._fail(r, data);
+    return data;
+  },
+
   /* Turn a failed answer into an Error that also carries the HTTP status (409 = "nickname taken"). */
   _fail(r, data) {
     const e = new Error(data.error || ('Server error ' + r.status));
@@ -57,10 +72,10 @@ window.DoritoChat = {
     return window.DoritoHuman ? window.DoritoHuman.get(quiet) : '';
   },
   /* POST with the human pass in the body; if the server says the pass is no good (expired), ask for a new one once and try again */
-  async _post(path, payload, quiet) {
+  async _post(path, payload, quiet, auth) {
     for (let n = 0; n < 2; n++) {
       const body = Object.assign({}, payload, { human: await this._human(quiet) });
-      const r = await fetch(this.API + path, { method: 'POST', headers: this._headers(), body: JSON.stringify(body) });
+      const r = await fetch(this.API + path, { method: 'POST', headers: auth ? this._authHeaders() : this._headers(), body: JSON.stringify(body) });
       const data = await r.json().catch(() => ({}));
       if (r.ok) return data;
       if (data.code === 'human' && n === 0 && !quiet && window.DoritoHuman) { window.DoritoHuman.forget(); continue; }
@@ -69,25 +84,19 @@ window.DoritoChat = {
   },
 
   /* Send one message. Returns when the server has saved it, throws an Error with a readable message if not. */
-  async send(nickname, text) {
-    return this._post('/api/chat/messages', { nickname: nickname, message: text, token: this.token() });
+  async send(nickname, text, room) {
+    return this._post('/api/chat/messages', { nickname: nickname, message: text, token: this.token(), room: room || 'public' });
   },
 
   /* Get messages with message_id GREATER than afterId (0 = "the latest ones").
      Returns an array like: [{message_id, nickname, message_text, created}, ...] oldest first. */
-  async fetchNew(afterId) {
-    const r = await fetch(this.API + '/api/chat/messages?after=' + encodeURIComponent(afterId));
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw this._fail(r, data);
-    return data;
+  async fetchNew(afterId, room) {
+    return this._get('/api/chat/messages?after=' + encodeURIComponent(afterId) + '&room=' + (room || 'public'), (room || 'public') !== 'public' || this._staff());
   },
 
   /* The "Load previous day" button: the messages of the closest earlier day, older than message number beforeId. */
-  async fetchBefore(beforeId) {
-    const r = await fetch(this.API + '/api/chat/messages?before=' + encodeURIComponent(beforeId));
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw this._fail(r, data);
-    return data;
+  async fetchBefore(beforeId, room) {
+    return this._get('/api/chat/messages?before=' + encodeURIComponent(beforeId) + '&room=' + (room || 'public'), (room || 'public') !== 'public' || this._staff());
   },
 
   /* Remove one chat message (admins and creators only - the server checks the login). */
@@ -122,7 +131,14 @@ window.DoritoChat = {
 
   /* Say "this nickname is here right now". The server remembers it and answers with everybody
      seen recently: [{nickname}, ...]. Called every PING_MS by the window (that is the "who is online" list). */
-  async ping(nickname, quiet) {
-    return this._post('/api/chat/ping', { nickname: nickname, token: this.token() }, quiet);
-  }
+  async ping(nickname, quiet, room) {
+    return this._post('/api/chat/ping', { nickname: nickname, token: this.token(), room: room || 'public' }, quiet);
+  },
+
+  /* DMs (direct messages between two ACCOUNTS; never anonymous; the server only shows you your own). */
+  async dmUnread() { return this._get('/api/dm/unread', true); },
+  async dmUsers(q) { return this._get('/api/dm/users?q=' + encodeURIComponent(q || ''), true); },
+  async dmThreads() { return this._get('/api/dm/threads', true); },
+  async dmWith(username, after) { return this._get('/api/dm/with/' + encodeURIComponent(username) + '?after=' + (after || 0), true); },
+  async dmSend(to, text) { return this._post('/api/dm/send', { to: to, message: text }, false, true); }
 };

@@ -46,14 +46,16 @@
     removals: () => call('/api/auth/removals', 'GET'),                                          /* creators only: the waiting list + history of account removal requests */
     requestRemoval: id => call('/api/auth/removals', 'POST', { id }),                           /* creators only: only ASKS - process_removals.py on the laptop does the real removing */
     cancelRemoval: id => call('/api/auth/removals/' + id + '/cancel', 'POST', {}),              /* creators only: takes back a request that is still waiting */
-    accounts: (q, page) => call('/api/auth/accounts?' + clean({ q: q || '', page: page || 1 }), 'GET'),  /* admins + creators: read-only account list */
+    accounts: (q, page, v) => call('/api/auth/accounts?' + clean({ q: q || '', page: page || 1, v: v || '' }), 'GET'),  /* admins + creators: read-only account list */
     bulkRemoval: (days, dry) => call('/api/auth/removals/bulk', 'POST', { days, dry: !!dry }),  /* creators only: queue every empty account older than N days (dry = only count) */
     archive: () => call('/api/auth/archive', 'GET'),                                            /* creators only: removed accounts */
     requestRestore: id => call('/api/auth/archive/' + id + '/restore', 'POST', {}),             /* creators only: only ASKS - process_removals.py puts the account back */
     cancelRestore: id => call('/api/auth/archive/' + id + '/cancel', 'POST', {}),
     restoreTopic: id => call('/api/forum/deleted/' + id + '/restore', 'POST', {}),                /* admins: put a deleted topic back in the forum */
+    verify: (username, on) => call('/api/auth/verify', 'POST', { username, verified: !!on }),   /* admins + creators: approve (or un-approve) an account */
     bots: () => call('/api/bots', 'GET'),                                                          /* admins: the bot list, the bad words and the blocked messages */
     botNicks: names => call('/api/bots/nicks', 'POST', { nicknames: names }),                       /* admins: put nicknames on the bot list */
+    botPhrases: words => call('/api/bots/words', 'POST', { kind: 'text', words }),                  /* admins: many bad phrases at once */
     botNickRemove: id => call('/api/bots/nick/' + id + '/delete', 'POST', {}),
     botWord: (kind, word) => call('/api/bots/word', 'POST', { kind, word }),
     botWordRemove: id => call('/api/bots/word/' + id + '/delete', 'POST', {}),

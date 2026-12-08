@@ -444,3 +444,31 @@ img{image-rendering:pixelated}
 
 .removed{color:#ff4d4d !important;text-decoration:line-through;font-weight:bold}
 .bots .bhead{margin:12px 0 4px;padding:3px 6px;font-weight:bold;color:#ffd23f;border-bottom:1px solid #ffd23f66}.bots .badd{display:flex;gap:6px;margin:4px 0}.bots .badd input{flex:1;min-width:0}
+
+/* chat rooms, verified check, gate text, DMs */
+.chrooms{display:flex;gap:3px;flex-wrap:nowrap;flex-shrink:0}.chrooms .btn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:0 1px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer;white-space:nowrap}
+.chrooms .btn[aria-pressed="true"]{color:#fff!important;background:#a31fb8;border-color:#ff9bf0 #6b0f7a #6b0f7a #ff9bf0;box-shadow:0 0 8px #ff7ad9aa,inset 0 0 6px #ff7ad988;text-shadow:0 0 4px #ff7ad9}
+.cver{color:#4dff88;font-weight:bold}
+.chgate{display:none;padding:18px 10px;text-align:center;color:#ffd23f;font-size:20px;line-height:1.3}
+.chat.gated .chgate{display:block;flex:1}.chat.gated .chtop,.chat.gated .chjoin,.chat.gated .chonline,.chat.gated .chlist,.chat.gated .chstat,.chat.gated .chform,.chat.gated .chcolorbox,.chat.gated .chdmbox{display:none!important}
+.chbtns .dmb{display:none}.acctroom .chbtns .dmb{display:inline-block}.acctroom .chbtns .red{display:none}
+.dmable{cursor:pointer;text-decoration:underline dotted}.dmable:hover{filter:brightness(1.3)}
+.pickdm .chlist,.pickdm .chstat,.pickdm .chform,.pickdm .chonline{display:none!important}
+.chdmbox{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:hidden;color:#d9c2ff}.chdmbar,.chdmnew,.chdmform,.chdmnote{flex-shrink:0}.chdmbar{flex-wrap:wrap;gap:2px 10px}.chdmbar b{font-size:17px}.chdmbox[hidden]{display:none}
+.chdmbar{display:flex;align-items:center;gap:10px;color:#7df9ff}.chdmbar .btn,.chdmnew .btn,.chdmform .btn{font-size:16px;padding:1px 10px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}
+.chdmnew,.chdmform{display:flex;gap:6px}.chdmnew input,.chdmform input{flex:1;min-width:0;font:inherit;font-size:18px;color:#ffa600;background:#0000008c;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:3px 8px;outline:0}
+.chdmnote{font-size:15px;color:#9a9ab0}.chdmnote.bad{color:#ff7a7a}
+.chdmlist,.chdmmsgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.chdmrow{display:flex;align-items:baseline;gap:6px;text-align:left;font:inherit;font-size:17px;color:#d9c2ff;background:#ffffff0d;border:1px solid #0157c9;padding:4px 8px;cursor:pointer;overflow:hidden;white-space:nowrap}.chdmrow:disabled{opacity:.6;cursor:default}
+.chdmrow .fdim{overflow:hidden;text-overflow:ellipsis;flex:1}.chdmun{background:#ffd23f;color:#1a1200;font-weight:bold;padding:0 7px;border-radius:9px}
+.chdmmsg{align-self:flex-start;max-width:85%;background:#ffffff14;border-left:3px solid #7df9ff;padding:3px 8px;overflow-wrap:anywhere;white-space:pre-wrap}.chdmmsg.mine{align-self:flex-end;border-left:0;border-right:3px solid #ffa600;background:#ffa60022}
+.chdmmsg small{display:block;font-size:12px;color:#9a9ab0}
+/* log: select removed chat messages */
+.logsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px;margin:2px 0;background:#ffd23f22;border:1px solid #ffd23f;color:#ffd23f}.logsel[hidden]{display:none}.logsel .btn{font-size:15px;padding:0 8px}
+.logpick{width:18px;height:18px;vertical-align:middle;accent-color:#ffd23f;cursor:pointer}
+.logline,.logall{display:block;cursor:pointer;padding:1px 2px}.logall{color:#ffd23f;margin-bottom:4px}.logline:hover{background:#ffffff14}
+
+/* DM notification numbers: bold bright blue; on the chat icon a round badge at the bottom right */
+.dmn,.chdmun{color:#3fb4ff!important;font-weight:bold;background:none!important;padding:0!important;border-radius:0!important;text-shadow:0 0 6px #3fb4ff88}.chdmun{margin-left:auto;font-size:20px}
+.dmbadge{position:absolute;right:10px;top:50px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#1478ff;color:#fff;font-weight:bold;font-size:17px;line-height:22px;text-align:center;border:2px solid #fff;box-shadow:0 0 8px #3fb4ffcc;pointer-events:none;z-index:2}.dmbadge[hidden]{display:none}
+.chdmrole{font-weight:bold}.chdmrole.r-admin{color:#ff4d4d}.chdmrole.r-creator{color:#e3a8ff}
