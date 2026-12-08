@@ -4,6 +4,7 @@
    DoritoForum.topic(id, page)           -> { title, posts:[...], page, pages }   (page 0 = the last page)
    DoritoForum.newTopic({title,body,anon,nickname,board}) -> { id }
    DoritoForum.reply(id,{body,anon,nickname})
+   DoritoForum.following() / DoritoForum.follow(id, true|false)   topics I follow (the side panel next to the chat)
    DoritoForum.deleteTopic(id) / deletePost(id)   admins only (the server checks)
    When you are logged in (Account program) your login key is sent along automatically. Errors are thrown with a readable message. */
 (function () {
@@ -39,6 +40,8 @@
     reply: (id, o) => call('/api/forum/topics/' + id + '/posts', 'POST', o),
     latest: board => call('/api/forum/latest?board=' + (board || 'main'), 'GET'),                                /* newest topic id: the window asks every few seconds */
     topicAfter: (id, after) => call('/api/forum/topics/' + id + '?after=' + after, 'GET'),  /* only the posts newer than `after` */
+    following: () => call('/api/forum/following', 'GET'),                                                  /* topics I follow (the side panel next to the chat) */
+    follow: (id, on) => call('/api/forum/topics/' + id + '/follow', 'POST', { follow: !!on }),             /* follow / stop following a topic */
     pinTopic: (id, pinned) => call('/api/forum/topics/' + id + '/pin', 'POST', { pinned: !!pinned }),  /* admins only */
     users: (q, page) => call('/api/auth/users?' + clean({ q: q || '', page: page || 1 }), 'GET'),   /* creators only */
     setAdmin: (id, admin) => call('/api/auth/users/' + id + '/admin', 'POST', { admin: !!admin }), /* creators only */
