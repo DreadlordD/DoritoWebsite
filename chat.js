@@ -110,6 +110,16 @@ window.DoritoChat = {
     return data;
   },
 
+  /* Put the nicknames of the selected messages on the bot list (admins and creators only): the Chat moderation program. */
+  async tagBots(names) {
+    const h = { 'Content-Type': 'application/json' };
+    try { const t = localStorage.getItem('dorito-auth-token'); if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
+    const r = await fetch(this.API + '/api/bots/nicks', { method: 'POST', headers: h, body: JSON.stringify({ nicknames: names }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw this._fail(r, data);
+    return data;
+  },
+
   /* Say "this nickname is here right now". The server remembers it and answers with everybody
      seen recently: [{nickname}, ...]. Called every PING_MS by the window (that is the "who is online" list). */
   async ping(nickname, quiet) {

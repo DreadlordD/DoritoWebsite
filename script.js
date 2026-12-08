@@ -46,11 +46,12 @@ const APPS=[
     {label:'Forum',template:'forum'}]},
   /* The two tool FOLDERS (purple = creators, red = admins). Opening one shows the programs inside; every program opens in its own window. */
   {id:'creatortools',need:'creator',title:'Creator tools',label:'Creator tools',icon:'folderCreator',address:'dorito.net://creator-tools',w:520,h:360,pos:[.115,.889],tabs:[
-    {label:'Creator tools',template:'toolsfolder',items:['creatorpanel','acctclean','acctrestore','creatorlog','chatmod']}]},
+    {label:'Creator tools',template:'toolsfolder',items:['creatorpanel','acctclean','acctrestore','creatorlog','chatmod','botlist']}]},
   {id:'admintools',need:'admin',title:'Admin tools',label:'Admin tools',icon:'folderAdmin',address:'dorito.net://admin-tools',w:520,h:300,pos:[.161,.889],tabs:[
-    {label:'Admin tools',template:'toolsfolder',items:['adminpanel','adminlog','chatmod']}]},
+    {label:'Admin tools',template:'toolsfolder',items:['adminpanel','adminlog','chatmod','botlist']}]},
   /* the programs inside the folders (hidden:true = no icon on the desktop) */
   {id:'chatmod',hidden:true,need:'admin',title:'Chat moderation',label:'Chat moderation',icon:'adminIcon',address:'dorito.net://chat-moderation',w:720,h:560,tabs:[{label:'Chat moderation',template:'chatmod'}]},
+  {id:'botlist',hidden:true,need:'admin',title:'Bot list',label:'Bot list',icon:'adminIcon',address:'dorito.net://bot-list',w:760,h:600,tabs:[{label:'Bot list',template:'botlist'}]},
   {id:'creatorpanel',hidden:true,need:'creator',title:'Creator account viewer',label:'Creator account viewer',icon:'creatorIcon',address:'dorito.net://creator-account-viewer',w:620,h:520,tabs:[{label:'Creator account viewer',template:'adminpanel',mode:'full'}]},
   {id:'acctclean',hidden:true,need:'creator',title:'Account removal',label:'Account removal',icon:'creatorIcon',address:'dorito.net://account-removal',w:700,h:540,tabs:[{label:'Account removal',template:'acctclean'}]},
   {id:'acctrestore',hidden:true,need:'creator',title:'Account restore',label:'Account restore',icon:'creatorIcon',address:'dorito.net://account-restore',w:700,h:520,tabs:[{label:'Account restore',template:'acctrestore'}]},
@@ -399,9 +400,9 @@ const TEMPLATES={
   /* CHAT MODERATION: admins and creators. The chat as it is right now (it keeps scrolling by itself), with a Pause button, click messages to select
      them (highlighted; shift+click selects a range) and one button to delete all the selected messages. Every deleted message is written in the log. */
   chatmod:(t,x)=>{
-    const d=el('div','sres media chat cmod'),bar=el('div','cmbar'),pz=el('button','btn yel'),mr=el('button','btn'),sa=el('button','btn'),sn=el('button','btn'),cnt=el('span','cmcount'),del=el('button','btn red'),list=el('div','chlist'),stat=el('div','chstat');
-    pz.type=mr.type=sa.type=sn.type=del.type='button';pz.textContent='Pause';mr.textContent='Load previous day';sa.textContent='Select all shown';sn.textContent='Clear selection';del.textContent='Delete selected';del.disabled=true;
-    bar.append(pz,mr,sa,sn,cnt,del);d.append(bar,list,stat);x.view.classList.add('sv');
+    const d=el('div','sres media chat cmod'),bar=el('div','cmbar'),pz=el('button','btn yel'),mr=el('button','btn'),sa=el('button','btn'),sn=el('button','btn'),cnt=el('span','cmcount'),tg=el('button','btn yel'),del=el('button','btn red'),list=el('div','chlist'),stat=el('div','chstat');
+    pz.type=mr.type=sa.type=sn.type=tg.type=del.type='button';tg.textContent='Tag as bots';tg.disabled=true;pz.textContent='Pause';mr.textContent='Load previous day';sa.textContent='Select all shown';sn.textContent='Clear selection';del.textContent='Delete selected';del.disabled=true;
+    bar.append(pz,mr,sa,sn,cnt,tg,del);d.append(bar,list,stat);x.view.classList.add('sv');
     const RC={admin:['adminIcon','(Admin)','#ff4d4d'],creator:['creatorIcon','(Creator)','#e3a8ff']};
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
     const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};if(i.removed||/^\(Removed\)/.test(n)){sp.textContent='(Removed)';sp.className='cnm removed';sp.style.color='';return sp}if(i.anon!==true&&i.anon!==false)return sp;const w=el('span');
@@ -411,12 +412,12 @@ const TEMPLATES={
     let lastId=0,oldest=0,lastDay='',paused=false,timer=0,polling=false,armed=0,armT=0,anchor=null,dragging=false;const sel=new Set();
     const say=(m,bad)=>{stat.textContent=m||'';stat.classList.toggle('bad',!!bad)};
     const near=()=>list.scrollHeight-list.scrollTop-list.clientHeight<60;
-    const paint=()=>{const n=sel.size;cnt.textContent=n?n+' selected':'Click messages to select them';del.disabled=!n;if(!armed)del.textContent=n?'Delete selected ('+n+')':'Delete selected'};
+    const paint=()=>{const n=sel.size;cnt.textContent=n?n+' selected':'Click messages to select them';del.disabled=!n;tg.disabled=!n;if(!armed)del.textContent=n?'Delete selected ('+n+')':'Delete selected'};
     const unarm=()=>{armed=0;clearTimeout(armT);paint()};
     const rows=()=>[...list.querySelectorAll('.cme')];
     const toggle=(e,on)=>{const id=e.dataset.mid;if(on===undefined)on=!sel.has(id);if(on)sel.add(id);else sel.delete(id);e.classList.toggle('sel',on)};
     const mk=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb'),tm=el('span');tm.textContent='  ·  '+String(r.created).slice(11,16);h.append(nameSpan(r.nickname,r),tm);
-      e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text;e.dataset.mid=r.message_id;e.append(h,b);
+      e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text;e.dataset.mid=r.message_id;e.dataset.nick=r.nickname;e.append(h,b);
       return e};
     /* selecting with the mouse: click = toggle one, shift+click = a range, DRAG over messages = select them all (the list scrolls by itself when you drag to its top or bottom edge) */
     {let st=null,iv=0,py=0,px=0;
@@ -450,6 +451,9 @@ const TEMPLATES={
         const h0=list.scrollHeight,t0=list.scrollTop;list.insertBefore(fr,list.firstChild);oldest=r[0].message_id;list.scrollTop=t0+(list.scrollHeight-h0)}
       catch(err){say(err.message||'Could not load older messages.',true)}finally{mr.disabled=false}};
     sa.onclick=()=>{unarm();rows().forEach(e=>toggle(e,true));paint()};sn.onclick=()=>{unarm();rows().forEach(e=>toggle(e,false));paint()};
+    tg.onclick=async()=>{const names=[...new Set(rows().filter(e=>sel.has(e.dataset.mid)&&!/^\(Removed\)/.test(e.dataset.nick||'')).map(e=>e.dataset.nick))];if(!names.length)return;
+      tg.disabled=true;try{const r=await window.DoritoChat.tagBots(names);say('Put '+r.added+' name'+(r.added===1?'':'s')+' on the bot list ('+names.length+' selected). Their new messages are refused now. Delete the old ones with "Delete selected".')}
+      catch(err){say(err.message||'Could not tag them.',true)}finally{paint()}};
     del.onclick=async()=>{const n=sel.size;if(!n)return;
       if(!armed){armed=1;del.textContent='ARE YOU SURE? Delete '+n;armT=setTimeout(unarm,6000);return}
       clearTimeout(armT);del.disabled=true;const ids=[...sel],CH=3000;let gone=0;
@@ -563,6 +567,38 @@ const TEMPLATES={
             bt.onclick=async()=>{bt.disabled=true;try{await (q?window.DoritoForum.cancelRestore(u.id):window.DoritoForum.requestRestore(u.id));load()}catch(err){bt.disabled=false;say(err.message,true)}};row.append(bt)}
           list.append(row)})}
       catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with a creator account first (Account program).':err.message||'Could not load.';list.append(m)}};
+    rf.onclick=load;
+    const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
+    const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
+    return d},
+  /* BOT LIST: admins and creators. Names the bot filter refuses (caught automatically or tagged by hand), the bad words, and the messages it blocked. */
+  botlist:(t,x)=>{
+    const d=el('div','sres media forum apanel aclean bots'),bar=el('div','fbar'),ttl=el('div','ftitle'),rf=el('button','btn'),note=el('div','fhint'),list=el('div','fright');
+    ttl.textContent='Bot list';rf.type='button';rf.textContent='Refresh';bar.append(ttl,rf);d.append(bar,note,list);x.view.classList.add('sv');
+    const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'';
+    const say=(m,bad)=>{note.textContent=m;note.classList.toggle('bad',!!bad)};
+    const head=txt=>{const h=el('div','bhead');h.textContent=txt;return h};
+    const adder=(ph,kind,go)=>{const f=el('div','badd'),i=el('input'),b=el('button','btn');i.placeholder=ph;i.maxLength=60;i.setAttribute('aria-label',ph);b.type='button';b.textContent='Add';
+      const run=async()=>{const v=i.value.trim();if(!v)return;b.disabled=true;try{await go(v);i.value='';await load()}catch(err){say(err.message,true)}finally{b.disabled=false}};
+      b.onclick=run;i.onkeydown=e=>{if(e.key==='Enter')run()};f.append(i,b);return f};
+    const load=async()=>{say('Names on the list cannot write in the chat or forum as anonymous. Admins and creators are never filtered.');
+      try{const r=await window.DoritoForum.bots();list.textContent='';
+        list.append(head('Bot nicknames ('+r.nicks.length+')'),adder('Add a nickname','n',v=>window.DoritoForum.botNicks([v])));
+        if(!r.nicks.length){const e=el('div','fdim');e.textContent='None yet.';list.append(e)}
+        r.nicks.forEach(n=>{const row=el('div','ftrow arow'),nm=el('span','aname'),b=el('b'),sm=el('span','fdim'),rm=el('button','btn');b.textContent=n.nickname;sm.textContent='  ·  '+(n.source==='auto'?'caught: ':'tagged: ')+(n.reason||'')+'  ·  tried '+n.hits+'x  ·  last '+fmt(n.last_seen);nm.append(b,sm);
+          rm.type='button';rm.textContent='Remove';rm.onclick=async()=>{rm.disabled=true;try{await window.DoritoForum.botNickRemove(n.id);load()}catch(err){rm.disabled=false;say(err.message,true)}};row.append(nm,rm);list.append(row)});
+        list.append(head('Bad words in a nickname'),adder('Word that may not be in a nickname','nick',v=>window.DoritoForum.botWord('nick',v)));
+        r.words.filter(w=>w.kind==='nick').forEach(w=>list.append(wordRow(w)));
+        list.append(head('Bad phrases in a message'),adder('Phrase that may not be in a message','text',v=>window.DoritoForum.botWord('text',v)));
+        r.words.filter(w=>w.kind==='text').forEach(w=>list.append(wordRow(w)));
+        list.append(head('Blocked messages (newest first, '+r.today+' in the last 24 hours)'));
+        if(!r.blocked.length){const e=el('div','fdim');e.textContent='Nothing blocked yet.';list.append(e)}
+        r.blocked.forEach(m=>{const row=el('div','ftrow'),a=el('div'),tm=el('span','fdim'),b=el('b'),q=el('div','fdim');tm.textContent=fmt(m.created)+' · ';b.textContent=m.nickname||'(no name)';
+          const w=el('span','fdim');w.textContent='  ·  '+m.ip+'  ·  '+m.reason;a.append(tm,b,w);q.textContent=m.message||'';row.append(a,q);list.append(row)})}
+      catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with an admin account first (Account program).':err.message||'Could not load.';list.append(m)}};
+    const wordRow=w=>{const row=el('div','ftrow arow'),nm=el('span','aname'),b=el('b'),rm=el('button','btn');b.textContent=w.word;nm.append(b);rm.type='button';rm.textContent='Remove';
+      rm.onclick=async()=>{rm.disabled=true;try{await window.DoritoForum.botWordRemove(w.id);load()}catch(err){rm.disabled=false;say(err.message,true)}};row.append(nm,rm);return row};
     rf.onclick=load;
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});

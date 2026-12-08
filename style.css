@@ -443,3 +443,4 @@ img{image-rendering:pixelated}
 .delmsgs{white-space:pre-wrap;max-height:260px;overflow-y:auto;font-size:14px;color:#d9c2ff;overflow-wrap:anywhere}
 
 .removed{color:#ff4d4d !important;text-decoration:line-through;font-weight:bold}
+.bots .bhead{margin:12px 0 4px;padding:3px 6px;font-weight:bold;color:#ffd23f;border-bottom:1px solid #ffd23f66}.bots .badd{display:flex;gap:6px;margin:4px 0}.bots .badd input{flex:1;min-width:0}

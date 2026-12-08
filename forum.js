@@ -52,6 +52,11 @@
     requestRestore: id => call('/api/auth/archive/' + id + '/restore', 'POST', {}),             /* creators only: only ASKS - process_removals.py puts the account back */
     cancelRestore: id => call('/api/auth/archive/' + id + '/cancel', 'POST', {}),
     restoreTopic: id => call('/api/forum/deleted/' + id + '/restore', 'POST', {}),                /* admins: put a deleted topic back in the forum */
+    bots: () => call('/api/bots', 'GET'),                                                          /* admins: the bot list, the bad words and the blocked messages */
+    botNicks: names => call('/api/bots/nicks', 'POST', { nicknames: names }),                       /* admins: put nicknames on the bot list */
+    botNickRemove: id => call('/api/bots/nick/' + id + '/delete', 'POST', {}),
+    botWord: (kind, word) => call('/api/bots/word', 'POST', { kind, word }),
+    botWordRemove: id => call('/api/bots/word/' + id + '/delete', 'POST', {}),
     updates: () => call('/api/updates', 'GET'),                                                  /* everybody: the update log {entries:[{id,created,text}], latest} */
     logBody: id => call('/api/forum/log/' + id + '/body', 'GET'),                                 /* admins: the text of a grouped log line (mass chat deletion) */
     deletedTopic: id => call('/api/forum/deleted/' + id, 'GET'),                                 /* admins: a deleted topic with all its replies (kept 30 days) */
