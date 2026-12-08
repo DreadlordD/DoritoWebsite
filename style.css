@@ -439,3 +439,7 @@ img{image-rendering:pixelated}
 .win .page.upd p.u2{font-size:21px;color:#f0cfa6}
 .win .page.upd p.u3,.win .page.upd p.u4{font-size:17px;color:#cfae8a}
 .upd .ud{color:#ffb347}.upd .unew{display:inline-block;font-size:.5em;vertical-align:middle;background:#ff4d4d;color:#fff;padding:0 6px;letter-spacing:1px}
+.forum .btn.red:disabled{color:#9a9ab0!important;background:#2a2a3a;border-color:#555 #333 #333 #555;opacity:1;cursor:default}
+.delmsgs{white-space:pre-wrap;max-height:260px;overflow-y:auto;font-size:14px;color:#d9c2ff;overflow-wrap:anywhere}
+
+.removed{color:#ff4d4d !important;text-decoration:line-through;font-weight:bold}

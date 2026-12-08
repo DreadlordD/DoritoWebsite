@@ -176,7 +176,7 @@ const TEMPLATES={
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
       h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
     const RC={admin:['adminIcon','(Admin)','#ff4d4d'],creator:['creatorIcon','(Creator)','#e3a8ff']}; /* same icons and colours as the forum */
-    const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};const anon=i.anon;if(anon!==true&&anon!==false)return sp;
+    const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};if(i.removed||/^\(Removed\)/.test(n)){sp.textContent='(Removed)';sp.className='cnm removed';sp.style.color='';return sp}const anon=i.anon;if(anon!==true&&anon!==false)return sp;
       const w=el('span');if(anon){const g=el('span','canon');g.textContent=' (anonymous)';w.append(sp,g)} /* anonymous nicknames get a grey (anonymous) next to them */
       else{const rc=RC[i.role],im=el('img','cico');im.src=MEDIA[rc?rc[0]:'chat'];im.alt='';w.append(im,sp); /* accounts: the Dorito chat icon (red for admins, purple for creators) */
         if(rc){sp.style.color=rc[2];const tg=el('span','canon');tg.textContent=' '+rc[1];tg.style.color=rc[2];w.append(tg)}
@@ -310,7 +310,7 @@ const TEMPLATES={
     const reset=()=>{right.textContent='';right.scrollTop=0};
     /* the author: name + icon. Anonymous = chat icon + "From anonymous user". Admin = red icon + (Admin). Creator = purple icon + (Creator). */
     const ROLE={admin:['adminIcon','(Admin)'],creator:['creatorIcon','(Creator)']};
-    const nameEl=(a,inline)=>{const s=el('span','fau'+(inline?' fin':'')+(a.role?' r-'+a.role:'')),b=el('b');b.textContent=a.name;if(!a.anon&&/^#[0-9a-f]{6}$/i.test(a.color||''))b.style.color=a.color; /* the colour the account picked */
+    const nameEl=(a,inline)=>{const s=el('span','fau'+(inline?' fin':'')+(a.role?' r-'+a.role:'')),b=el('b');b.textContent=a.name;if(a.removed){b.className='removed';s.append(b);return s}if(!a.anon&&/^#[0-9a-f]{6}$/i.test(a.color||''))b.style.color=a.color; /* the colour the account picked */
       if(a.anon){const im=el('img');im.src=MEDIA.chatGrey;im.alt='';s.append(im,b);const sm=el(inline?'span':'small');sm.textContent=(inline?' ':'')+'From anonymous user';s.append(sm)}
       else if(a.role&&ROLE[a.role]){const im=el('img');im.src=MEDIA[ROLE[a.role][0]];im.alt='';const tg=el(inline?'span':'small','frole');tg.textContent=(inline?' ':'')+ROLE[a.role][1];s.append(im,b,tg)}
       else s.append(b);return s};
@@ -404,7 +404,7 @@ const TEMPLATES={
     bar.append(pz,mr,sa,sn,cnt,del);d.append(bar,list,stat);x.view.classList.add('sv');
     const RC={admin:['adminIcon','(Admin)','#ff4d4d'],creator:['creatorIcon','(Creator)','#e3a8ff']};
     const colorOf=n=>{let h=2166136261;const s=String(n).toLowerCase();for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return 'hsl('+((h>>>0)%360)+',85%,72%)'};
-    const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};if(i.anon!==true&&i.anon!==false)return sp;const w=el('span');
+    const nameSpan=(n,i)=>{const sp=el('span','cnm');sp.textContent=n;sp.style.color=colorOf(n);i=i||{};if(i.removed||/^\(Removed\)/.test(n)){sp.textContent='(Removed)';sp.className='cnm removed';sp.style.color='';return sp}if(i.anon!==true&&i.anon!==false)return sp;const w=el('span');
       if(i.anon){const g=el('span','canon');g.textContent=' (anonymous)';w.append(sp,g)}
       else{const rc=RC[i.role],im=el('img','cico');im.src=MEDIA[rc?rc[0]:'chat'];im.alt='';w.append(im,sp);if(rc){sp.style.color=rc[2];const tg=el('span','canon');tg.textContent=' '+rc[1];tg.style.color=rc[2];w.append(tg)}if(/^#[0-9a-f]{6}$/i.test(i.color||''))sp.style.color=i.color}return w};
     const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp};
@@ -452,11 +452,13 @@ const TEMPLATES={
     sa.onclick=()=>{unarm();rows().forEach(e=>toggle(e,true));paint()};sn.onclick=()=>{unarm();rows().forEach(e=>toggle(e,false));paint()};
     del.onclick=async()=>{const n=sel.size;if(!n)return;
       if(!armed){armed=1;del.textContent='ARE YOU SURE? Delete '+n;armT=setTimeout(unarm,6000);return}
-      clearTimeout(armT);del.disabled=true;const ids=[...sel];
-      try{const r=await window.DoritoChat.deleteMessages(ids);ids.forEach(id=>{const e=list.querySelector('.cme[data-mid="'+id+'"]');if(e)e.remove();sel.delete(id)});
-        list.querySelectorAll('.cday').forEach(s=>{const nx=s.nextElementSibling;if(!nx||nx.classList.contains('cday'))s.remove()});
-        armed=0;paint();say('Removed '+r.removed+' message'+(r.removed===1?'':'s')+'. Written in the log.')}
-      catch(err){armed=0;paint();say(err.message||'Could not remove them.',true)}};
+      clearTimeout(armT);del.disabled=true;const ids=[...sel],CH=3000;let gone=0;
+      const drop=part=>{part.forEach(id=>{const e=list.querySelector('.cme[data-mid="'+id+'"]');if(e)e.remove();sel.delete(id)});
+        list.querySelectorAll('.cday').forEach(s=>{const nx=s.nextElementSibling;if(!nx||nx.classList.contains('cday'))s.remove()})};
+      try{for(let k=0;k<ids.length;k+=CH){const part=ids.slice(k,k+CH);say('Removing '+Math.min(k+CH,ids.length)+' of '+ids.length+'\u2026'); /* big selections go to the server in pieces of 3000 */
+          const r=await window.DoritoChat.deleteMessages(part);gone+=r.removed;drop(part)}
+        armed=0;paint();say('Removed '+gone+' message'+(gone===1?'':'s')+'. Written in the log.')}
+      catch(err){armed=0;paint();say((gone?'Removed '+gone+' of '+ids.length+', then it stopped: ':'')+(err.message||'Could not remove them.'),true)}};
     mr.hidden=true;paint();
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}};
     const ready=window.DoritoChat?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='chat.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
@@ -511,9 +513,10 @@ const TEMPLATES={
       if(!r.users.length){list.textContent='No users found.';return}
       r.users.forEach(u=>{const row=el('div','ftrow arow'+(u.role==='creator'?' r-creator':u.role?' r-admin':'')),nm=el('span','aname'),bn=el('b'),sm=el('span','fdim');bn.textContent=u.username;nm.append(bn);
         sm.textContent='  ·  made '+day(u.created)+'  ·  '+(u.posts||0)+' forum post'+((u.posts||0)===1?'':'s');nm.append(sm);row.append(nm);
-        if(!u.role){const bt=el('button','btn red');bt.type='button';bt.textContent='Request removal';let sure=0,t0=0;
+        if(!u.role&&u.queued){const bt=el('button','btn red');bt.type='button';bt.textContent='Already requested';bt.disabled=true;row.append(bt)}
+        else if(!u.role){const bt=el('button','btn red');bt.type='button';bt.textContent='Request removal';let sure=0,t0=0;
           bt.onclick=async()=>{if(!sure){sure=1;bt.textContent='Sure?';t0=setTimeout(()=>{sure=0;bt.textContent='Request removal'},6000);return}
-            clearTimeout(t0);bt.disabled=true;try{await window.DoritoForum.requestRemoval(u.id);bt.textContent='Requested';say('Requested: '+u.username+' is in the waiting list. Run process_removals.py on the laptop to carry it out.')}
+            clearTimeout(t0);bt.disabled=true;try{await window.DoritoForum.requestRemoval(u.id);bt.textContent='Already requested';say('Requested: '+u.username+' is in the waiting list. Run process_removals.py on the laptop to carry it out.')}
             catch(err){bt.disabled=false;sure=0;bt.textContent='Request removal';say(err.message,true)}};row.append(bt)}
         else if(u.role==='admin'){ /* a yellow Demote button with THREE clicks, so an admin can be made a normal account (and then removed) in a hurry */
           const bd=el('button','btn yel'),L=['Demote admin','Sure?','Really sure? Demote now'];let step=0,t1=0;bd.type='button';bd.textContent=L[0];
@@ -550,7 +553,7 @@ const TEMPLATES={
     ttl.textContent='Account restore';rf.type='button';rf.textContent='Refresh';bar.append(ttl,rf);d.append(bar,note,list);x.view.classList.add('sv');
     const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',STAT={removed:'removed',restore_queued:'restore waiting',restored:'restored'};
     const say=(m,bad)=>{note.textContent=m;note.classList.toggle('bad',!!bad)};
-    const load=async()=>{say('Removed accounts. "Request restore" only puts it in the waiting list: run process_removals.py on the laptop to put the account back (same password, posts and chat messages).');list.textContent='Loading…';
+    const load=async()=>{say('Removed accounts. "Request restore" only puts it in the waiting list: run process_removals.py on the laptop to put the account back (same password; its old posts and chat messages show its name again).');list.textContent='Loading…';
       try{const r=await window.DoritoForum.archive();list.textContent='';
         if(!r.archive.length){list.textContent='No removed accounts yet.';return}
         r.archive.forEach(u=>{const row=el('div','ftrow arow rq-'+(u.status==='restore_queued'?'queued':u.status==='restored'?'done':'')),nm=el('span','aname'),bn=el('b'),sm=el('span','fdim'),st=el('span','rqs');
@@ -575,7 +578,7 @@ const TEMPLATES={
         const h=el('h3','fh');h.append(r.title);const meta=el('div','fhint');meta.textContent=(r.board==='suggestions'?'Suggestions':'Main forum')+' · '+(r.posts.length-1)+' repl'+(r.posts.length===2?'y':'ies');
         const msgs=el('div','fmsgs');
         r.posts.forEach((po,n)=>{const anon=/ \(anonymous\)$/.test(po.author),row=el('div','fmsg'+(n===0?' fsum':'')),box=el('div','fbub'),hd=el('div','fbh'),bd=el('div','fbb'),dt=el('span','fdim'),nm=el('span','fau fin'),b=el('b');
-          b.textContent=anon?po.author.replace(/ \(anonymous\)$/,''):po.author;
+          b.textContent=anon?po.author.replace(/ \(anonymous\)$/,''):po.author;if(po.author==='(Removed)')b.className='removed';
           if(anon){const im=el('img');im.src=MEDIA.chatGrey;im.alt='';const sm=el('span');sm.textContent=' From anonymous user';nm.append(im,b,sm)}else nm.append(b);
           dt.textContent=' · '+fmt(po.created);hd.append(nm,dt);bd.textContent=po.body;box.append(hd,bd);row.append(box);msgs.append(row)});
         const rb=el('button','btn yel'),rs=el('span','fdim');rb.type='button';rb.textContent='Restore topic';
@@ -604,6 +607,7 @@ const TEMPLATES={
       else if(e.action==='pin')txt=' pinned the topic '+T+bd;else if(e.action==='unpin')txt=' unpinned the topic '+T+bd;
       else if(e.action==='promote')txt=' made '+e.target+' an admin';else if(e.action==='demote')txt=' removed admin from '+e.target;
       else if(e.action==='delete_message')txt=' deleted a chat message by '+e.target;
+      else if(e.action==='delete_messages')txt=' deleted '+e.target;
       else if(e.action==='request_removal')txt=/ empty accounts /.test(e.target||'')?' asked for '+e.target+' to be removed':' asked for the account '+e.target+' to be removed';
       else if(e.action==='cancel_removal')txt=' took back the removal request for the account '+e.target;
       else if(e.action==='restore_topic')txt=' restored the topic '+T+bd+(e.target?' ('+e.target+')':'');
@@ -612,6 +616,13 @@ const TEMPLATES={
       else if(e.action==='account_restored')txt=' restored the account '+e.target;
       else if(e.action==='account_removed')txt=' removed the account '+e.target+(e.body?' ('+e.body+')':'');else txt=' did '+e.action;
       h.append(tm,who,txt);row.append(h);
+      if(e.action==='delete_messages'){ /* a mass deletion is ONE line; the texts are fetched only when you press the button (they can be long) */
+        const sb=el('button','btn');sb.type='button';sb.textContent='Show messages';let box=null;
+        sb.onclick=async()=>{if(box){box.hidden=!box.hidden;sb.textContent=box.hidden?'Show messages':'Hide messages';return}
+          sb.disabled=true;box=el('div','delbox delmsgs');row.append(box);
+          try{const r=await window.DoritoForum.logBody(e.id);box.textContent=r.body||'(empty)';sb.textContent='Hide messages'}
+          catch(err){box.textContent=err.message||'Could not load the messages.';box.classList.add('bad');sb.textContent='Show messages'}sb.disabled=false};
+        h.append(' ',sb)}
       if(e.action==='delete_topic'){
         if(e.kept){const sb=el('button','btn');sb.type='button';sb.textContent='Show topic';
           sb.onclick=()=>{const all=t.kind==='all'; /* the deleted topic opens in its own purple (creator log) or red (admin log) window */

@@ -53,6 +53,7 @@
     cancelRestore: id => call('/api/auth/archive/' + id + '/cancel', 'POST', {}),
     restoreTopic: id => call('/api/forum/deleted/' + id + '/restore', 'POST', {}),                /* admins: put a deleted topic back in the forum */
     updates: () => call('/api/updates', 'GET'),                                                  /* everybody: the update log {entries:[{id,created,text}], latest} */
+    logBody: id => call('/api/forum/log/' + id + '/body', 'GET'),                                 /* admins: the text of a grouped log line (mass chat deletion) */
     deletedTopic: id => call('/api/forum/deleted/' + id, 'GET'),                                 /* admins: a deleted topic with all its replies (kept 30 days) */
     deleteTopic: id => call('/api/forum/topics/' + id + '/delete', 'POST', {}),   /* admins only */
     deletePost: id => call('/api/forum/posts/' + id + '/delete', 'POST', {}),     /* admins only */
