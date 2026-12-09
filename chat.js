@@ -160,6 +160,7 @@ window.DoritoChat = {
   async dmWith(username, after) { return this._get('/api/dm/with/' + encodeURIComponent(username) + '?after=' + (after || 0), true); },
   async dmSend(to, text) { return this._post('/api/dm/send', { to: to, message: text }, false, true); },
   /* reports: a user reports chosen DM messages; admins and creators read them in the Reports center (creators may open the whole DM) */
+  async dmClose(user) { return this._post('/api/dm/close', { user: user }, false, true); },
   async dmReport(user, reason, ids) { return this._post('/api/dm/report', { user: user, reason: reason, ids: ids }, false, true); },
   async reports(status) { return this._get('/api/reports?status=' + (status === 'closed' ? 'closed' : 'open'), true); },
   async reportClose(id, closed) { return this._post('/api/reports/' + id + '/status', { closed: !!closed }, true, true); },
