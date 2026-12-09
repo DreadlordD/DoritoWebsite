@@ -509,4 +509,4 @@ img{image-rendering:pixelated}
 .botask .btn.red{color:#ff6b6b;background:#b0000040;border-color:#ff6b6b #8a0000 #8a0000 #ff6b6b}
 
 .chdmwrap{display:flex;gap:4px;align-items:stretch}.chdmwrap .chdmrow{flex:1;min-width:0}
-.chdmx{font:inherit;font-size:16px;color:#ff6b6b;background:#b0000030;border:1px solid #8a0000;padding:0 8px;cursor:pointer}.chdmx:hover{background:#b0000070}.chdmx:disabled{opacity:.5}
+.chdmx{white-space:nowrap;font-size:16px;padding:0 10px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}.chdmx:disabled{opacity:.5}
