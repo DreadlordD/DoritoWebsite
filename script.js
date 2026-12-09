@@ -192,7 +192,7 @@ function dmPoll(){const A=window.DoritoAuth;if(!A||!A.user()||!window.DoritoChat
 const PEN={kind:'',end:0};let penLast='';
 function penSpan(ms){const S=Math.max(1,Math.round(ms/1000)),U=[['YEAR',31536000],['DAY',86400],['HOUR',3600],['MINUTE',60],['SECOND',1]];
   for(const [n,v] of U){if(S>=v||n==='SECOND'){const k=Math.max(1,Math.round(S/v));return k+' '+n+(k===1?'':'S')}}return ''}
-function penText(where){if(!PEN.kind)return '';if(PEN.kind==='mute')return 'MUTED';if(PEN.kind==='ban'||!PEN.end)return 'BANNED FROM '+where;return 'BANNED FROM '+where+' FOR '+penSpan(PEN.end-Date.now())}
+function penText(where){if(!PEN.kind)return '';if(PEN.kind==='bot')return 'THIS ACCOUNT HAS BEEN AUTO-MARKED AS A BOT ACCOUNT.';if(PEN.kind==='mute')return 'MUTED';if(PEN.kind==='ban'||!PEN.end)return 'BANNED FROM '+where;return 'BANNED FROM '+where+' FOR '+penSpan(PEN.end-Date.now())}
 function penFire(){penLast=penText('C')+penText('F');window.dispatchEvent(new CustomEvent('dorito-pen'))}
 function setPen(p){const k=p&&p.kind?p.kind:'',end=k&&p.left!=null?Date.now()+p.left*1000:0;if(k!==PEN.kind||Math.abs(end-PEN.end)>3000){PEN.kind=k;PEN.end=end;penFire()}}
 setInterval(()=>{if(PEN.kind&&PEN.end&&Date.now()>=PEN.end){PEN.kind='';PEN.end=0;penFire();if(typeof dmPoll==='function')dmPoll();return}if(PEN.kind&&penText('C')+penText('F')!==penLast)penFire()},1000);
@@ -780,13 +780,13 @@ const TEMPLATES={
     const d=el('div','sres media forum apanel aclean bots'),bar=el('div','fbar'),ttl=el('div','ftitle'),sel=el('select'),rf=el('button','btn'),note=el('div','fhint'),list=el('div','fright');
     ttl.textContent='Offenders';rf.type='button';rf.textContent='Refresh';[['active','Active penalties'],['all','All (history)']].forEach(([v,l])=>{const o=el('option');o.value=v;o.textContent=l;sel.append(o)});sel.setAttribute('aria-label','Show');
     bar.append(ttl,sel,rf);d.append(bar,note,list);x.view.classList.add('sv');
-    const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',KIND={mute:'Muted',tempban:'Temp banned',ban:'Banned'};
+    const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',KIND={mute:'Muted',tempban:'Temp banned',ban:'Banned',bot:'Auto-marked as BOT'};
     const say=(m,bad)=>{note.textContent=m;note.classList.toggle('bad',!!bad)};
     const load=async msg=>{say((typeof msg==='string'&&msg)||'Accounts with a mute, temp ban or ban. Penalised accounts keep their login but can not send anything (they see a red bar in the chat and forum). Times are server time.');list.textContent='Loading…';
       try{const rows=await window.DoritoChat.offenses(sel.value==='all');list.textContent='';
         if(!rows.length){list.textContent=sel.value==='all'?'Nobody has been penalised yet.':'No active penalties.';return}
         rows.forEach(o=>{const row=el('div','ftrow repbox'),a=el('div'),b=el('b'),k=el('span','offk off-'+o.kind),w=el('span','fdim'),why=el('div','fdim'),st=el('span','fdim');
-          b.textContent=o.account;k.textContent='  '+KIND[o.kind]+(o.kind==='ban'?' (permanent)':' until '+fmt(o.until));
+          b.textContent=o.account;k.textContent='  '+KIND[o.kind]+(o.kind==='ban'||o.kind==='bot'?' (until an admin lifts it)':' until '+fmt(o.until));
           w.textContent='  ·  by '+o.by+' on '+fmt(o.created)+(o.report_id?'  ·  report #'+o.report_id:'');a.append(b,k,w);
           st.textContent=o.lifted?'Lifted by '+o.lifted_by+' on '+fmt(o.lifted):o.active?'Active now':'Expired';
           why.textContent=(o.reason?'Reason: '+o.reason+'  ·  ':'')+st.textContent;row.append(a,why);
