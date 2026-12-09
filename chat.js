@@ -67,25 +67,25 @@ window.DoritoChat = {
   },
 
   /* the human check (see human.js): a pass is sent along with the message / the ping. '' when the check is switched off on the server. */
-  async _human(quiet) {
+  async _human(quiet, purpose) {
     if (!window.DoritoHuman) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'human.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { return ''; } }
-    return window.DoritoHuman ? window.DoritoHuman.get(quiet) : '';
+    return window.DoritoHuman ? window.DoritoHuman.get(quiet, purpose) : '';
   },
   /* POST with the human pass in the body; if the server says the pass is no good (expired), ask for a new one once and try again */
-  async _post(path, payload, quiet, auth) {
+  async _post(path, payload, quiet, auth, purpose) {
     for (let n = 0; n < 2; n++) {
-      const body = Object.assign({}, payload, { human: await this._human(quiet) });
+      const body = Object.assign({}, payload, { human: await this._human(quiet, purpose) });
       const r = await fetch(this.API + path, { method: 'POST', headers: auth ? this._authHeaders() : this._headers(), body: JSON.stringify(body) });
       const data = await r.json().catch(() => ({}));
       if (r.ok) return data;
-      if (data.code === 'human' && n === 0 && !quiet && window.DoritoHuman) { window.DoritoHuman.forget(); continue; }
+      if (data.code === 'human' && n === 0 && !quiet && window.DoritoHuman) { if (!purpose) window.DoritoHuman.forget(); continue; }
       throw this._fail(r, data);
     }
   },
 
   /* Send one message. Returns when the server has saved it, throws an Error with a readable message if not. */
   async send(nickname, text, room) {
-    return this._post('/api/chat/messages', { nickname: nickname, message: text, token: this.token(), room: room || 'public' });
+    return this._post('/api/chat/messages', { nickname: nickname, message: text, token: this.token(), room: room || 'public' }, false, false, this.acct ? '' : 'chat'); /* anonymous: a fresh human check for every message */
   },
 
   /* Get messages with message_id GREATER than afterId (0 = "the latest ones").
@@ -160,7 +160,7 @@ window.DoritoChat = {
   async dmWith(username, after) { return this._get('/api/dm/with/' + encodeURIComponent(username) + '?after=' + (after || 0), true); },
   async dmSend(to, text) { return this._post('/api/dm/send', { to: to, message: text }, false, true); },
   /* reports: a user reports chosen DM messages; admins and creators read them in the Reports center (creators may open the whole DM) */
-  async dmClose(user) { return this._post('/api/dm/close', { user: user }, false, true); },
+  async dmClose(user, id) { return this._post('/api/dm/close', { user: user, id: id }, false, true); },
   async dmReport(user, reason, ids) { return this._post('/api/dm/report', { user: user, reason: reason, ids: ids }, false, true); },
   async reports(status) { return this._get('/api/reports?status=' + (status === 'closed' ? 'closed' : 'open'), true); },
   async reportClose(id, closed) { return this._post('/api/reports/' + id + '/status', { closed: !!closed }, true, true); },

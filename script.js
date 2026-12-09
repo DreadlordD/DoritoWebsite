@@ -695,7 +695,7 @@ const TEMPLATES={
             sn.textContent='  '+(r.mine?'You: ':'')+r.last;row.append(nm,sn);if(r.unread){const u=el('b','chdmun');u.textContent=r.unread;row.append(u)}
             if(r.removed)row.disabled=true;else row.onclick=()=>conv(r.username);
             const w=el('div','chdmwrap'),x=el('button','btn chdmx');x.type='button';x.textContent='Hide DM';x.title='Hide this DM (it returns when they write again)';
-            x.onclick=async()=>{x.disabled=true;try{await window.DoritoChat.dmClose(r.username);w.remove();if(!lb.children.length)lb.textContent='No DMs';if(typeof dmPoll==='function')dmPoll()}catch(err){x.disabled=false;x.textContent='Hide DM';let e0=lb.querySelector('.chdmerr');if(!e0){e0=el('div','chdmnote chdmerr');e0.style.color='#ff6b6b';lb.prepend(e0)}e0.textContent=err.message||'Could not hide it.'}};
+            x.onclick=async()=>{x.disabled=true;try{await window.DoritoChat.dmClose(r.username,r.id);w.remove();if(!lb.children.length)lb.textContent='No DMs';if(typeof dmPoll==='function')dmPoll()}catch(err){x.disabled=false;x.textContent='Hide DM';let e0=lb.querySelector('.chdmerr');if(!e0){e0=el('div','chdmnote chdmerr');e0.style.color='#ff6b6b';lb.prepend(e0)}e0.textContent=err.message||'Could not hide it.'}};
             w.append(row,x);lb.append(w)})}
         catch(err){if(n===seq)lb.textContent=err.message||'Could not load your DMs.'}};
       const search=async force=>{const q=ni.value.trim(),n=++seq;if(!q&&!force){threads();return}lb.textContent='Searching…';
