@@ -94,6 +94,13 @@ window.DoritoChat = {
     return this._get('/api/chat/messages?after=' + encodeURIComponent(afterId) + '&room=' + (room || 'public'), (room || 'public') !== 'public' || this._staff());
   },
 
+  /* Live removal: which of these message ids no longer exist (an admin removed them)? Answers a list of ids. */
+  async gone(ids) {
+    if (!ids || !ids.length) return [];
+    const r = await this._get('/api/chat/gone?ids=' + ids.join(','), false);
+    return r.gone || [];
+  },
+
   /* The "Load previous day" button: the messages of the closest earlier day, older than message number beforeId. */
   async fetchBefore(beforeId, room) {
     return this._get('/api/chat/messages?before=' + encodeURIComponent(beforeId) + '&room=' + (room || 'public'), (room || 'public') !== 'public' || this._staff());

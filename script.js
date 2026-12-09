@@ -260,10 +260,14 @@ const TEMPLATES={
       catch(err){more.textContent='Load previous day';say(err.message||'Could not load older messages.',true)}
       finally{more.disabled=false}};
     const remark=()=>list.querySelectorAll('.cme').forEach(e=>e.classList.toggle('mine',!!nick&&e.dataset.nick===nick.toLowerCase())); /* re-mark which messages are yours after joining or renaming */
+    /* LIVE REMOVAL: ask which of the shown messages are gone (an admin removed them) and take them off the screen */
+    const sweep=async()=>{const els=[...list.querySelectorAll('.cme[data-mid]')].slice(-150);if(!els.length)return;
+      try{const gone=new Set((await window.DoritoChat.gone(els.map(e=>e.dataset.mid))).map(String));if(!gone.size)return;
+        els.forEach(e=>{if(gone.has(e.dataset.mid))e.remove()});list.querySelectorAll('.cday').forEach(h=>{const n=h.nextElementSibling;if(!n||n.classList.contains('cday'))h.remove()})}catch(e){}};
     const tick=async()=>{ /* ask the server for anything newer than lastId, then ask again in a moment */
       if(!d.isConnected||polling)return;polling=true;let wait=window.DoritoChat.POLL_MS; /* runs for lurkers too: reading needs no nickname */
       try{const rows=await window.DoritoChat.fetchNew(lastId,room);const stick=near();
-        let heard=false;rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id;if(primed&&!(nick&&String(r.nickname).toLowerCase()===nick.toLowerCase()))heard=true}});if(heard)beep();primed=true;if(rows.length&&stick)list.scrollTop=list.scrollHeight;if(oldest)more.hidden=false;say('')}
+        let heard=false;rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id;if(primed&&!(nick&&String(r.nickname).toLowerCase()===nick.toLowerCase()))heard=true}});if(heard)beep();primed=true;if(rows.length&&stick)list.scrollTop=list.scrollHeight;if(oldest)more.hidden=false;say('');await sweep()}
       catch(err){if(roomDenied(err)){polling=false;return}say(err.message||'Could not reach the chat right now.',true);wait=6000}
       polling=false;if(d.isConnected)timer=setTimeout(tick,document.hidden?10000:wait)};
     /* WHO IS ONLINE: every few seconds we tell the server "I am here" and it answers with everybody seen recently (see ping in chat.js) */
@@ -515,8 +519,11 @@ const TEMPLATES={
       /* touch screens: tapping a message selects it (dragging there scrolls the list as usual) */
       list.addEventListener('click',ev=>{if(ev.pointerType!=='touch'&&ev.detail!==0)return;const e=ev.target.closest&&ev.target.closest('.cme');if(e){unarm();toggle(e);anchor=e;paint()}})}
     const add=r=>{if(!oldest)oldest=r.message_id;const day=String(r.created).slice(0,10);if(day!==lastDay){lastDay=day;list.appendChild(sepFor(day))}list.appendChild(mk(r))};
+    const sweep=async()=>{const els=[...list.querySelectorAll('[data-mid]')].slice(-150);if(!els.length)return;
+      try{const gone=new Set((await window.DoritoChat.gone(els.map(e=>e.dataset.mid))).map(String));if(!gone.size)return;
+        els.forEach(e=>{if(gone.has(e.dataset.mid)){sel.delete(e.dataset.mid);e.remove()}});paint()}catch(e){}};
     const tick=async()=>{if(!d.isConnected||polling||paused)return;polling=true;let wait=window.DoritoChat.POLL_MS||2000;
-      try{const r=await window.DoritoChat.fetchNew(lastId,room),stick=near()&&!dragging;r.forEach(m=>{if(m.message_id>lastId){add(m);lastId=m.message_id}});if(r.length&&stick&&!paused)list.scrollTop=list.scrollHeight;if(oldest)mr.hidden=false;say('')}
+      try{const r=await window.DoritoChat.fetchNew(lastId,room),stick=near()&&!dragging;r.forEach(m=>{if(m.message_id>lastId){add(m);lastId=m.message_id}});if(r.length&&stick&&!paused)list.scrollTop=list.scrollHeight;if(oldest)mr.hidden=false;say('');await sweep()}
       catch(err){say(err.message||'Could not reach the chat right now.',true);wait=6000}
       polling=false;if(d.isConnected&&!paused)timer=setTimeout(tick,document.hidden?10000:wait)};
     pz.onclick=()=>{paused=!paused;pz.textContent=paused?'Resume':'Pause';pz.classList.toggle('on',paused);d.classList.toggle('paused',paused);
