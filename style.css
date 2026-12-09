@@ -510,3 +510,35 @@ img{image-rendering:pixelated}
 
 .chdmwrap{display:flex;gap:4px;align-items:stretch}.chdmwrap .chdmrow{flex:1;min-width:0}
 .chdmx{white-space:nowrap;font-size:16px;padding:0 10px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}.chdmx:disabled{opacity:.5}
+
+/* ===== PHONES / NARROW SCREENS (the script already puts windows full width below 700px). Nothing here applies on a normal desktop window. ===== */
+@media (max-width:700px){
+  html,body{height:100vh}
+  @supports (height:100dvh){html,body{height:100dvh}}
+  body{font-size:20px}
+  .win{background:#1c0a78eb;max-height:calc(100% - 12px)}
+  .tb .x{width:34px;height:26px;font-size:14px}
+  .tb{padding:4px 4px 4px 8px}
+  .address,.addr{min-width:0}
+  /* forum: the topic list goes UNDER the sidebar instead of being squeezed next to it, and the whole forum scrolls as one page */
+  .fmain{flex-direction:column;overflow-y:auto;overflow-x:hidden;gap:8px}
+  .fleft{display:contents}                       /* its children join the column, so the order below can put the topics right under the board buttons */
+  .fleft>*{order:3;flex:none;box-sizing:border-box;max-width:100%}
+  .fleft>.fboards{order:1}.fleft>.fboards~.btn:first-of-type{order:2}
+  .fright{flex:none;overflow:visible;order:2;min-height:240px}
+  .fleft>.btn{text-align:left}
+  .forum{padding:6px}
+  .forum,.forum input,.forum textarea,.forum .btn{font-size:16px}
+  .forum .btn.fpinbtn,.forum .btn.fdel{font-size:14px}
+  .fh{font-size:20px}
+  .chat{padding:6px}
+  .chdmmsg{max-width:92%}
+  img,video,canvas{max-width:100%}
+}
+/* fingers: bigger things to tap (only on touch screens) */
+@media (pointer:coarse) and (max-width:900px){
+  .btn,.chmute,.chdmx,.forum .btn,.chside .btn{min-height:34px}
+  .forum .btn.fpinbtn,.forum .btn.fdel,.chbtns .btn{min-height:30px;padding-top:2px;padding-bottom:2px}
+  input,textarea,select{font-size:16px}  /* under 16px iPhones zoom the page when you tap a field */
+  .tb .x{min-width:34px;min-height:26px}
+}
