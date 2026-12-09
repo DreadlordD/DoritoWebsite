@@ -499,3 +499,6 @@ img{image-rendering:pixelated}
 /* green buttons (like the pink ones): Follow topic / Followed */
 .btn.grn{color:#7dff9a!important;background:#00a83c38!important;border-color:#7dff9a #00692a #00692a #7dff9a!important}
 .folrow{flex-direction:column;align-items:stretch;gap:4px;cursor:default;white-space:normal}.folopen{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.folopen b{overflow-wrap:anywhere}.folrow .btn.grn{align-self:flex-start;font-size:14px;padding:0 8px}
+
+/* DMs + Followed buttons: a row under the room tabs, in every room (public too), whenever you are logged in */
+.chside{display:flex;gap:6px;justify-content:flex-end}.chside[hidden]{display:none}.chside .btn{font-size:14px;padding:0 8px}

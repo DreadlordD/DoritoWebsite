@@ -206,7 +206,7 @@ const TEMPLATES={
     let last='';try{last=localStorage.getItem('dorito-chat-nick')||''}catch(e){} /* the nickname used last time: offered again, but never joined automatically */
     inp.maxLength=500;inp.placeholder='Type a message...';inp.autocomplete='off';inp.setAttribute('aria-label','Message');
     sb.type='submit';sb.textContent='Send';chg.type='button';chg.textContent='Change name';
-    online.hidden=true;const tbar=el('div','chbtns'),folb=el('button','btn grn');folb.type='button';folb.textContent='Followed';folb.title='Forum topics you follow';folb.onclick=()=>openFollows();tbar.append(folb,dmb,chg);chg.classList.add('red');top.append(who,tbar);form.append(inp,sb);penGate(form,'CHAT');d.append(rt,top,online,joinbox,gate,list,stat,form,foot);
+    online.hidden=true;const tbar=el('div','chbtns'),folb=el('button','btn grn');folb.type='button';folb.textContent='Followed';folb.title='Forum topics you follow';folb.onclick=()=>openFollows();tbar.append(chg);const side=el('div','chside');side.append(folb,dmb);side.hidden=!authName();chg.classList.add('red');top.append(who,tbar);form.append(inp,sb);penGate(form,'CHAT');d.append(rt,side,top,online,joinbox,gate,list,stat,form,foot);
     /* the nickname box. It sits ABOVE the live chat, so people can lurk and read along without joining */
     const jr=el('div','chjr'),ji=el('input'),jb=el('button','btn');
     ji.maxLength=20;ji.placeholder='Nickname (max 20 characters)';ji.setAttribute('aria-label','Nickname');jb.type='submit';jb.textContent='Join chat';jr.append(ji,jb);const ja=el('button','btn pink'),jar=el('div','chjar');ja.type='button';jar.append(ja);joinbox.append(jar,jr);joinbox.hidden=true;x.view.classList.add('sv');
@@ -283,7 +283,7 @@ const TEMPLATES={
     const enter=people=>{clearTimeout(ptimer);tbar.insertBefore(cb,chg); /* Username color, then the red Disconnect */chg.textContent=acctMode?'Disconnect':'Change name(disconnect)';top.hidden=false;joinbox.hidden=true;online.hidden=true;remark();who.textContent='';{const A=window.DoritoAuth;who.append('You are: ',nameSpan(nick,acctMode?{anon:false,role:A&&A.role(),color:A&&A.color()}:{anon:true}))}
       if(people){showOnline(people);ptimer=setTimeout(pulse,window.DoritoChat.PING_MS||8000)}else pulse(); /* the join check already returned the online list: use it, ping again later */
       inp.disabled=sb.disabled=false;inp.placeholder='Type a message...';list.scrollTop=list.scrollHeight;inp.focus()};
-    const paintJoin=()=>{list.querySelectorAll('.cme').forEach(decorate);const u=authName();cb.hidden=!u;if(!u&&colorOpen())colorClose();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
+    const paintJoin=()=>{list.querySelectorAll('.cme').forEach(decorate);const u=authName();side.hidden=!u;cb.hidden=!u;if(!u&&colorOpen())colorClose();ja.hidden=!u;ja.textContent=u?'Join as '+u:'';jb.textContent=u?'Join anonymously':'Join chat'};
     const ask=()=>{if(room!=='public'){accountEnter();return}clearTimeout(ptimer);jar.append(cb);acctMode=false;window.DoritoChat.acct=false;paintJoin();top.hidden=true;online.hidden=true;nick='';remark();who.textContent='';inp.disabled=sb.disabled=true;inp.placeholder='Type a message...';say('');joinbox.hidden=false;ji.focus()};
     joinbox.onsubmit=async e=>{e.preventDefault();const v=ji.value.trim();
       if(!/^[A-Za-z0-9_\- ]{1,20}$/.test(v)){say('Use 1-20 letters, numbers, spaces, _ or -',true);return}
