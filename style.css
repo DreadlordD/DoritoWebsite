@@ -502,3 +502,8 @@ img{image-rendering:pixelated}
 
 /* DMs + Followed buttons: a row under the room tabs, in every room (public too), whenever you are logged in */
 .chside{display:flex;gap:6px;justify-content:flex-end}.chside[hidden]{display:none}.chside .btn{font-size:14px;padding:0 8px}
+
+.botask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;clear:both;margin:6px 0 2px;padding:6px;background:#0a1a5a;border:1px solid #0157c9}
+.botask .botq{color:#ffd23a;width:100%;font-size:15px}
+.botask .btn{font:inherit;font-size:15px;padding:1px 10px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}
+.botask .btn.red{color:#ff6b6b;background:#b0000040;border-color:#ff6b6b #8a0000 #8a0000 #ff6b6b}

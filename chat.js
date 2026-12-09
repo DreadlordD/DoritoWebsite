@@ -136,6 +136,17 @@ window.DoritoChat = {
     return data;
   },
 
+  /* Put chat messages (their text) on the bot list as bad phrases (admins and creators only). */
+  async tagPhrases(texts) {
+    const h = { 'Content-Type': 'application/json' };
+    try { const t = localStorage.getItem('dorito-auth-token'); if (t) h.Authorization = 'Bearer ' + t; } catch (e) {}
+    const words = texts.map(function (t) { return String(t).trim().slice(0, 60); }).filter(function (t) { return t.length >= 4; });
+    const r = await fetch(this.API + '/api/bots/words', { method: 'POST', headers: h, body: JSON.stringify({ kind: 'text', words: words }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw this._fail(r, data);
+    return data;
+  },
+
   /* Say "this nickname is here right now". The server remembers it and answers with everybody
      seen recently: [{nickname}, ...]. Called every PING_MS by the window (that is the "who is online" list). */
   async ping(nickname, quiet, room) {
