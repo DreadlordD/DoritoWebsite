@@ -48,7 +48,7 @@ window.DoritoHuman = (function () {
     return { widget: w, title: t, cancel: c, close: () => o.remove() };
   }
 
-  async function solve(c) {
+  async function solve(c, purpose) {
     await loadScript();
     return new Promise((ok, no) => {
       const b = box(); let id = null, done = false;
@@ -60,10 +60,10 @@ window.DoritoHuman = (function () {
           callback: async token => {
             b.title.textContent = 'Almost done…';
             try {
-              const r = await fetch(API + '/api/human', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+              const r = await fetch(API + '/api/human', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, purpose: purpose || '' }) });
               const d = await r.json().catch(() => ({}));
               if (!r.ok) return end(no, fail(d.error || 'The human check failed.'));
-              keep(d.pass, d.expires); end(ok, d.pass);
+              if (!purpose) keep(d.pass, d.expires); end(ok, d.pass);
             } catch (e) { end(no, fail('Could not reach the server right now.')); }
           },
           'error-callback': () => end(no, fail('The human check failed. Reload the page and try again.')),
@@ -75,9 +75,10 @@ window.DoritoHuman = (function () {
 
   return {
     /* '' = no check needed (switched off) or the pass for this write */
-    async get(quiet) {
+    async get(quiet, purpose) {
       const c = await config();
       if (!c.enabled) return '';
+      if (purpose) return solve(c, purpose); /* a one-time pass for this one action: always a new check, never kept */
       const s = stored();
       if (s) return s;
       if (quiet) return ''; /* background jobs (the chat's "I am here" signal) never pop up the check; they just wait until you write something */

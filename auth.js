@@ -32,9 +32,9 @@ window.DoritoAuth = (() => {
   const fire = () => window.dispatchEvent(new CustomEvent('dorito-auth', { detail: { username: name } }));
 
   /* the human check (see human.js): a pass is sent along with writes. '' when the check is switched off on the server. */
-  const humanPass = async () => {
+  const humanPass = async (purpose) => {
     if (!window.DoritoHuman) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'human.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (e) { return ''; } }
-    return window.DoritoHuman ? window.DoritoHuman.get() : '';
+    return window.DoritoHuman ? window.DoritoHuman.get(false, purpose) : '';
   };
   const NEEDS_HUMAN = ['/api/auth/register', '/api/auth/login'];
   async function call(path, method, body, again) {
@@ -42,7 +42,7 @@ window.DoritoAuth = (() => {
     const t = token();
     if (t) headers.Authorization = 'Bearer ' + t;
     const human = NEEDS_HUMAN.indexOf(path) >= 0;
-    if (human) body = Object.assign({}, body, { human: await humanPass() });
+    if (human) body = Object.assign({}, body, { human: await humanPass(path === '/api/auth/register' ? 'register' : '') }); /* creating an account always shows a fresh check */
     let r;
     try {
       r = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
