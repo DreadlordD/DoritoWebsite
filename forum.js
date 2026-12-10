@@ -27,7 +27,7 @@
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
       if (human && data.code === 'human' && !again && window.DoritoHuman) { window.DoritoHuman.forget(); return call(path, method, body, true); }
-      const err = new Error(data.error || ('Server error ' + r.status)); err.status = r.status; throw err;
+      const err = new Error(data.error || ('Server error ' + r.status)); err.status = r.status; err.code = data.code; throw err;
     }
     return data;
   }
@@ -42,6 +42,7 @@
     topicAfter: (id, after) => call('/api/forum/topics/' + id + '?after=' + after, 'GET'),  /* only the posts newer than `after` */
     following: () => call('/api/forum/following', 'GET'),                                                  /* topics I follow (the side panel next to the chat) */
     follow: (id, on) => call('/api/forum/topics/' + id + '/follow', 'POST', { follow: !!on }),             /* follow / stop following a topic */
+    lockTopic: (id, locked) => call('/api/forum/topics/' + id + '/lock', 'POST', { locked: !!locked }),     /* admins only: a locked topic takes no replies and shows a red (locked) */
     pinTopic: (id, pinned) => call('/api/forum/topics/' + id + '/pin', 'POST', { pinned: !!pinned }),  /* admins only */
     users: (q, page) => call('/api/auth/users?' + clean({ q: q || '', page: page || 1 }), 'GET'),   /* creators only */
     setAdmin: (id, admin) => call('/api/auth/users/' + id + '/admin', 'POST', { admin: !!admin }), /* creators only */

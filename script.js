@@ -328,7 +328,7 @@ const TEMPLATES={
     window.addEventListener('dorito-auth',onAuthChat);
     form.onsubmit=async e=>{e.preventDefault();const text=inp.value.trim();if(!nick||!text)return;sb.disabled=true;
       try{await window.DoritoChat.send(nick,text,room);LOG('Chat',Q('sent a message'));inp.value='';if(!polling){clearTimeout(timer);tick()}}
-      catch(err){if(roomDenied(err))return;if(err.code==='muted'||err.code==='banned'){dmPoll();say(err.message,true);return}if(err.status===409||err.status===403){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
+      catch(err){if(roomDenied(err))return;if(err.code==='locked'){locks[room]=err.mode||'all';paintLock();say(err.message,true);return}if(err.code==='muted'||err.code==='banned'){dmPoll();say(err.message,true);return}if(err.status===409||err.status===403){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
     /* ROOMS: Public chat (everybody) -> Unverified chat (accounts) -> Verified chat (verified accounts). The server decides who may enter; this is only what is shown. */
     const GATE={unverified:'Not logged into an account.',verified:'You are not logged into an account and/or a verified user. Contact me or submit an application'};
     const stopAll=()=>{clearTimeout(timer);clearTimeout(ptimer);polling=false};
@@ -349,6 +349,17 @@ const TEMPLATES={
       if(room==='public'){d.classList.remove('gated');tick();if(nick)pulse();return}
       accountEnter()};
     [['public','Public chat'],['unverified','Unverified chat'],['verified','Verified chat']].forEach(([id,lab])=>{const b=el('button','btn');b.type='button';b.dataset.room=id;b.textContent=lab;b.setAttribute('aria-pressed',String(id===room));b.onclick=()=>setRoom(id);rt.append(b)});
+    /* LOCKS: an admin or creator locks this room for everybody, or only for anonymous users (admins and creators can still write). Everybody sees the red bar; admins and creators also get the selector. */
+    const lockbar=el('div','lockbar'),lockn=el('div','chlockn'),lkrow=el('div','chlockrow'),lks=el('select'),lkl=el('span');let locks={},lkT=0;
+    lkl.textContent='Lock this chat: ';[['off','Unlocked'],['anon','Locked for anonymous users'],['all','Locked for everyone']].forEach(([v,t])=>{const o=el('option');o.value=v;o.textContent=t;lks.append(o)});lks.setAttribute('aria-label','Lock this chat');lkrow.append(lkl,lks);lkrow.hidden=true;lockn.hidden=true;
+    form.prepend(lockbar);form.parentNode.insertBefore(lockn,form);rt.after(lkrow);
+    const paintLock=()=>{const m=locks[room]||'off',staff=window.DoritoChat._staff(),blocked=!staff&&(m==='all'||(m==='anon'&&!acctMode));
+      lockbar.textContent=m==='all'?'THIS CHAT IS LOCKED. NOBODY CAN WRITE RIGHT NOW.':m==='anon'?'THIS CHAT IS LOCKED FOR ANONYMOUS USERS. LOG IN TO WRITE.':'';
+      form.classList.toggle('lockedf',blocked);lockn.hidden=m==='off'||blocked;lockn.textContent=m==='all'?'(Locked for everyone. Admins and creators can still write.)':m==='anon'?'(Locked for anonymous users.)':'';
+      lkrow.hidden=!staff;if(document.activeElement!==lks)lks.value=m;lks.options[1].disabled=lks.options[1].hidden=room!=='public'}; /* in the account rooms nobody is anonymous, so "anonymous users" is not offered */
+    const lockPoll=async()=>{clearTimeout(lkT);if(!d.isConnected)return;try{const r=await window.DoritoChat.locks();locks=r.locks||{};paintLock()}catch(e){}lkT=setTimeout(lockPoll,10000)};
+    lks.onchange=async()=>{const m=lks.value;lks.disabled=true;try{const r=await window.DoritoChat.setLock(room,m);locks=r.locks||{};LOG('Chat',Q(m==='off'?'unlocked the '+room+' chat':'locked the '+room+' chat'));say('')}catch(err){say(err.message||'Could not change the lock.',true)}finally{lks.disabled=false;paintLock()}};
+    lkT=setTimeout(lockPoll,400);let lkSeen=false;const lkI=setInterval(()=>{if(d.isConnected){lkSeen=true;paintLock()}else if(lkSeen){clearInterval(lkI);clearTimeout(lkT)}},1000); /* repaint now and then: joining, leaving, logging in or out changes who the lock stops */
     /* DIRECT MESSAGES open in their own side panel window (see the dms program): only between accounts, only from the two account rooms. Click a name in the chat or in the Online list, or press the DMs button. */
     let dmT=0;
     const paintDM=n=>{dmb.replaceChildren('DMs');if(n){const s=el('b','dmn');s.textContent=' '+(n>99?'99+':n);dmb.append(s)}};paintDM(DMBADGE.n);
@@ -433,10 +444,11 @@ const TEMPLATES={
         const hd=el('div','fdesc');hd.textContent=describe(params);if(Object.keys(params).length){hd.append(' ',btn('Show all',any))}right.append(hd);
         if(!r.topics.length){const e=el('div','fhint');e.textContent='No topics found.';right.append(e)}
         else{const ls=el('div','ftopics');r.topics.forEach(tp=>{const row=el('div','ftrow'+(tp.author.role?' r-'+tp.author.role:'')),lk=el('button','flink');lk.type='button';lk.textContent=tp.title;lk.onclick=()=>showTopic(tp.id,1);
-            if(r.admin){const pb=btn(tp.pinned?'Unpin':'Pin',()=>{},'fpinbtn');pb.onclick=async()=>{pb.disabled=true;try{await window.DoritoForum.pinTopic(tp.id,!tp.pinned);LOG('Forum',Q(tp.pinned?'unpinned a topic':'pinned a topic'));showList(curParams,curPage,true)}catch(err){pb.disabled=false;say(err.message,true)}};row.append(pb)}
+            if(r.admin){const pb=btn(tp.pinned?'Unpin':'Pin',()=>{},'fpinbtn');pb.onclick=async()=>{pb.disabled=true;try{await window.DoritoForum.pinTopic(tp.id,!tp.pinned);LOG('Forum',Q(tp.pinned?'unpinned a topic':'pinned a topic'));showList(curParams,curPage,true)}catch(err){pb.disabled=false;say(err.message,true)}};row.append(pb);
+              const lb=btn(tp.locked?'Unlock':'Lock',()=>{},'fpinbtn');lb.onclick=async()=>{lb.disabled=true;try{await window.DoritoForum.lockTopic(tp.id,!tp.locked);LOG('Forum',Q(tp.locked?'unlocked a topic':'locked a topic'));showList(curParams,curPage,true)}catch(err){lb.disabled=false;say(err.message,true)}};row.append(lb)}
             if(tp.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';pn.title='Pinned';row.append(pn)}
             const dash=el('span','fdim');dash.textContent=' - ';const dot=el('span','fdim');dot.textContent=' · ';const tm=el('span','fdim');tm.textContent=fmt(tp.created);
-            row.append(lk,dash,nameEl(tp.author,1),dot,tm);ls.append(row)});
+            row.append(lk);if(tp.locked){const lc=el('span','flocked');lc.textContent=' (locked)';row.append(lc)}row.append(dash,nameEl(tp.author,1),dot,tm);ls.append(row)});
           right.append(ls,pager(r.page,r.more,p=>showList(params,p)))}
         right.scrollTop=st;if(!quiet){LOG('Forum',Q('looked at the topic list'));watchList()}}
       catch(e){if(mode==='list'&&!quiet){reset();say(e.message||'Could not load the forum.',true);watchList()}}};
@@ -445,11 +457,12 @@ const TEMPLATES={
       try{const r=await window.DoritoForum.topic(id,page);if(openId!==id)return;reset();
         const top=el('div','fdesc');top.append(btn('‹ Back to topics',()=>showList(curParams,curPage)));
         if(r.admin){const pb=btn(r.pinned?'Unpin topic':'Pin topic',()=>{});pb.onclick=async()=>{pb.disabled=true;try{await window.DoritoForum.pinTopic(id,!r.pinned);LOG('Forum',Q(r.pinned?'unpinned a topic':'pinned a topic'));showTopic(id,r.page)}catch(err){pb.disabled=false;say(err.message,true)}};top.append(pb);
+          const lb=btn(r.locked?'Unlock topic':'Lock topic',()=>{});lb.onclick=async()=>{lb.disabled=true;try{await window.DoritoForum.lockTopic(id,!r.locked);LOG('Forum',Q(r.locked?'unlocked a topic':'locked a topic'));showTopic(id,r.page)}catch(err){lb.disabled=false;say(err.message,true)}};top.append(lb);
           const db=btn('Delete topic',()=>{},'fdel');sure(db,'Really delete this topic?',async()=>{try{await window.DoritoForum.deleteTopic(id);LOG('Forum',Q('deleted a topic'));showList(curParams,1)}catch(err){db.disabled=false;say(err.message,true)}});top.append(db)}
         if(r.following!==null&&r.following!==undefined){let on=!!r.following;const fb=btn('',()=>{},'grn');const paintF=()=>{fb.textContent=on?'Stop following topic':'Follow topic'};paintF();
           fb.onclick=async()=>{fb.disabled=true;try{await window.DoritoForum.follow(id,!on);on=!on;paintF();window.dispatchEvent(new CustomEvent('dorito-follow'))}catch(err){say(err.message,true)}finally{fb.disabled=false}};top.append(fb)}
         right.append(top);
-        const h=el('h3','fh');if(r.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';h.append(pn)}h.append(r.title);const meta=el('div','fhint');let count=r.replies;const paintMeta=()=>{meta.textContent='Created '+fmt(r.created)+' · '+count+' repl'+(count===1?'y':'ies')};paintMeta();right.append(h,meta);
+        const h=el('h3','fh');if(r.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';h.append(pn)}h.append(r.title);if(r.locked){const lc=el('span','flocked');lc.textContent=' (locked)';h.append(lc)}const meta=el('div','fhint');let count=r.replies;const paintMeta=()=>{meta.textContent='Created '+fmt(r.created)+' · '+count+' repl'+(count===1?'y':'ies')};paintMeta();right.append(h,meta);
         const pg=()=>{if(r.pages<2)return null;const p=el('div','fpager');if(r.page>1)p.append(btn('‹ Earlier',()=>showTopic(id,r.page-1)));const c=el('span');c.textContent='Page '+r.page+' of '+r.pages;p.append(c);if(r.page<r.pages)p.append(btn('Later ›',()=>showTopic(id,r.page+1)));return p};
         const p1=pg();if(p1)right.append(p1);
         const msgs=el('div','fmsgs');right.append(msgs);
@@ -461,14 +474,16 @@ const TEMPLATES={
         let last=r.posts.length?r.posts[r.posts.length-1].id:0;
         const p2=pg();if(p2)right.append(p2);
         const f=el('form','fform'),ta=area('Reply....',3000),idn=ident(),go=el('button','btn');go.type='submit';go.textContent='Post reply';
-        const fh=el('div','flab');fh.textContent='Reply';f.append(fh,ta,idn.el,go);penGate(f,'FORUM');right.append(f);
+        const fh=el('div','flab');fh.textContent='Reply';f.append(fh,ta,idn.el,go);penGate(f,'FORUM');
+        if(r.locked){const ln=el('div','fsay bad');ln.textContent='This topic is locked. Nobody can reply to it.';right.append(ln)}else right.append(f);
         f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v){say('Write something first.',true);return}
           const w=idn.get();if(w.anon&&!w.nickname){say('Type a nickname for your anonymous reply.',true);return}
           go.disabled=true;try{const res=await window.DoritoForum.reply(id,{body:v,anon:w.anon,nickname:w.nickname});addMine(res.id);LOG('Forum',Q('posted a reply'));window.dispatchEvent(new CustomEvent('dorito-follow'));await showTopic(id,0);right.scrollTop=right.scrollHeight}
-          catch(err){say(err.message,true);go.disabled=false;right.scrollTop=0}};
+          catch(err){if(err.code==='locked'){await showTopic(id,r.page);say(err.message,true);return}say(err.message,true);go.disabled=false;right.scrollTop=0}};
         /* new replies from other people appear by themselves (with a ding) while you look at the last page of the topic */
         if(r.page===r.pages){const tick=async()=>{if(!d.isConnected||mode!=='topic'||openId!==id)return;
-            try{const n=await window.DoritoForum.topicAfter(id,last);if(mode==='topic'&&openId===id&&n.posts.length){
+            try{const n=await window.DoritoForum.topicAfter(id,last);if(mode==='topic'&&openId===id&&n.locked!==undefined&&!!n.locked!==!!r.locked){showTopic(id,r.page);return} /* somebody locked or unlocked it: reload */
+            if(mode==='topic'&&openId===id&&n.posts.length){
                 const near=right.scrollHeight-right.scrollTop-right.clientHeight<90;n.posts.forEach(po=>{if(po.id>last){msgs.append(bubble(po,false));last=po.id;count++}});paintMeta();
                 if(n.posts.some(po=>!isMine(po)))beep();if(near)right.scrollTop=right.scrollHeight}}
             catch(err){if(err.status===404){say('This topic was deleted.',true);return}}
@@ -934,12 +949,13 @@ const TEMPLATES={
       try{const r=await window.DoritoForum.botPhrases(texts);sayS('Added '+r.added+' bad phrase'+(r.added===1?'':'s')+' to the bot list'+(r.skipped?' ('+r.skipped+' skipped: too short or the same text)':'')+'. Messages containing them are refused now.')}catch(err){sayS(err.message||'Could not do that.',true)}finally{bm.disabled=false}};
     let kind=t.kind==='all'?'all':'admin',page=1;const fmt=s=>s?String(s).replace('T',' ').slice(0,16):'',BOARD={main:'Main forum',suggestions:'Suggestions'};
     const paint=()=>{ba.setAttribute('aria-pressed',String(kind==='admin'));bc.setAttribute('aria-pressed',String(kind==='all'));
-      note.textContent=kind==='admin'?'Admin log: topics, replies and chat messages that admins deleted (with the text).':'Creator log: everything admins do: deletes, pins, admin promotions and account removals (creators only).'};
+      note.textContent=kind==='admin'?'Admin log: topics, replies and chat messages that admins deleted (with the text), and locks.':'Creator log: everything admins do: deletes, pins, admin promotions and account removals (creators only).'};
     const line=e=>{const row=el('div','ftrow'),h=el('div'),tm=el('span','fdim'),bd=BOARD[e.board]?' ('+BOARD[e.board]+')':'',T='“'+(e.topic_title||'')+'”';tm.textContent=fmt(e.created)+' · ';
       const who=el('b');who.textContent=e.actor_name;let txt='';
       if(e.action==='delete_post')txt=' deleted a reply by '+e.target+' from the topic '+T+bd;
       else if(e.action==='delete_topic')txt=' deleted the topic '+T+bd+(e.target?' ('+e.target+')':'');
-      else if(e.action==='pin')txt=' pinned the topic '+T+bd;else if(e.action==='unpin')txt=' unpinned the topic '+T+bd;
+      else if(e.action==='pin')txt=' pinned the topic '+T+bd;else if(e.action==='unpin')txt=' unpinned the topic '+T+bd;else if(e.action==='lock')txt=' locked the topic '+T+bd;else if(e.action==='unlock')txt=' unlocked the topic '+T+bd;
+      else if(e.action==='chat_lock')txt=' locked the '+e.target+' chat for '+(e.body==='anon'?'anonymous users':'everyone');else if(e.action==='chat_unlock')txt=' unlocked the '+e.target+' chat';
       else if(e.action==='promote')txt=' made '+e.target+' an admin';else if(e.action==='demote')txt=' removed admin from '+e.target;
       else if(e.action==='delete_message')txt=' deleted a chat message by '+e.target;
       else if(e.action==='delete_messages')txt=' deleted '+e.target;

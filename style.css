@@ -542,3 +542,10 @@ img{image-rendering:pixelated}
   input,textarea,select{font-size:16px}  /* under 16px iPhones zoom the page when you tap a field */
   .tb .x{min-width:34px;min-height:26px}
 }
+
+/* LOCKS */
+.flocked{color:#ff3b3b;font-weight:bold}
+.lockbar{display:none;flex:1;background:#b00000;color:#fff;font-weight:bold;letter-spacing:1px;text-align:center;padding:6px 8px;border:2px solid #ff6b6b;text-shadow:1px 1px 0 #400}
+.lockedf>.lockbar{display:block}.lockedf>*:not(.lockbar){display:none!important}
+.chlockn{color:#ff6b6b;font-size:13px;font-weight:bold;padding:1px 4px}
+.chlockrow{display:flex;align-items:center;gap:6px;font-size:13px;color:#7df9ff;padding:2px 0}.chlockrow[hidden]{display:none}.chlockrow select{font:inherit;font-size:13px;max-width:100%;min-width:0}

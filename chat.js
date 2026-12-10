@@ -63,6 +63,7 @@ window.DoritoChat = {
     const e = new Error(data.error || ('Server error ' + r.status));
     e.status = r.status;
     e.code = data.code;
+    e.mode = data.mode;
     return e;
   },
 
@@ -105,6 +106,10 @@ window.DoritoChat = {
   async fetchBefore(beforeId, room) {
     return this._get('/api/chat/messages?before=' + encodeURIComponent(beforeId) + '&room=' + (room || 'public'), (room || 'public') !== 'public' || this._staff());
   },
+
+  /* Locks: which rooms are locked ({locks:{public:'anon'|'all'}}), and (admins and creators only) lock / unlock one room: mode = 'off' | 'anon' | 'all'. */
+  async locks() { return this._get('/api/chat/locks', false); },
+  async setLock(room, mode) { return this._post('/api/chat/lock', { room: room, mode: mode }, true, true); },
 
   /* Remove one chat message (admins and creators only - the server checks the login). */
   async deleteMessage(id) {
