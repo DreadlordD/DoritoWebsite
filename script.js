@@ -475,7 +475,7 @@ const TEMPLATES={
         const p2=pg();if(p2)right.append(p2);
         const f=el('form','fform'),ta=area('Reply....',3000),idn=ident(),go=el('button','btn');go.type='submit';go.textContent='Post reply';
         const fh=el('div','flab');fh.textContent='Reply';f.append(fh,ta,idn.el,go);penGate(f,'FORUM');
-        if(r.locked){const ln=el('div','fsay bad');ln.textContent='This topic is locked. Nobody can reply to it.';right.append(ln)}else right.append(f);
+        if(r.locked){const ln=el('div','fsay bad');ln.textContent='Locked...';right.append(ln)}else right.append(f);
         f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v){say('Write something first.',true);return}
           const w=idn.get();if(w.anon&&!w.nickname){say('Type a nickname for your anonymous reply.',true);return}
           go.disabled=true;try{const res=await window.DoritoForum.reply(id,{body:v,anon:w.anon,nickname:w.nickname});addMine(res.id);LOG('Forum',Q('posted a reply'));window.dispatchEvent(new CustomEvent('dorito-follow'));await showTopic(id,0);right.scrollTop=right.scrollHeight}

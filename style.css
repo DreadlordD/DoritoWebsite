@@ -549,3 +549,13 @@ img{image-rendering:pixelated}
 .lockedf>.lockbar{display:block}.lockedf>*:not(.lockbar){display:none!important}
 .chlockn{color:#ff6b6b;font-size:13px;font-weight:bold;padding:1px 4px}
 .chlockrow{display:flex;align-items:center;gap:6px;font-size:13px;color:#7df9ff;padding:2px 0}.chlockrow[hidden]{display:none}.chlockrow select{font:inherit;font-size:13px;max-width:100%;min-width:0}
+
+/* DROP-DOWNS: one look everywhere (dark box, blue bevel, cyan arrow, orange text like the typing fields). The opened list is drawn by the browser; its colours follow the site. */
+select,.win select,.gcopy select,.glinks select,.repdo select,.chlockrow select{-webkit-appearance:none;-moz-appearance:none;appearance:none;font-family:inherit;color:#ffa600;border-radius:0;cursor:pointer;outline:0;color-scheme:dark;
+  background:#0000008c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M0 0h12L6 8z' fill='%237df9ff'/></svg>") no-repeat right 7px center;
+  border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:2px 26px 2px 8px;text-overflow:ellipsis}
+select:hover,.win select:hover{border-color:#3d8bff;background-color:#0003cf40}
+select:focus,.win select:focus{border-color:#7df9ff;box-shadow:0 0 8px #3d8bff99}
+select:disabled{opacity:.55;cursor:default}
+select option,.win select option{background:#10084f;color:#d9c2ff}
+select option:checked,.win select option:checked{background:#a31fb8;color:#fff}
