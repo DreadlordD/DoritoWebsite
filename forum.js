@@ -1,9 +1,9 @@
 /* forum.js - the functions the Forum window uses to talk to your API (forum_api.py on the laptop).
    DoritoForum.announcement(board)       -> { message, updated }          the box at the top (board = 'main' or 'suggestions')
-   DoritoForum.topics({board,q,user,from,to,page}) -> { topics:[...], page, more }  search / list
+   DoritoForum.topics({board,q,user,reply,sort,from,to,page}) -> { topics:[...], page, more }  search / list
    DoritoForum.topic(id, page)           -> { title, posts:[...], page, pages }   (page 0 = the last page)
    DoritoForum.newTopic({title,body,anon,nickname,board}) -> { id }
-   DoritoForum.reply(id,{body,anon,nickname})
+   DoritoForum.reply(id,{body,anon,nickname,reply_to})  and  DoritoForum.editPost(postId, body)
    DoritoForum.following() / DoritoForum.follow(id, true|false)   topics I follow (the side panel next to the chat)
    DoritoForum.deleteTopic(id) / deletePost(id)   admins only (the server checks)
    When you are logged in (Account program) your login key is sent along automatically. Errors are thrown with a readable message. */
@@ -38,6 +38,7 @@
     topic: (id, page) => call('/api/forum/topics/' + id + '?page=' + (page == null ? 1 : page), 'GET'),
     newTopic: o => call('/api/forum/topics', 'POST', o),
     reply: (id, o) => call('/api/forum/topics/' + id + '/posts', 'POST', o),
+    editPost: (id, body) => call('/api/forum/posts/' + id + '/edit', 'POST', { body }),   /* change one of YOUR posts (accounts only): answers {ok, body, edited} */
     latest: board => call('/api/forum/latest?board=' + (board || 'main'), 'GET'),                                /* newest topic id: the window asks every few seconds */
     topicAfter: (id, after) => call('/api/forum/topics/' + id + '?after=' + after, 'GET'),  /* only the posts newer than `after` */
     following: () => call('/api/forum/following', 'GET'),                                                  /* topics I follow (the side panel next to the chat) */

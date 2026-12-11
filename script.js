@@ -252,17 +252,27 @@ const TEMPLATES={
     const sepFor=day=>{const sp=el('div','cday'),sl=el('span');sl.textContent=day;sp.append(sl);return sp}; /* a faint dated line whenever a new day starts */
     /* admins and creators get a Delete button on every message (two clicks: Delete, then Sure?). The server checks again. */
     const isMod=()=>{const A=window.DoritoAuth,r=A&&A.role&&A.role();return r==='admin'||r==='creator'};
-    const decorate=e=>{const old=e.querySelector('.cdel');if(old)old.remove();if(!isMod()||!e.dataset.mid)return;
+    const decorate=e=>{e.querySelectorAll('.cacts').forEach(x=>x.remove());if(!e.dataset.mid)return;const hd0=e.querySelector('.cmh'),acts=el('span','cacts');hd0.append(acts);
+      const rp=el('button','cact');rp.type='button';rp.textContent='Reply';rp.onclick=()=>startReply(e);acts.append(rp); /* everybody can reply to a message */
+      const u0=authName();if(u0&&e.dataset.nick===u0.toLowerCase()){const eb=el('button','cact');eb.type='button';eb.textContent='Edit';eb.onclick=()=>startEdit(e);acts.append(eb)} /* accounts can edit their own messages (the server checks again) */
+      if(!isMod())return;
       const bt=el('button','cdel');bt.type='button';bt.textContent='Delete';let sure=0,t0=0;
       bt.onclick=async()=>{if(sure)return;sure=1;bt.disabled=true;
         const nk=/^\(Removed\)/.test(e.dataset.nick||'')?[]:[e.dataset.nick],tx=[(e.querySelector('.cmb')||{}).textContent||''].filter(t=>t.trim().length>=4);
         const pick=await botAsk(e,nk,tx,'append');if(!pick){sure=0;bt.disabled=false;return}
         let note='';try{note=await botApply(pick,nk,tx);await window.DoritoChat.deleteMessage(e.dataset.mid);LOG('Chat',Q('message removed'));e.remove();if(note)say('Message removed. '+note+'.')}
         catch(err){bt.disabled=false;sure=0;say(err.message||'Could not remove that message.',true)}};
-      e.querySelector('.cmh').append(bt)};
+      acts.append(bt)};
+    /* "Edit 14:05" (grey, small) next to the time of a message that was edited */
+    const setEdited=(e,iso)=>{const ed=e.querySelector('.cedit');if(!ed)return;if(!iso){ed.textContent='';delete e.dataset.edited;return}e.dataset.edited=iso;
+      const c=String(e.dataset.created||''),t=String(iso);ed.textContent='  \u00b7  Edit '+(c.slice(0,10)===t.slice(0,10)?t.slice(11,16):t.slice(0,16).replace('T',' '))};
+    /* the little quote above a reply: who and what it answers (click it to jump to that message) */
+    const quoteEl=rp=>{const q=el('div','cmq');if(rp.gone){q.textContent='\u21aa Original message was deleted';q.classList.add('gone');return q}
+      const b=el('b');b.textContent=rp.name;q.append('\u21aa ',b,': '+rp.text+(String(rp.text).length>=120?'\u2026':''));q.title='Show that message';
+      q.onclick=()=>{const t=list.querySelector('.cme[data-mid="'+rp.id+'"]');if(t){t.scrollIntoView({block:'center'});t.classList.add('cflash');setTimeout(()=>t.classList.remove('cflash'),1200)}};return q};
     const mk=r=>{const e=el('div','cme'),h=el('div','cmh'),b=el('div','cmb');
-      const nm=nameSpan(r.nickname,r),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm);e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
-      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.dataset.mid=r.message_id;e.append(h,b);dmable(nm,r);decorate(e);return e};
+      const nm=nameSpan(r.nickname,r),tm=el('span');tm.textContent='  \u00b7  '+String(r.created).slice(11,16);h.append(nm,tm,el('span','cedit'));e.style.borderLeft='3px solid '+colorOf(r.nickname);b.textContent=r.message_text; /* textContent only: visitors' text can never run as code */
+      e.dataset.nick=String(r.nickname).toLowerCase();if(nick&&e.dataset.nick===nick.toLowerCase())e.classList.add('mine'); /* the database ignores capitals in nicknames, so we do too */e.dataset.mid=r.message_id;e.dataset.name=r.nickname;e.dataset.created=r.created;e.append(h,b);if(r.reply)b.before(quoteEl(r.reply));setEdited(e,r.edited);dmable(nm,r);decorate(e);return e};
     const add=r=>{if(!oldest)oldest=r.message_id;const day=String(r.created).slice(0,10);if(day!==lastDay){lastDay=day;list.appendChild(sepFor(day))}list.appendChild(mk(r))};
     /* the button at the very top of the list: loads the day before the oldest one shown, keeping your scroll position */
     const more=el('button','btn cmore');more.type='button';more.textContent='Load previous day';more.hidden=true;list.appendChild(more);
@@ -277,7 +287,9 @@ const TEMPLATES={
     const remark=()=>list.querySelectorAll('.cme').forEach(e=>e.classList.toggle('mine',!!nick&&e.dataset.nick===nick.toLowerCase())); /* re-mark which messages are yours after joining or renaming */
     /* LIVE REMOVAL: ask which of the shown messages are gone (an admin removed them) and take them off the screen */
     const sweep=async()=>{const els=[...list.querySelectorAll('.cme[data-mid]')].slice(-150);if(!els.length)return;
-      try{const gone=new Set((await window.DoritoChat.gone(els.map(e=>e.dataset.mid))).map(String));if(!gone.size)return;
+      try{const info=await window.DoritoChat.sweepInfo(els.map(e=>e.dataset.mid),room),gone=new Set((info.gone||[]).map(String));
+        (info.edits||[]).forEach(x=>{const t=list.querySelector('.cme[data-mid="'+x.id+'"]');if(!t||t.classList.contains('editing')||t.dataset.edited===x.edited)return;const b=t.querySelector('.cmb');if(b)b.textContent=x.text;setEdited(t,x.edited)}); /* edited by their writer (maybe on another device) */
+        if(!gone.size)return;
         els.forEach(e=>{if(gone.has(e.dataset.mid))e.remove()});list.querySelectorAll('.cday').forEach(h=>{const n=h.nextElementSibling;if(!n||n.classList.contains('cday'))h.remove()})}catch(e){}};
     const tick=async()=>{ /* ask the server for anything newer than lastId, then ask again in a moment */
       if(!d.isConnected||polling)return;polling=true;let wait=window.DoritoChat.POLL_MS; /* runs for lurkers too: reading needs no nickname */
@@ -323,8 +335,8 @@ const TEMPLATES={
       if(acctMode&&authName().toLowerCase()!==nick.toLowerCase()){ask();say('You logged out, so you were disconnected from the chat.',true)}else paintJoin()};
     window.addEventListener('dorito-auth',onAuthChat);
     form.onsubmit=async e=>{e.preventDefault();const text=inp.value.trim();if(!nick||!text)return;sb.disabled=true;
-      try{await window.DoritoChat.send(nick,text,room);LOG('Chat',Q('sent a message'));inp.value='';if(!polling){clearTimeout(timer);tick()}}
-      catch(err){if(roomDenied(err))return;if(err.code==='locked'){locks[room]=err.mode||'all';paintLock();return}if(err.code==='muted'||err.code==='banned'){dmPoll();say(err.message,true);return}if(err.status===409||err.status===403){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
+      try{await window.DoritoChat.send(nick,text,room,replyTo&&replyTo.id);LOG('Chat',Q('sent a message'));inp.value='';clearReply();if(!polling){clearTimeout(timer);tick()}}
+      catch(err){if(roomDenied(err))return;if(replyTo&&/replying to/i.test(err.message||'')){clearReply();say(err.message,true);return}if(err.code==='locked'){locks[room]=err.mode||'all';paintLock();return}if(err.code==='muted'||err.code==='banned'){dmPoll();say(err.message,true);return}if(err.status===409||err.status===403){ask();say(err.message,true);return}say(err.message||'Could not send that.',true)}finally{sb.disabled=false;if(nick)inp.focus()}};
     /* ROOMS: Public chat (everybody) -> Unverified chat (accounts) -> Verified chat (verified accounts). The server decides who may enter; this is only what is shown. */
     const GATE={unverified:'Not logged into an account.',verified:'You are not logged into an account and/or a verified user. Contact me or submit an application'};
     const stopAll=()=>{clearTimeout(timer);clearTimeout(ptimer);polling=false};
@@ -339,7 +351,7 @@ const TEMPLATES={
       try{people=await window.DoritoChat.ping(u,false,room)}
       catch(err){window.DoritoChat.acct=prev;if(!roomDenied(err))gateShow(err.status===409?err.message:(err.message||'Could not reach the chat right now.'));return}
       acctMode=true;nick=u;d.classList.remove('gated');LOG('Chat',Q('joined '+room+' chat as '+u));say('');enter(people);tick();dmCount(true)};
-    const setRoom=r=>{if(r===room)return;colorClose();stopAll();room=r;
+    const setRoom=r=>{if(r===room)return;colorClose();clearReply();stopAll();room=r;
       rt.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===room)));d.classList.toggle('acctroom',room!=='public');
       list.querySelectorAll('.cme,.cday').forEach(e=>e.remove());lastId=0;oldest=0;lastDay='';primed=false;more.hidden=true;say('');LOG('Chat',Q('room: '+room));
       if(room==='public'){d.classList.remove('gated');tick();if(nick)pulse();return}
@@ -347,11 +359,23 @@ const TEMPLATES={
     [['verified','Verified chat'],['unverified','Unverified chat'],['public','Public chat']].forEach(([id,lab])=>{const b=el('button','btn');b.type='button';b.dataset.room=id;b.textContent=lab;b.setAttribute('aria-pressed',String(id===room));b.onclick=()=>{if(pane!=='chat')showPane('chat');setRoom(id)};rt.append(b)});
     /* LOCKS: an admin or creator locks this room for everybody, or only for anonymous users (admins and creators can still write). Everybody sees the red bar; admins and creators also get the selector. */
     const lockbar=el('div','lockbar'),lkrow=el('div','chlockrow'),lks=el('select'),lkl=el('span');let locks={},lkT=0;
-    lkl.textContent='Lock this chat';[['off','Unlocked'],['anon','Locked for anonymous users'],['all','Locked for everyone']].forEach(([v,t])=>{const o=el('option');o.value=v;o.textContent=t;lks.append(o)});lks.setAttribute('aria-label','Lock this chat');lkrow.append(lkl,lks);lkrow.hidden=true;
-    lockbar.textContent='This chat has been locked...';form.prepend(lockbar);nav.append(lkrow);
-    const lockst=el('div','chlockst');lockst.hidden=true;d.insertBefore(lockst,form); /* admins and creators see the status of the lock above the typing field */
+    lkl.textContent='Chat lock';[['off','Unlocked'],['anon','Locked for anonymous users'],['all','Locked for everyone']].forEach(([v,t])=>{const o=el('option');o.value=v;o.textContent=t;lks.append(o)});lks.setAttribute('aria-label','Chat lock');lkrow.append(lkl,lks);lkrow.hidden=true;
+    lockbar.textContent='This chat has been locked...';form.prepend(lockbar);
+    const lockst=el('div','chlockst'),lkbar=el('div','chlockbar');lkbar.hidden=true;lkbar.append(lockst,lkrow);d.prepend(lkbar);
+    /* REPLY + EDIT */
+    let replyTo=null;const rbar=el('div','crbar');rbar.hidden=true;d.insertBefore(rbar,form);
+    const clearReply=()=>{replyTo=null;rbar.hidden=true;rbar.replaceChildren()};
+    const startReply=e=>{if(!nick){say('Join the chat first, then you can reply.',true);return}const b=e.querySelector('.cmb');replyTo={id:+e.dataset.mid};rbar.replaceChildren();
+      const t=el('span'),nm=el('b'),cx=el('button','cact');nm.textContent=e.dataset.name;t.append('Replying to ',nm,': '+(b?b.textContent.replace(/\s+/g,' ').slice(0,100):''));cx.type='button';cx.textContent='Cancel';cx.onclick=clearReply;rbar.append(t,cx);rbar.hidden=false;inp.focus()};
+    const startEdit=e=>{if(e.classList.contains('editing'))return;const b=e.querySelector('.cmb'),old=b.textContent;e.classList.add('editing');b.hidden=true;
+      const w=el('div','cedwrap'),ti=el('input','chex'),sv=el('button','btn'),cn=el('button','btn');ti.maxLength=500;ti.value=old;ti.setAttribute('aria-label','Edit message');sv.type=cn.type='button';sv.textContent='Save';cn.textContent='Cancel';w.append(ti,sv,cn);b.after(w);ti.focus();
+      const done=()=>{w.remove();b.hidden=false;e.classList.remove('editing')};
+      const save=async()=>{const v=ti.value.trim();if(!v||v===old){done();return}sv.disabled=cn.disabled=true;
+        try{const r=await window.DoritoChat.edit(e.dataset.mid,v);b.textContent=r.text;setEdited(e,r.edited||new Date().toISOString().slice(0,19));LOG('Chat',Q('edited a message'));done()}
+        catch(err){sv.disabled=cn.disabled=false;say(err.message||'Could not edit that message.',true)}};
+      sv.onclick=save;cn.onclick=done;ti.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();save()}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();done()}}}; /* admins and creators: lock status + lock selector above the chat window */
     const paintLock=()=>{const m=locks[room]||'off',staff=window.DoritoChat._staff(),blocked=!staff&&(m==='all'||(m==='anon'&&!acctMode)); /* only the people the lock stops see the bar: anonymous users when it is for anonymous users, everybody (but admins and creators) when it is for everyone */
-      form.classList.toggle('lockedf',blocked);lkrow.hidden=!staff;lockst.hidden=!(staff&&m!=='off');lockst.textContent=m==='all'?'This chat is locked for everyone. Admins and creators can still write.':m==='anon'?'This chat is locked for anonymous users.':'';if(document.activeElement!==lks)lks.value=m;lks.options[1].disabled=lks.options[1].hidden=room!=='public'}; /* in the account rooms nobody is anonymous, so "anonymous users" is not offered */
+      form.classList.toggle('lockedf',blocked);lkrow.hidden=!staff;lkbar.hidden=!staff;lockst.className='chlockst '+(m==='all'?'lk-all':m==='anon'?'lk-anon':'lk-off');lockst.textContent='';if(m==='off'){lockst.textContent='Chat open for everyone'}else{const a=el('span'),b=el('b');a.textContent='Chat lock: ';b.textContent=m==='all'?'everyone':'anonymous';lockst.append(a,b)}if(document.activeElement!==lks)lks.value=m;lks.options[1].disabled=lks.options[1].hidden=room!=='public'}; /* in the account rooms nobody is anonymous, so "anonymous users" is not offered */
     const lockPoll=async()=>{clearTimeout(lkT);if(!d.isConnected)return;try{const r=await window.DoritoChat.locks();locks=r.locks||{};paintLock()}catch(e){}lkT=setTimeout(lockPoll,10000)};
     lks.onchange=async()=>{const m=lks.value;lks.disabled=true;try{const r=await window.DoritoChat.setLock(room,m);locks=r.locks||{};LOG('Chat',Q(m==='off'?'unlocked the '+room+' chat':'locked the '+room+' chat'));say('')}catch(err){say(err.message||'Could not change the lock.',true)}finally{lks.disabled=false;paintLock()}};
     lkT=setTimeout(lockPoll,400);let lkSeen=false;const lkI=setInterval(()=>{if(d.isConnected){lkSeen=true;paintLock()}else if(lkSeen){clearInterval(lkI);clearTimeout(lkT)}},1000); /* repaint now and then: joining, leaving, logging in or out changes who the lock stops */
@@ -396,17 +420,34 @@ const TEMPLATES={
     const lab=txt=>{const l=el('div','flab');l.textContent=txt;return l};
     /* left box: the search fields */
     const qin=inp('Search for thread',100),d1=inp('From',10,'date'),d2=inp('To',10,'date'),ui=inp('Username or nickname',40);d1.title='From (first day)';d2.title='To (last day)';
-    let qt=0;const byTopic=()=>{const q=qin.value.trim();showList(q?{q}:{})},byDates=()=>{if(d1.value||d2.value)showList({from:d1.value,to:d2.value})};
-    const any=()=>{qin.value=d1.value=d2.value=ui.value='';showList({})};
+    /* all the search fields and the two sort dropdowns work together: every change searches again with everything that is filled in */
+    const rin=inp('Search replies',200),rhint=el('div','fhint'),stl=el('select'),sdt=el('select');rin.title='Threads with a reply that contains one of these words or sentences. Separate them with a comma.';rhint.textContent='Separate words with a comma.';
+    [['','Sort by title'],['az','Title A-Z'],['za','Title Z-A']].forEach(([v,t])=>{const o=el('option');o.value=v;o.textContent=t;stl.append(o)});[['','Sort by date'],['new','Newest first'],['old','Oldest first']].forEach(([v,t])=>{const o=el('option');o.value=v;o.textContent=t;sdt.append(o)});stl.setAttribute('aria-label','Sort by title');sdt.setAttribute('aria-label','Sort by date');
+    const params=()=>{const p={},q=qin.value.trim(),u=ui.value.trim(),r=rin.value.trim(),sort=stl.value||sdt.value;if(q)p.q=q;if(u)p.user=u;if(r.replace(/,/g,'').trim())p.reply=r;if(d1.value)p.from=d1.value;if(d2.value)p.to=d2.value;if(sort)p.sort=sort;return p};
+    const run=()=>showList(params());
+    let qt=0;const byTopic=()=>run();
+    stl.onchange=()=>{if(stl.value)sdt.value='';run()};sdt.onchange=()=>{if(sdt.value)stl.value='';run()}; /* one sort order at a time */
+    const any=()=>{qin.value=d1.value=d2.value=ui.value=rin.value=stl.value=sdt.value='';showList({})};
     /* the little "Forum threads" box: which forum you are in */
-    const bx=el('div','fboards'),bt=el('div','fbtitle'),bMain=btn('Main forum',()=>setBoard('main')),bSug=btn('Suggestions',()=>setBoard('suggestions'));bt.textContent='Forum threads';bx.append(bt,bMain,bSug);
+    const bx=el('div','fboards'),bt=el('div','fbtitle'),bMain=btn('Main forum',()=>setBoard('main')),bSug=btn('Suggestions',()=>setBoard('suggestions'));bt.textContent='Forum topics'; /* NAMES: the left panel says topics (Forum topics, New topic); the forum posts themselves are threads */bx.append(bt,bMain,bSug);
     const paintBoard=()=>{bMain.setAttribute('aria-pressed',String(board==='main'));bSug.setAttribute('aria-pressed',String(board==='suggestions'));ttl.textContent=board==='main'?'Dorito Forum':'Dorito Forum - Suggestions'};paintBoard();
     const colB=btn('Username color',()=>showColor());colB.classList.add('pink');
-    left.append(bx,btn('New thread',()=>showNew()),el('hr'),qin,el('hr'),btn('Any date',any),lab('From day'),d1,lab('To day'),d2,el('hr'),ui,btn('Search for user',()=>{const u=ui.value.trim();if(!u){ui.focus();return}showList({user:u})}));
+    left.append(bx,btn('New topic',()=>showNew()),el('hr'),qin,ui,btn('Search users',()=>openUsers(),'fcen'),rin,rhint,el('hr'),stl,sdt,el('hr'),btn('Any date',any,'fact'),lab('From day'),d1,lab('To day'),d2);
     left.append(el('hr'),colB); /* the colour button sits at the very bottom */
     qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(byTopic,350)};qin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qt);byTopic()}};
-    d1.onchange=d2.onchange=byDates;
-    ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const u=ui.value.trim();if(u)showList({user:u})}};
+    d1.onchange=d2.onchange=run;
+    let ut=0;const byUser=()=>run();
+    let rt2=0;rin.oninput=()=>{clearTimeout(rt2);rt2=setTimeout(run,600)};rin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(rt2);run()}};
+    ui.oninput=()=>{clearTimeout(ut);ut=setTimeout(byUser,600)};ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(ut);byUser()}}; /* the username search runs as you type, like the thread search */
+    /* "Search for user": the side bar turns into a list of users (like the DM user search). Click a name to search the forum for them, Cancel goes back. */
+    const openUsers=()=>{const saved=[...left.childNodes],cx=btn('Cancel',()=>left.replaceChildren(...saved),'red fcen'),si=inp('Search users',30),lb=el('div','fupick');let st=0,seq=0;
+      const back=name=>{left.replaceChildren(...saved);ui.value=name;run()};
+      const search=async()=>{const q=si.value.trim(),n=++seq;lb.textContent='Searching…';
+        try{if(!(window.DoritoAuth&&window.DoritoAuth.user())){lb.textContent='Log in to browse users. You can still type a name in the username field.';return}
+          const r=await window.DoritoChat.dmUsers(q);if(n!==seq)return;lb.textContent='';if(!r.length){lb.textContent='No users found.';return}
+          r.forEach(u=>{if(typeof u==='string')u={username:u};const row=el('button','fuprow'),nm=el('b');row.type='button';nm.textContent=u.username;row.append(nm);if(u.role==='admin'||u.role==='creator'){const rl=el('span','fdim');rl.textContent=' ('+(u.role==='admin'?'Admin':'Creator')+')';row.append(rl)}row.onclick=()=>back(u.username);lb.append(row)})}
+        catch(err){if(n===seq)lb.textContent=err.message||'Could not search.'}};
+      si.oninput=()=>{clearTimeout(st);st=setTimeout(search,300)};left.replaceChildren(cx,si,lb);si.focus();search()};
     /* helpers for the right box */
     const say=(m,bad)=>{const o=right.querySelector('.fsay');if(o)o.remove();const s=el('div','fsay'+(bad?' bad':''));s.textContent=m;right.prepend(s)};
     const reset=()=>{right.textContent='';right.scrollTop=0};
@@ -417,10 +458,11 @@ const TEMPLATES={
       else if(a.role&&ROLE[a.role]){const im=el('img');im.src=MEDIA[ROLE[a.role][0]];im.alt='';const tg=el(inline?'span':'small','frole');tg.textContent=(inline?' ':'')+ROLE[a.role][1];s.append(im,b,tg)}
       else s.append(b);return s};
     const sure=(b,label,run)=>{const t=b.textContent;let armed=0,tm=0;b.onclick=()=>{if(!armed){armed=1;b.textContent=label;tm=setTimeout(()=>{armed=0;b.textContent=t},4000);return}clearTimeout(tm);b.disabled=true;run()}}; /* two clicks to delete */
-    const pager=(page,more,go)=>{const p=el('div','fpager');if(page>1)p.append(btn('‹ Newer',()=>go(page-1)));const c=el('span');c.textContent='Page '+page;p.append(c);if(more)p.append(btn('Older ›',()=>go(page+1)));return p};
-    const describe=p=>{const bits=[];if(p.q)bits.push('title contains “'+p.q+'”');if(p.user)bits.push('posts by “'+p.user+'”');
+    const pager=(page,more,go)=>{const p=el('div','fpager');if(page>1)p.append(btn('<',()=>go(page-1)));const c=el('span');c.textContent='Page '+page;p.append(c);if(more)p.append(btn('>',()=>go(page+1)));return p};
+    const describe=p=>{const bits=[];if(p.q)bits.push('title contains “'+p.q+'”');if(p.user)bits.push('posts by “'+p.user+'”');if(p.reply)bits.push('a reply containing '+p.reply.split(',').map(w=>w.trim()).filter(Boolean).map(w=>'“'+w+'”').join(' or '));
       if(p.from&&p.to)bits.push('created '+p.from+' to '+p.to);else if(p.from)bits.push('created from '+p.from);else if(p.to)bits.push('created until '+p.to);
-      return bits.length?'Threads with '+bits.join(', ').replace('with created','created'):(board==='suggestions'?'Suggestions':'Main forum')};
+      const so={az:'sorted A-Z',za:'sorted Z-A',new:'newest first',old:'oldest first'}[p.sort]||'';
+      return (bits.length?'Threads with '+bits.join(', ').replace('with created','created'):(board==='suggestions'?'Suggestions':'Main forum'))+(so?' ('+so+')':'')};
     /* who am I posting as: logged-in people can tick "anonymous", everybody else is anonymous with a typed nickname */
     const ident=()=>{const w=el('div','fid'),lb=el('label'),cb=el('input'),sp=el('span'),nk=inp('Nickname (max 20 characters)',20),note=el('div','fhint');
       cb.type='checkbox';sp.textContent=' Post anonymously';lb.append(cb,sp);nk.value=NICK;w.append(lb,nk,note);
@@ -441,9 +483,10 @@ const TEMPLATES={
         else{const ls=el('div','ftopics');r.topics.forEach(tp=>{const row=el('div','ftrow'+(tp.author.role?' r-'+tp.author.role:'')),lk=el('button','flink');lk.type='button';lk.textContent=tp.title;lk.onclick=()=>showTopic(tp.id,1);
             if(r.admin){const pb=btn(tp.pinned?'Unpin':'Pin',()=>{},'fpinbtn');pb.onclick=async()=>{pb.disabled=true;try{await window.DoritoForum.pinTopic(tp.id,!tp.pinned);LOG('Forum',Q(tp.pinned?'unpinned a thread':'pinned a thread'));showList(curParams,curPage,true)}catch(err){pb.disabled=false;say(err.message,true)}};row.append(pb);
               const lb=btn(tp.locked?'Unlock':'Lock',()=>{},'fpinbtn');lb.onclick=async()=>{lb.disabled=true;try{await window.DoritoForum.lockTopic(tp.id,!tp.locked);LOG('Forum',Q(tp.locked?'unlocked a thread':'locked a thread'));showList(curParams,curPage,true)}catch(err){lb.disabled=false;say(err.message,true)}};row.append(lb)}
-            if(tp.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';pn.title='Pinned';row.append(pn)}
+            if(tp.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';pn.title='Pinned';const pt=el('span','fpinned');pt.textContent='pinned';row.append(pt,pn)}
+            if(tp.locked){const lc=el('span','flocked');lc.textContent='(locked)';row.append(lc)} /* floats right, left of 'pinned' */
             const dash=el('span','fdim');dash.textContent=' - ';const dot=el('span','fdim');dot.textContent=' · ';const tm=el('span','fdim');tm.textContent=fmt(tp.created);
-            row.append(lk);if(tp.locked){const lc=el('span','flocked');lc.textContent=' (locked)';row.append(lc)}row.append(dash,nameEl(tp.author,1),dot,tm);ls.append(row)});
+            row.append(lk);row.append(dash,nameEl(tp.author,1),dot,tm);ls.append(row)});
           right.append(ls,pager(r.page,r.more,p=>showList(params,p)))}
         right.scrollTop=st;if(!quiet){LOG('Forum',Q('looked at the thread list'));watchList()}}
       catch(e){if(mode==='list'&&!quiet){reset();say(e.message||'Could not load the forum.',true);watchList()}}};
@@ -457,27 +500,46 @@ const TEMPLATES={
         if(r.following!==null&&r.following!==undefined){let on=!!r.following;const fb=btn('',()=>{},'grn');const paintF=()=>{fb.textContent=on?'Stop following thread':'Follow thread'};paintF();
           fb.onclick=async()=>{fb.disabled=true;try{await window.DoritoForum.follow(id,!on);on=!on;paintF();window.dispatchEvent(new CustomEvent('dorito-follow'))}catch(err){say(err.message,true)}finally{fb.disabled=false}};top.append(fb)}
         right.append(top);
-        const h=el('h3','fh');if(r.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';h.append(pn)}h.append(r.title);if(r.locked){const lc=el('span','flocked');lc.textContent=' (locked)';h.append(lc)}const meta=el('div','fhint');let count=r.replies;const paintMeta=()=>{meta.textContent='Created '+fmt(r.created)+' · '+count+' repl'+(count===1?'y':'ies')};paintMeta();right.append(h,meta);
-        const pg=()=>{if(r.pages<2)return null;const p=el('div','fpager');if(r.page>1)p.append(btn('‹ Earlier',()=>showTopic(id,r.page-1)));const c=el('span');c.textContent='Page '+r.page+' of '+r.pages;p.append(c);if(r.page<r.pages)p.append(btn('Later ›',()=>showTopic(id,r.page+1)));return p};
+        const h=el('h3','fh');if(r.pinned){const pn=el('img','fpin');pn.src=MEDIA.doritoStill;pn.alt='Pinned';const pt=el('span','fpinned');pt.textContent='pinned';h.append(pt,pn)}if(r.locked){const lc=el('span','flocked');lc.textContent='(locked)';h.append(lc)}h.append(r.title);const meta=el('div','fhint');let count=r.replies;const paintMeta=()=>{meta.textContent='Created '+fmt(r.created)+' · '+count+' repl'+(count===1?'y':'ies')};paintMeta();right.append(h,meta);
+        const pg=()=>{if(r.pages<2)return null;const p=el('div','fpager');if(r.page>1)p.append(btn('<',()=>showTopic(id,r.page-1)));const c=el('span');c.textContent='Page '+r.page+' of '+r.pages;p.append(c);if(r.page<r.pages)p.append(btn('>',()=>showTopic(id,r.page+1)));return p};
         const p1=pg();if(p1)right.append(p1);
         const msgs=el('div','fmsgs');right.append(msgs);
+        const bubs={};let replyTo=null,startReply=()=>{}; /* bubs: the posts on screen (so edits by others can update them). replyTo: the post the reply form answers. */
+        const fquote=rp=>{const q=el('div','fquote');if(rp.gone){q.textContent='\u21aa Original post was deleted';q.classList.add('gone');return q}
+          const b=el('b');b.textContent=rp.name;q.append('\u21aa ',b,': '+rp.text+(String(rp.text).length>=120?'\u2026':''));q.title='Show that post';
+          q.onclick=()=>{const t=bubs[rp.id];if(t){t.row.scrollIntoView({block:'center'});t.row.classList.add('fflash');setTimeout(()=>t.row.classList.remove('fflash'),1200)}};return q};
         const bubble=(po,first)=>{const mine=isMine(po),row=el('div','fmsg'+(first?' fsum':mine?' mine':'')+(po.author.role?' r-'+po.author.role:'')),box=el('div','fbub'),hd=el('div','fbh'),bd=el('div','fbb');
-          const dt=el('span','fdim');dt.textContent=' · '+fmt(po.created);hd.append(nameEl(po.author,1),dt);bd.textContent=po.body;box.append(hd,bd);
+          const dt=el('span','fdim'),ed=el('span','fdim fedit');dt.textContent=' · '+fmt(po.created);ed.textContent=po.edited?' · Edit '+fmt(po.edited):'';hd.append(nameEl(po.author,1),dt,ed);bd.textContent=po.body;box.append(hd);if(po.reply)box.append(fquote(po.reply));box.append(bd);
+          bubs[po.id]={po,bd,ed,row};
+          {const acts=el('div','fbacts');
+            if(!r.locked)acts.append(btn('Reply',()=>startReply(po),'fact2')); /* answer this post */
+            if(po.mine&&(!r.locked||r.admin)){const eb=btn('Edit',()=>{ /* change your own post, right where it is */
+              if(bd.dataset.ed)return;bd.dataset.ed='1';bd.hidden=true;eb.hidden=true;const w=el('div','fedwrap'),ta=area('Edit',first?5000:3000),sv=btn('Save',()=>{},'fedbtn'),cn=btn('Cancel',()=>{},'fedbtn');ta.value=po.body;ta.rows=Math.min(10,Math.max(3,po.body.split('\n').length+1));
+              const bar=el('div','fedbar');bar.append(sv,cn);w.append(ta,bar);bd.after(w);ta.focus();
+              const done=()=>{w.remove();bd.hidden=false;eb.hidden=false;delete bd.dataset.ed};
+              sv.onclick=async()=>{const v=ta.value.trim();if(!v||v===po.body){done();return}sv.disabled=cn.disabled=true;
+                try{const res=await window.DoritoForum.editPost(po.id,v);po.body=res.body;po.edited=res.edited||new Date().toISOString().slice(0,19);bd.textContent=po.body;ed.textContent=' · Edit '+fmt(po.edited);LOG('Forum',Q('edited a post'));done()}
+                catch(err){sv.disabled=cn.disabled=false;say(err.message,true)}};
+              cn.onclick=done;ta.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();done()}}},'fact2');acts.append(eb)}
+            if(acts.children.length)box.append(acts)}
           if(r.admin&&!first){const db=btn('Delete',()=>{},'fdel');sure(db,'Really?',async()=>{try{await window.DoritoForum.deletePost(po.id);LOG('Forum',Q('deleted a reply'));showTopic(id,r.page)}catch(err){db.disabled=false;say(err.message,true)}});box.append(db)}
           row.append(box);return row};
         r.posts.forEach((po,n)=>msgs.append(bubble(po,n===0&&r.page===1)));
         let last=r.posts.length?r.posts[r.posts.length-1].id:0;
         const p2=pg();if(p2)right.append(p2);
         const f=el('form','fform'),ta=area('Reply....',3000),idn=ident(),go=el('button','btn');go.type='submit';go.textContent='Post reply';
-        const fh=el('div','flab');fh.textContent='Reply';f.append(fh,ta,idn.el,go);penGate(f,'FORUM');
+        const fh=el('div','flab');fh.textContent='Reply';const frb=el('div','frbar');frb.hidden=true;f.append(fh,frb,ta,idn.el,go);penGate(f,'FORUM');
+        const clearReply=()=>{replyTo=null;frb.hidden=true;frb.replaceChildren()};
+        startReply=po=>{replyTo={id:po.id};frb.replaceChildren();const t=el('span'),nm=el('b'),cx=el('button','btn fedbtn');nm.textContent=po.author.name;t.append('Replying to ',nm,': '+po.body.replace(/\s+/g,' ').slice(0,100));cx.type='button';cx.textContent='Cancel';cx.onclick=clearReply;frb.append(t,cx);frb.hidden=false;f.scrollIntoView({block:'center'});ta.focus()};
         if(!r.locked)right.append(f); /* locked: no reply box and no message */
         f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v){say('Write something first.',true);return}
           const w=idn.get();if(w.anon&&!w.nickname){say('Type a nickname for your anonymous reply.',true);return}
-          go.disabled=true;try{const res=await window.DoritoForum.reply(id,{body:v,anon:w.anon,nickname:w.nickname});addMine(res.id);LOG('Forum',Q('posted a reply'));window.dispatchEvent(new CustomEvent('dorito-follow'));await showTopic(id,0);right.scrollTop=right.scrollHeight}
+          go.disabled=true;try{const res=await window.DoritoForum.reply(id,{body:v,anon:w.anon,nickname:w.nickname,reply_to:replyTo&&replyTo.id});addMine(res.id);LOG('Forum',Q('posted a reply'));window.dispatchEvent(new CustomEvent('dorito-follow'));await showTopic(id,0);right.scrollTop=right.scrollHeight}
           catch(err){if(err.code==='locked'){await showTopic(id,r.page);return}say(err.message,true);go.disabled=false;right.scrollTop=0}};
         /* new replies from other people appear by themselves (with a ding) while you look at the last page of the topic */
         if(r.page===r.pages){const tick=async()=>{if(!d.isConnected||mode!=='topic'||openId!==id)return;
             try{const n=await window.DoritoForum.topicAfter(id,last);if(mode==='topic'&&openId===id&&n.locked!==undefined&&!!n.locked!==!!r.locked){showTopic(id,r.page);return} /* somebody locked or unlocked it: reload */
+            if(mode==='topic'&&openId===id)(n.edits||[]).forEach(x=>{const b=bubs[x.id];if(!b||b.bd.dataset.ed||b.po.edited===x.edited)return;b.po.body=x.body;b.po.edited=x.edited;b.bd.textContent=x.body;b.ed.textContent=' · Edit '+fmt(x.edited)}); /* somebody edited a post you are looking at */
             if(mode==='topic'&&openId===id&&n.posts.length){
                 const near=right.scrollHeight-right.scrollTop-right.clientHeight<90;n.posts.forEach(po=>{if(po.id>last){msgs.append(bubble(po,false));last=po.id;count++}});paintMeta();
                 if(n.posts.some(po=>!isMine(po)))beep();if(near)right.scrollTop=right.scrollHeight}}
@@ -608,6 +670,7 @@ const TEMPLATES={
             bt.onclick=async()=>{bt.disabled=true;try{await window.DoritoForum.setAdmin(u.id,!u.role);load()}catch(err){bt.disabled=false;note.textContent=err.message;note.classList.add('bad')}};row.append(bt)}
           list.append(row)});
         const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Previous';b1.onclick=()=>{page--;load()};p.append(b1)}
+        if(page>1||r.more){const c=el('span');c.textContent='Page '+page;p.append(c)}
         if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Next ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
       catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with '+(ro?'an admin':'a creator')+' account first (Account program).':err.message||'Could not load the users.';list.append(m)}};
     qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=qin.value.trim();page=1;load()},350)};
@@ -627,8 +690,9 @@ const TEMPLATES={
     const say=(m,bad)=>{note.textContent=m;note.classList.toggle('bad',!!bad)};
     const paint=()=>{b1.setAttribute('aria-pressed',String(view==='users'));b2.setAttribute('aria-pressed',String(view==='reqs'));qin.hidden=bulk.hidden=view!=='users';
       say(view==='users'?'Creators only. "Request removal" only puts the account in the waiting list (see Requests). Nothing is deleted until you run process_removals.py on the laptop and confirm there.':'Waiting requests are carried out the next time you run process_removals.py on the laptop (it saves every account in a file first, so it can be restored). You can still take one back here until then.')};
-    const pager=(r)=>{const p=el('div','fpager');if(page>1){const a=el('button','btn');a.type='button';a.textContent='‹ Previous';a.onclick=()=>{page--;load()};p.append(a)}
-      if(r.more){const a=el('button','btn');a.type='button';a.textContent='Next ›';a.onclick=()=>{page++;load()};p.append(a)}if(p.childNodes.length)list.append(p)};
+    const pager=(r)=>{const p=el('div','fpager');if(page>1){const a=el('button','btn');a.type='button';a.textContent='<';a.onclick=()=>{page--;load()};p.append(a)}
+      if(page>1||r.more){const c=el('span');c.textContent='Page '+page;p.append(c)}
+      if(r.more){const a=el('button','btn');a.type='button';a.textContent='>';a.onclick=()=>{page++;load()};p.append(a)}if(p.childNodes.length)list.append(p)};
     const fail=err=>{list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with a creator account first (Account program).':err.message||'Could not load.';list.append(m)};
     const loadUsers=async()=>{const r=await window.DoritoForum.users(q,page);list.textContent='';
       if(!r.users.length){list.textContent='No users found.';return}
@@ -715,7 +779,7 @@ const TEMPLATES={
         catch(err){if(n===seq)lb.textContent=err.message||'Could not search.'}};
       nf.onsubmit=e=>{e.preventDefault();clearTimeout(st);search(true)};ni.oninput=()=>{clearTimeout(st);st=setTimeout(()=>search(false),300)};
       threads()};
-    const conv=async who=>{cur=who;const bar=frame('DM with '+who,list),ms=el('div','chdmmsgs'),f=el('form','chdmform'),i=el('input'),b=el('button','btn'),st=el('div','chdmnote'),rb=el('button','btn red'),rf=el('form','chdmrep'),ri=el('input'),pw=el('div','chdmpw'),pb=el('button','btn'),tip=el('div','chdmtip'),ra=el('div','chdmra'),sb=el('button','btn red'),cb=el('button','btn');let last=0,busy=false,picks=new Set();
+    const conv=async who=>{cur=who;const bar=frame('DM with '+who,list),ms=el('div','chdmmsgs'),f=el('form','chdmform'),i=el('input'),b=el('button','btn'),st=el('div','chdmnote'),rb=el('button','btn red'),rf=el('form','chdmrep'),ri=el('input'),pw=el('div','chdmpw'),pb=el('button','btn'),tip=el('div','chdmtip'),ra=el('div','chdmra'),sb=el('button','btn red'),cb=el('button','btn');let last=0,busy=false,picks=new Set(),replyTo=null;const rbar=el('div','crbar');rbar.hidden=true;
       i.maxLength=1000;i.placeholder='Type a DM...';i.autocomplete='off';i.setAttribute('aria-label','DM');b.type='submit';b.textContent='Send';f.append(i,b);rb.type='button';rb.textContent='Report';bar.append(rb);const xb=el('button','btn');xb.type='button';xb.textContent='Hide DM';xb.title='Take this DM off your list';xb.onclick=async()=>{xb.disabled=true;try{await window.DoritoChat.dmClose(who);if(typeof dmPoll==='function')dmPoll();list()}catch(err){xb.disabled=false;st.textContent=err.message||'Could not hide it.'}};bar.append(xb);
       ri.maxLength=500;ri.placeholder='Reason for the report';ri.autocomplete='off';ri.setAttribute('aria-label','Reason');pb.type='button';tip.textContent='Select what messages to report and send over to the admin side of my website.';pw.append(pb,tip);
       sb.type='submit';sb.textContent='Send report';cb.type='button';cb.textContent='Cancel';ra.append(sb,cb);rf.append(ri,pw,ra);rf.hidden=true;
@@ -729,11 +793,29 @@ const TEMPLATES={
         if(!picks.size){st.textContent='Press Privacy and click the messages you want to send over.';st.classList.add('bad');return}
         sb.disabled=true;try{await window.DoritoChat.dmReport(who,why,[...picks]);endReport();st.textContent='Report sent to the admins. Thank you.';st.classList.remove('bad')}
         catch(err){st.textContent=err.message||'Could not send the report.';st.classList.add('bad')}finally{sb.disabled=false}};
-      penGate(f,'CHAT');box.replaceChildren(bar,ms,st,rf,f);
-      const add=(rows,first)=>{const stick=first||ms.scrollHeight-ms.scrollTop-ms.clientHeight<60;let heard=false;rows.forEach(m=>{if(m.id<=last)return;last=m.id;const e=el('div','chdmmsg'+(m.mine?' mine':'')),tm=el('small');e.dataset.id=m.id;if(picks.has(m.id))e.classList.add('pick');e.textContent=m.body;tm.textContent=String(m.created).slice(11,16);e.append(tm);ms.append(e);if(!m.mine)heard=true});if(rows.length&&stick)ms.scrollTop=ms.scrollHeight;return heard};
+      penGate(f,'CHAT');box.replaceChildren(bar,ms,st,rf,rbar,f);
+      /* reply + edit inside a DM (same look as in the chat rooms) */
+      const clearReply=()=>{replyTo=null;rbar.hidden=true;rbar.replaceChildren()};
+      const startReply=(id,name,text)=>{replyTo={id};rbar.replaceChildren();const sp=el('span'),bb=el('b'),x=el('button','cact');bb.textContent=name;sp.append('Replying to ',bb,': '+(text.length>80?text.slice(0,80)+'\u2026':text));x.type='button';x.textContent='Cancel';x.onclick=()=>{clearReply();i.focus()};rbar.append(sp,x);rbar.hidden=false;i.focus()};
+      const edLabel=(e,iso)=>{const ed=e.querySelector('.cedit');if(!ed)return;if(!iso){ed.textContent='';delete e.dataset.edited;return}e.dataset.edited=iso;const c=String(e.dataset.created||''),t=String(iso);ed.textContent='  \u00b7  Edit '+(c.slice(0,10)===t.slice(0,10)?t.slice(11,16):t.slice(0,16).replace('T',' '))};
+      const dmQuote=rp=>{const q=el('div','cmq');if(rp.gone){q.textContent='\u21aa Original message was deleted';q.classList.add('gone');return q}
+        const b=el('b');b.textContent=rp.name;q.append('\u21aa ',b,': '+rp.text+(String(rp.text).length>=120?'\u2026':''));q.title='Show that message';
+        q.onclick=()=>{const t=ms.querySelector('.chdmmsg[data-id="'+rp.id+'"]');if(t){t.scrollIntoView({block:'center'});t.classList.add('cflash');setTimeout(()=>t.classList.remove('cflash'),1200)}};return q};
+      const startEdit=e=>{if(e.querySelector('.cedwrap'))return;const tx=e.querySelector('.dmtx'),sm=e.querySelector('small'),w=el('div','cedwrap'),inp=el('input','chex'),sv=el('button','btn'),cn=el('button','btn');
+        inp.value=e.dataset.body;inp.maxLength=1000;inp.setAttribute('aria-label','Edit message');sv.type='button';sv.textContent='Save';cn.type='button';cn.textContent='Cancel';w.append(inp,sv,cn);tx.hidden=true;tx.after(w);inp.focus();
+        const close=()=>{w.remove();tx.hidden=false};cn.onclick=close;
+        const save=async()=>{const v=inp.value.trim();if(!v||v===e.dataset.body){close();return}sv.disabled=true;
+          try{const r=await window.DoritoChat.dmEdit(e.dataset.id,v);e.dataset.body=v;tx.textContent=v;edLabel(e,r&&r.edited||new Date().toISOString());close();st.textContent='';st.classList.remove('bad')}
+          catch(err){sv.disabled=false;st.textContent=err.message||'Could not save that.';st.classList.add('bad')}};
+        sv.onclick=save;inp.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();save()}else if(k.key==='Escape'){k.preventDefault();k.stopPropagation();close()}}};
+      const add=(rows,first)=>{const stick=first||ms.scrollHeight-ms.scrollTop-ms.clientHeight<60;let heard=false;rows.forEach(m=>{if(m.upd){const o=ms.querySelector('.chdmmsg[data-id="'+m.id+'"]');if(o&&!o.querySelector('.cedwrap')&&o.dataset.edited!==m.edited){o.dataset.body=m.body;o.querySelector('.dmtx').textContent=m.body;edLabel(o,m.edited)}return}
+        if(m.id<=last)return;last=m.id;const e=el('div','chdmmsg'+(m.mine?' mine':'')),tm=el('small'),tx=el('span','dmtx'),ac=el('span','cacts'),ed=el('span','cedit'),rp=el('button','cact');e.dataset.id=m.id;e.dataset.body=m.body;e.dataset.created=m.created;if(picks.has(m.id))e.classList.add('pick');
+        tx.textContent=m.body;tm.append(String(m.created).slice(11,16),ed);rp.type='button';rp.textContent='Reply';rp.onclick=()=>startReply(m.id,m.mine?'You':who,m.body);ac.append(rp);
+        if(m.mine){const eb=el('button','cact');eb.type='button';eb.textContent='Edit';eb.onclick=()=>startEdit(e);ac.append(eb)}tm.append(ac);
+        if(m.reply)e.append(dmQuote(m.reply));e.append(tx,tm);edLabel(e,m.edited);ms.append(e);if(!m.mine)heard=true});if(rows.length&&stick)ms.scrollTop=ms.scrollHeight;return heard};
       const poll=async first=>{if(cur!==who||busy||!d.isConnected)return;busy=true;try{const rows=await window.DoritoChat.dmWith(who,last);const h=add(rows,first||!last);if(h&&!first)beep();if(rows.length)dmPoll();st.textContent='';st.classList.remove('bad')}catch(err){st.textContent=err.message||'Could not load.';st.classList.add('bad')}busy=false;if(cur===who&&d.isConnected)timer=setTimeout(poll,document.hidden?15000:3000)};
       f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;
-        try{await window.DoritoChat.dmSend(who,v);i.value='';st.textContent='';st.classList.remove('bad');clearTimeout(timer);busy=false;poll(true)}
+        try{await window.DoritoChat.dmSend(who,v,replyTo&&replyTo.id);clearReply();i.value='';st.textContent='';st.classList.remove('bad');clearTimeout(timer);busy=false;poll(true)}
         catch(err){st.textContent=err.message||'Could not send that.';st.classList.add('bad')}finally{b.disabled=false;i.focus()}};
       await poll(true);i.focus()};
     const render=()=>{clearTimeout(timer);if(!authName()){cur='';box.replaceChildren();box.textContent='Not logged into an account. DMs are only between accounts.';return}cur?conv(cur):list()};
@@ -759,6 +841,7 @@ const TEMPLATES={
           bt.type='button';bt.textContent=u.verified?'Remove verification':'Verify';if(u.verified)bt.classList.add('red');
           bt.onclick=async()=>{bt.disabled=true;try{await window.DoritoForum.verify(u.username,!u.verified);LOG('Verify',Q((u.verified?'unverified ':'verified ')+u.username));load()}catch(err){bt.disabled=false;note.textContent=err.message;note.classList.add('bad')}};row.append(bt);list.append(row)});
         const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Previous';b1.onclick=()=>{page--;load()};p.append(b1)}
+        if(page>1||r.more){const c=el('span');c.textContent='Page '+page;p.append(c)}
         if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Next ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
       catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with an admin account first (Account program).':err.message||'Could not load the users.';list.append(m)}};
     qin.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{q=qin.value.trim();page=1;load()},350)};sel.onchange=()=>{page=1;load()};
@@ -993,8 +1076,9 @@ const TEMPLATES={
       try{const r=await window.DoritoForum.log(kind,page);list.textContent='';
         if(!r.entries.length){list.textContent='Nothing logged yet.';return}
         r.entries.forEach(e=>list.append(line(e)));
-        const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='‹ Newer';b1.onclick=()=>{page--;load()};p.append(b1)}
-        if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='Older ›';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
+        const p=el('div','fpager');if(page>1){const b1=el('button','btn');b1.type='button';b1.textContent='<';b1.onclick=()=>{page--;load()};p.append(b1)}
+        if(page>1||r.more){const c=el('span');c.textContent='Page '+page;p.append(c)}
+        if(r.more){const b2=el('button','btn');b2.type='button';b2.textContent='>';b2.onclick=()=>{page++;load()};p.append(b2)}if(p.childNodes.length)list.append(p)}
       catch(err){list.textContent='';const m=el('div','fsay bad');m.textContent=err.status===401?'Log in with an admin account first (Account program).':err.message||'Could not load the log.';list.append(m)}};
     rf.onclick=load;
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};

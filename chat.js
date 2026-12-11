@@ -85,9 +85,14 @@ window.DoritoChat = {
   },
 
   /* Send one message. Returns when the server has saved it, throws an Error with a readable message if not. */
-  async send(nickname, text, room) {
-    return this._post('/api/chat/messages', { nickname: nickname, message: text, token: this.token(), room: room || 'public' }, false, false, this.acct ? '' : 'chat'); /* anonymous: a fresh human check for every message */
+  async send(nickname, text, room, replyTo) {
+    const o = { nickname: nickname, message: text, token: this.token(), room: room || 'public' };
+    if (replyTo) o.reply_to = replyTo;   /* the id of the message this one answers */
+    return this._post('/api/chat/messages', o, false, false, this.acct ? '' : 'chat'); /* anonymous: a fresh human check for every message */
   },
+
+  /* Edit one of YOUR messages (accounts only; the server checks it is yours). Answers {ok, text, edited}. */
+  async edit(id, text) { return this._post('/api/chat/messages/' + encodeURIComponent(id) + '/edit', { message: text }, true, true); },
 
   /* Get messages with message_id GREATER than afterId (0 = "the latest ones").
      Returns an array like: [{message_id, nickname, message_text, created}, ...] oldest first. */
@@ -100,6 +105,14 @@ window.DoritoChat = {
     if (!ids || !ids.length) return [];
     const r = await this._get('/api/chat/gone?ids=' + ids.join(','), false);
     return r.gone || [];
+  },
+
+  /* Live removal AND live edits in one question: answers {gone: [ids], edits: [{id, text, edited}]} for the shown message ids of this room. */
+  async sweepInfo(ids, room) {
+    if (!ids || !ids.length) return { gone: [], edits: [] };
+    const rm = room || 'public';
+    const r = await this._get('/api/chat/gone?room=' + rm + '&ids=' + ids.join(','), rm !== 'public' || this._staff());
+    return { gone: r.gone || [], edits: r.edits || [] };
   },
 
   /* The "Load previous day" button: the messages of the closest earlier day, older than message number beforeId. */
@@ -163,7 +176,8 @@ window.DoritoChat = {
   async dmUsers(q) { return this._get('/api/dm/users?q=' + encodeURIComponent(q || ''), true); },
   async dmThreads() { return this._get('/api/dm/threads', true); },
   async dmWith(username, after) { return this._get('/api/dm/with/' + encodeURIComponent(username) + '?after=' + (after || 0), true); },
-  async dmSend(to, text) { return this._post('/api/dm/send', { to: to, message: text }, false, true); },
+  async dmSend(to, text, replyTo) { const d = { to: to, message: text }; if (replyTo) d.reply_to = replyTo; return this._post('/api/dm/send', d, false, true); },
+  async dmEdit(id, text) { return this._post('/api/dm/' + id + '/edit', { message: text }, true, true); },
   /* reports: a user reports chosen DM messages; admins and creators read them in the Reports center (creators may open the whole DM) */
   async dmClose(user, id) { return this._post('/api/dm/close', { user: user, id: id }, false, true); },
   async dmReport(user, reason, ids) { return this._post('/api/dm/report', { user: user, reason: reason, ids: ids }, false, true); },
