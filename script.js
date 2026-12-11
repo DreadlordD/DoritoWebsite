@@ -365,7 +365,7 @@ const TEMPLATES={
     /* REPLY + EDIT */
     let replyTo=null;const rbar=el('div','crbar');rbar.hidden=true;d.insertBefore(rbar,form);
     const clearReply=()=>{replyTo=null;rbar.hidden=true;rbar.replaceChildren()};
-    const startReply=e=>{if(!nick){say('Join the chat first, then you can reply.',true);return}const b=e.querySelector('.cmb');replyTo={id:+e.dataset.mid};rbar.replaceChildren();
+    const startReply=e=>{if(!nick){say('Not active in chat...',true);return}const b=e.querySelector('.cmb');replyTo={id:+e.dataset.mid};rbar.replaceChildren();
       const t=el('span'),nm=el('b'),cx=el('button','cact');nm.textContent=e.dataset.name;t.append('Replying to ',nm,': '+(b?b.textContent.replace(/\s+/g,' ').slice(0,100):''));cx.type='button';cx.textContent='Cancel';cx.onclick=clearReply;rbar.append(t,cx);rbar.hidden=false;inp.focus()};
     const startEdit=e=>{if(e.classList.contains('editing'))return;const b=e.querySelector('.cmb'),old=b.textContent;e.classList.add('editing');b.hidden=true;
       const w=el('div','cedwrap'),ti=el('input','chex'),sv=el('button','btn'),cn=el('button','btn');ti.maxLength=500;ti.value=old;ti.setAttribute('aria-label','Edit message');sv.type=cn.type='button';sv.textContent='Save';cn.textContent='Cancel';w.append(ti,sv,cn);b.after(w);ti.focus();
@@ -533,7 +533,7 @@ const TEMPLATES={
         startReply=po=>{replyTo={id:po.id};frb.replaceChildren();const t=el('span'),nm=el('b'),cx=el('button','btn fedbtn');nm.textContent=po.author.name;t.append('Replying to ',nm,': '+po.body.replace(/\s+/g,' ').slice(0,100));cx.type='button';cx.textContent='Cancel';cx.onclick=clearReply;frb.append(t,cx);frb.hidden=false;f.scrollIntoView({block:'center'});ta.focus()};
         if(!r.locked)right.append(f); /* locked: no reply box and no message */
         f.onsubmit=async e=>{e.preventDefault();const v=ta.value.trim();if(!v){say('Write something first.',true);return}
-          const w=idn.get();if(w.anon&&!w.nickname){say('Type a nickname for your anonymous reply.',true);return}
+          const w=idn.get();if(w.anon&&!w.nickname){say('Need a name...',true);return}
           go.disabled=true;try{const res=await window.DoritoForum.reply(id,{body:v,anon:w.anon,nickname:w.nickname,reply_to:replyTo&&replyTo.id});addMine(res.id);LOG('Forum',Q('posted a reply'));window.dispatchEvent(new CustomEvent('dorito-follow'));await showTopic(id,0);right.scrollTop=right.scrollHeight}
           catch(err){if(err.code==='locked'){await showTopic(id,r.page);return}say(err.message,true);go.disabled=false;right.scrollTop=0}};
         /* new replies from other people appear by themselves (with a ding) while you look at the last page of the topic */
