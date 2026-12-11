@@ -3,7 +3,7 @@
    Put files in the media folder, add a line here, then use the
    nickname as an app's icon or in a gallery / video / shake tab.
    =============================================================== */
-const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",chatGrey:"media/Dorito_chat_grey.png",logIcon:"media/Dorito_log.png",adminIcon:"media/Dorito_admin.png",creatorIcon:"media/Dorito_creator.png",folderCreator:"media/Dorito_folder_creator.png",folderAdmin:"media/Dorito_folder_admin.png",forum:"media/Dorito_forum.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png",account:"media/Dorito_account.png"};
+const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon.png",nugget:"media/Alone_nugget.png",cmd:"media/Dorito_cmd.png",chat:"media/Dorito_chat.png",chatGrey:"media/Dorito_chat_grey.png",logIcon:"media/Dorito_log.png",adminIcon:"media/Dorito_admin.png",creatorIcon:"media/Dorito_creator.png",folderCreator:"media/Dorito_folder_creator.png",folderAdmin:"media/Dorito_folder_admin.png",forum:"media/Dorito_forum.png",plaza:"media/plaza_icon.png",folder:"media/Dorito_folder_icon.png",nuggetVideo:"media/alone_nugget.mp4",galleryIcon:"media/Gallery_icon.png",doritoStill:"media/Dorito_still.png",reset:"media/Dorito_reset.png",update:"media/Dorito_update.png",account:"media/Dorito_account.png",notify:"media/Dorito_notification.png"};
 
 /* ===============================================================
    YOUR APPS. Add one object here to add an icon + popup.
@@ -29,20 +29,22 @@ const MEDIA={dorito:"media/SpinningDorito_pixel.gif",browser:"media/Browser_icon
 /* UPDATE LOG: write your news here, one line per update (\n starts a new line, newest first). While this text is not empty the Update Log window opens by default; empty it ('') and the window no longer opens by itself (its icon stays on the desktop). */
 const UPDATE_LOG="05/12/2026: Added accounts and a simple forum.\n03/12/2026: Browser now saves whatever you left open and also I created a database and theres a simple anonymous little chatbox to make use of now. This is not local and routes through my dorito laptop :D";
 const APPS=[
-  {id:'browser',title:'Dorito OS Browser',icon:'browser',address:'dorito.net://HIIIII.html/',w:620,open:true,multi:true,wpos:[.796,.151],pos:[.432,.386],fw:.571,fh:.742,tabs:[
+  {id:'browser',title:'Dorito OS Browser',icon:'browser',address:'dorito.net://HIIIII.html/',w:620,open:true,multi:true,wpos:[0.777,0.136],pos:[0.4335,0.3891],fw:0.571,fh:0.745,tabs:[
     {label:'Search',template:'search'}
     ,{label:'TheZiver.com',template:'site',url:'https://theziver.com'}]},
-  {id:'plaza',title:'Plaza.one',label:'Plaza',icon:'plaza',address:'dorito.net://plaza.one',w:480,h:390,open:true,wpos:[.256,.026],fw:.244,fh:.361,pos:[.12,.62],tabs:[
+  {id:'plaza',title:'Plaza.one',label:'Plaza',icon:'plaza',address:'dorito.net://plaza.one',w:480,h:390,open:true,wpos:[0.25,0.019],fw:0.244,fh:0.361,pos:[0.1192,0.6194],tabs:[
     {label:'Plaza.one',template:'plaza',url:'https://plaza.one'}]},
-  {id:'console',title:'Console',icon:'cmd',address:'dorito.net://console',w:520,h:390,wpos:[.923,.032],fw:.202,fh:.299,pos:[.66,.56],tabs:[
+  {id:'console',title:'Console',icon:'cmd',address:'dorito.net://console',w:520,h:390,wpos:[.923,.032],fw:.202,fh:.299,pos:[0.6595,0.5593],tabs:[
     {label:'Console',template:'console'}]},
-  {id:'chat',title:'Dorito chat',icon:'chat',address:'dorito.net://chat',w:660,h:520,open:true,wpos:[.41,.40],fw:.37,fmin:560,fh:.58,pos:[.492,.293],tabs:[
+  {id:'chat',title:'Dorito chat',icon:'chat',address:'dorito.net://chat',w:660,h:520,open:true,wpos:[0.38,0.199],fw:0.378,fmin:560,fh:0.703,pos:[0.2807,0.198],tabs:[
     {label:'Chat',template:'chat'}]},
-  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:400,h:400,wpos:[.56,.2],fw:.26,fh:.3,pos:[.063,.889],tabs:[
+  {id:'update',title:'Update Log',label:'Update log',icon:'update',address:'dorito.net://update-log',w:400,h:400,wpos:[.56,.2],fw:.26,fh:.3,pos:[0.0622,0.8906],tabs:[
     {label:'Updates',template:'update'}]},
-  {id:'account',title:'Account',label:'Account',icon:'account',address:'dorito.net://account',w:440,h:540,pos:[.372,.17],tabs:[
+  {id:'account',title:'Account',label:'Account',icon:'account',address:'dorito.net://account',w:440,h:540,pos:[0.2787,0.1055],tabs:[
     {label:'Account',template:'account'}]},
-  {id:'forum',title:'Dorito Forum',label:'Dorito Forum',icon:'forum',address:'dorito.net://forum',w:800,h:600,open:true,wpos:[.99,.34],fw:.52,fh:.64,pos:[.327,.251],tabs:[
+  {id:'notify',title:'Notification center',label:'Notification center',icon:'notify',address:'dorito.net://notification-center',w:560,h:640,pos:[0.24,0.1014],tabs:[
+    {label:'Notification center',template:'notify'}]},
+  {id:'forum',title:'Dorito Forum',label:'Dorito Forum',icon:'forum',address:'dorito.net://forum',w:800,h:600,open:true,wpos:[0.998,0.185],fw:0.5125,fh:0.705,pos:[0.2385,0.1965],tabs:[
     {label:'Forum',template:'forum'}]},
   /* The two tool FOLDERS (purple = creators, red = admins). Opening one shows the programs inside; every program opens in its own window. */
   {id:'creatortools',need:'creator',title:'Creator tools',label:'Creator tools',icon:'folderCreator',address:'dorito.net://creator-tools',w:520,h:360,pos:[.115,.889],tabs:[
@@ -63,13 +65,13 @@ const APPS=[
   {id:'creatorlog',hidden:true,need:'creator',title:'Creator log',label:'Creator log',icon:'creatorIcon',address:'dorito.net://creator-log',w:700,h:540,tabs:[{label:'Creator log',template:'forumlog',kind:'all'}]},
   {id:'adminpanel',hidden:true,need:'admin',title:'Admin account viewer',label:'Admin account viewer',icon:'adminIcon',address:'dorito.net://admin-account-viewer',w:600,h:500,tabs:[{label:'Admin account viewer',template:'adminpanel',mode:'view'}]},
   {id:'adminlog',hidden:true,need:'admin',title:'Admin log',label:'Admin log',icon:'adminIcon',address:'dorito.net://admin-log',w:700,h:540,tabs:[{label:'Admin log',template:'forumlog',kind:'admin'}]},
-  {id:'reset',title:'Reset Settings',label:'Reset dorito.net to default',icon:'reset',address:'dorito.net://reset',w:380,pos:[.012,.9],tabs:[
+  {id:'reset',title:'Reset Settings',label:'Reset dorito.net to default',icon:'reset',address:'dorito.net://reset',w:380,pos:[0.0113,0.9031],tabs:[
     {label:'Reset',template:'reset'}]},
-  {id:'dorito',title:'Spinning Dorito',icon:'dorito',address:'dorito.net://spinning',w:340,pos:[.32,.541],tabs:[
+  {id:'dorito',title:'Spinning Dorito',icon:'dorito',address:'dorito.net://spinning',w:340,pos:[0.2764,0.5593],tabs:[
     {label:'Dorito',html:'<div class="c"><img src="media/SpinningDorito_pixel.gif" width="200" alt="Spinning dorito"></div>'}]},
-  {id:'nugget',title:'Alone nugget (he is very lonely)',label:'Alone nugget',icon:'nugget',address:'dorito.net://alone-nugget',w:420,pos:[.641,.235],tabs:[
+  {id:'nugget',title:'Alone nugget (he is very lonely)',label:'Alone nugget',icon:'nugget',address:'dorito.net://alone-nugget',w:420,pos:[0.6415,0.2242],tabs:[
     {label:'Nugget',template:'video',src:'nuggetVideo'}]},
-  {id:'folder',title:'Dorito Folder',icon:'folder',address:'dorito.net://my-files',w:480,h:420,pos:[.456,.084],tabs:[
+  {id:'folder',title:'Dorito Folder',icon:'folder',address:'dorito.net://my-files',w:480,h:420,pos:[0.4554,0.0801],tabs:[
     {label:'Contents',template:'shake',count:35},
     {label:'Why?',html:'<h2>Doritos :D</h2><p>pls dont steal >:(</p>'}]},
 
@@ -109,7 +111,7 @@ const APPS=[
      The four sample pictures use nicknames from the MEDIA list so the gallery works out of the box.
      Delete them when you add your own.
      =============================================================== */
-  {id:'gallery',title:'Gallery',label:'Gallery',icon:'galleryIcon',address:'dorito.net://gallery',w:560,h:430,fw:.62,fh:.8,pos:[.231,.195],tabs:[
+  {id:'gallery',title:'Gallery',label:'Gallery',icon:'galleryIcon',address:'dorito.net://gallery',w:560,h:430,fw:.62,fh:.8,pos:[0.502,0.1479],tabs:[
     {label:'Gallery',template:'gallery',folders:[
 
       {name:'Dorito things',folder:'media/gallery/dorito-things/',pixelated:true,images:[
@@ -180,11 +182,23 @@ function resultsView(x,q,back){
   bk.onclick=()=>{LOG('Closing',"'search results'");x.view.classList.remove('sv');if(w._restore)w._restore();if(back)back()};
   qi.onkeydown=e=>{if(e.key==='Enter'&&qi.value.trim())go(qi.value.trim())};
   go(q);return d}
+/* NOTIFICATION CENTER: what is new since you were gone (accounts only; the server keeps what you have seen). Asked every 30 s while you are logged in. The numbers go on the Notification center icon,
+   on the chat room buttons and into the Notification center window. When you come back and something is new, the window opens by itself (once per visit). */
+const NT={data:null,auto:false,t:0};
+function openNotify(){const a=APPS.find(v=>v.id==='notify');if(a){launch(a);if(wins.notify)front(wins.notify)}}
+function ntSum(n){if(!n)return{rooms:0,dms:0,threads:0,all:0};const r=Object.values(n.rooms||{}).reduce((a,v)=>a+(v.unread||0),0),d=(n.dms||[]).reduce((a,v)=>a+(v.unread||0),0),h=(n.threads||[]).reduce((a,v)=>a+(v.new||0),0);return{rooms:r,dms:d,threads:h,all:r+d+h}} /* what is new, counted in messages / DMs / comments */
+function ntFmt(k){return k>=100?'99+':String(k)}
+function ntRender(){const n=NT.data,tot=ntSum(n).all,b=document.querySelector('.cell[data-app="notify"] .dmbadge');if(b){b.textContent=tot>99?'99+':String(tot);b.hidden=!tot}
+  window.dispatchEvent(new CustomEvent('dorito-notify'))}
+function ntPoll(){const A=window.DoritoAuth;if(!A||!A.user()||!window.DoritoChat||!window.DoritoChat.notify){if(NT.data||NT.auto){NT.data=null;NT.auto=false;ntRender()}return}
+  window.DoritoChat.notify().then(r=>{NT.data=r;ntRender();if(!NT.auto){NT.auto=true;if(ntSum(r).all>0)openNotify()}}).catch(()=>{})}
+function ntSoon(ms){clearTimeout(NT.t);NT.t=setTimeout(ntPoll,ms||800)}
 /* DIRECT MESSAGES: a page inside the chat window (DMs button in the left panel). openDM('bob') opens it on the conversation with bob; openDM('') shows the list. */
-let DM_TARGET='';
+let DM_TARGET='',CHAT_WANT=null;
+function openChat(w){const open=wins.chat&&wins.chat.isConnected,a=APPS.find(v=>v.id==='chat');CHAT_WANT=w;if(a){launch(a);if(wins.chat)front(wins.chat)}if(open&&window.DoritoChatUI)window.DoritoChatUI.take()}
 /* The number of unread DMs: shown on the chat icon (bottom right), on the DMs button and in the DM panel. Asked every 15 seconds while you are logged in. */
 const DMBADGE={n:0};
-function setDM(n){DMBADGE.n=n;const b=document.querySelector('.cell[data-app="chat"] .dmbadge');if(b){b.textContent=n>99?'99+':String(n);b.hidden=!n}window.dispatchEvent(new CustomEvent('dorito-dm',{detail:n}))}
+function setDM(n){DMBADGE.n=n;window.dispatchEvent(new CustomEvent('dorito-dm',{detail:n}))}
 function dmPoll(){const A=window.DoritoAuth;if(!A||!A.user()||!window.DoritoChat){if(DMBADGE.n)setDM(0);setPen(null);return}
   window.DoritoChat.dmUnread().then(r=>{const n=r.unread||0;if(n!==DMBADGE.n)setDM(n);setPen(r.penalty||null)}).catch(()=>{})}
 /* PENALTY (mute / temp ban / ban): the server tells us with the DM check (every 15 s). A penalised account keeps its login, but the typing fields in the chat, the DMs and the forum are
@@ -291,12 +305,15 @@ const TEMPLATES={
         (info.edits||[]).forEach(x=>{const t=list.querySelector('.cme[data-mid="'+x.id+'"]');if(!t||t.classList.contains('editing')||t.dataset.edited===x.edited)return;const b=t.querySelector('.cmb');if(b)b.textContent=x.text;setEdited(t,x.edited)}); /* edited by their writer (maybe on another device) */
         if(!gone.size)return;
         els.forEach(e=>{if(gone.has(e.dataset.mid))e.remove()});list.querySelectorAll('.cday').forEach(h=>{const n=h.nextElementSibling;if(!n||n.classList.contains('cday'))h.remove()})}catch(e){}};
+    /* tell the server (accounts only) which messages of this room you have now seen: that is what the Notification center and the number on the room buttons count from */
+    const sentRead={};const markRead=()=>{if(!lastId||document.hidden||!d.isConnected||pane!=='chat'||!window.DoritoAuth||!window.DoritoAuth.user()||!window.DoritoChat.markRead)return;const k=room;if((sentRead[k]||0)>=lastId)return;sentRead[k]=lastId;
+      window.DoritoChat.markRead(k,lastId).then(()=>ntSoon()).catch(()=>{sentRead[k]=0})};
     const tick=async()=>{ /* ask the server for anything newer than lastId, then ask again in a moment */
       if(!d.isConnected||polling)return;polling=true;let wait=window.DoritoChat.POLL_MS; /* runs for lurkers too: reading needs no nickname */
       try{const rows=await window.DoritoChat.fetchNew(lastId,room);const stick=near();
         let heard=false;rows.forEach(r=>{if(r.message_id>lastId){add(r);lastId=r.message_id;if(primed&&!(nick&&String(r.nickname).toLowerCase()===nick.toLowerCase()))heard=true}});if(heard)beep();primed=true;if(rows.length&&stick)list.scrollTop=list.scrollHeight;if(oldest)more.hidden=false;say('');await sweep()}
       catch(err){if(roomDenied(err)){polling=false;return}say(err.message||'Could not reach the chat right now.',true);wait=6000}
-      polling=false;if(d.isConnected)timer=setTimeout(tick,document.hidden?10000:wait)};
+      polling=false;markRead();if(d.isConnected)timer=setTimeout(tick,document.hidden?10000:wait)};
     /* WHO IS ONLINE: every few seconds we tell the server "I am here" and it answers with everybody seen recently (see ping in chat.js) */
     const showOnline=people=>{online.replaceChildren();
       const lab=el('span');lab.textContent='Online ('+people.length+'): ';online.appendChild(lab);
@@ -381,7 +398,7 @@ const TEMPLATES={
     lkT=setTimeout(lockPoll,400);let lkSeen=false;const lkI=setInterval(()=>{if(d.isConnected){lkSeen=true;paintLock()}else if(lkSeen){clearInterval(lkI);clearTimeout(lkT)}},1000); /* repaint now and then: joining, leaving, logging in or out changes who the lock stops */
     /* DIRECT MESSAGES open in their own side panel window (see the dms program): only between accounts, only from the two account rooms. Click a name in the chat or in the Online list, or press the DMs button. */
     let dmT=0;
-    const paintDM=n=>{dmb.replaceChildren('DMs');if(n){const s=el('b','dmn');s.textContent=' '+(n>99?'99+':n);dmb.append(s)}};paintDM(DMBADGE.n);
+    const paintDM=n=>{dmb.replaceChildren('DMs')}; /* no number here: only the Notification center icon shows numbers */paintDM(DMBADGE.n);
     const onDM=e=>{if(!d.isConnected){window.removeEventListener('dorito-dm',onDM);return}paintDM(e.detail)};window.addEventListener('dorito-dm',onDM);
     const dmCount=force=>{if(room==='public'||!acctMode)return;const t=Date.now();if(!force&&t-dmT<12000)return;dmT=t;dmPoll()};
     /* open the DM side panel together with the chat when you are logged in with an account (once per opening; closing it keeps it closed) */
@@ -390,7 +407,8 @@ const TEMPLATES={
       nm.classList.add('dmable');nm.title='Click to send '+r.nickname+' a DM';nm.onclick=ev=>{ev.stopPropagation();openDM(r.nickname)}};
     dmb.onclick=()=>showPane(pane==='dms'?'chat':'dms');
     const start=()=>{if(!d.isConnected)return; /* skipped for the throw-away measuring copy made at start-up */
-      window.DoritoChatUI={openDM:n=>showPane('dms',n),openFollows:()=>showPane('follows')};say('Loading\u2026');tick();ask();if(last)ji.value=last};
+      window.DoritoChatUI={openDM:n=>showPane('dms',n),openFollows:()=>showPane('follows'),
+        take:()=>{const w=CHAT_WANT;CHAT_WANT=null;if(!w)return;if(w.dm!==undefined)showPane('dms',w.dm);else{if(pane!=='chat')showPane('chat');setRoom(w.room)}}};say('Loading\u2026');tick();ask();if(last)ji.value=last;if(CHAT_WANT)window.DoritoChatUI.take()};
     const loadJs=(g,f)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=f;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const ready=loadJs('DoritoChat','chat.js');
     loadJs('DoritoAuth','auth.js').then(()=>window.DoritoAuth.me().catch(()=>{})).then(()=>{paintJoin();autoDM()}).catch(()=>{}); /* is somebody logged in? then "Join as <name>" appears */
@@ -817,6 +835,9 @@ const TEMPLATES={
       f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;
         try{await window.DoritoChat.dmSend(who,v,replyTo&&replyTo.id);clearReply();i.value='';st.textContent='';st.classList.remove('bad');clearTimeout(timer);busy=false;poll(true)}
         catch(err){st.textContent=err.message||'Could not send that.';st.classList.add('bad')}finally{b.disabled=false;i.focus()}};
+      /* Online / Offline of the person you are talking to (asked every 15 s while this conversation is open) */
+      const on=el('span','dmon');on.hidden=true;const tl=bar.querySelector('b');if(tl)tl.after(on);
+      const pres=async()=>{if(!on.isConnected)return;try{const r=await window.DoritoChat.dmOnline(who);if(!on.isConnected)return;if(r.known===false)on.hidden=true;else{on.hidden=false;on.textContent=r.online?'\u25cf Online':'\u25cb Offline';on.classList.toggle('yes',!!r.online)}}catch(e){}setTimeout(pres,15000)};pres();
       await poll(true);i.focus()};
     const render=()=>{clearTimeout(timer);if(!authName()){cur='';box.replaceChildren();box.textContent='Not logged into an account. DMs are only between accounts.';return}cur?conv(cur):list()};
     window.DoritoDM={open:n=>{cur=n||'';render()}};
@@ -848,6 +869,28 @@ const TEMPLATES={
     const onAuth=()=>{if(!d.isConnected){window.removeEventListener('dorito-auth',onAuth);return}load()};
     const ready=window.DoritoForum?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='forum.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     ready.then(()=>setTimeout(()=>{if(!d.isConnected)return;window.addEventListener('dorito-auth',onAuth);load()},0)).catch(()=>{list.textContent='Could not load forum.js.'});
+    return d},
+  /* NOTIFICATION CENTER: new chat messages per room, unread DMs and followed forum threads with new comments, since you were gone. */
+  notify:(t,x)=>{
+    const d=el('div','sres media chat chdms'),box=el('div','chdmbox');d.append(box);x.view.classList.add('sv');
+    const ROOMN={verified:'Verified chat',unverified:'Unverified chat',public:'Public chat'},cnt=k=>String(k);
+    const paint=()=>{if(!d.isConnected){if(d._was){window.removeEventListener('dorito-notify',paint);window.removeEventListener('dorito-auth',paint)}return}d._was=1; /* (the first call happens before the window is on screen) */
+      const bar=el('div','chdmbar ntbar'),tt=el('b'),tc=el('span','ntcount');tt.textContent='Notification center.';bar.append(tt,tc);
+      const say=m=>{const n=el('div','chdmnote');n.textContent=m;box.replaceChildren(bar,n)};
+      if(!window.DoritoAuth||!window.DoritoAuth.user()){say('Not signed in...');return}
+      const n=NT.data;if(!n){say('Loading\u2026');return}
+      const secs=[],later=()=>setTimeout(ntPoll,2500),S=ntSum(n);tc.textContent=' ('+S.all+' notification'+(S.all===1?'':'s')+').';
+      const sec=(title,rows,count)=>{const p=el('div','ntpanel '+(title==='Chat rooms'?'ntp-chat':title==='Direct messages'?'ntp-dm':'ntp-forum')),h=el('div','ntsec'),lb=el('div','chdmlist ntlist');h.textContent=title+(count?' ('+count+')':'');if(rows.length)rows.forEach(r=>lb.append(r));else{const e=el('div','chdmnote');e.textContent='Nothing new';lb.append(e)}p.append(h,lb);secs.push(p)}; /* every kind keeps its own space with its own scrollbar */
+      const row=(name,info,label,fn)=>{const r=el('div','ntrow'),open=el('button','folopen'),nm=el('b'),sm=el('span','fdim'),go=el('button','btn grn');nm.textContent=name;open.title=name+' \u2013 '+info;sm.textContent=info;open.type='button';open.append(nm,sm);
+        go.type='button';go.textContent=label;open.onclick=go.onclick=()=>{fn();later()};r.append(open,go);return r};
+      sec('Chat rooms',['verified','unverified','public'].filter(k=>n.rooms&&n.rooms[k]&&n.rooms[k].unread>0).map(k=>row(ROOMN[k],cnt(n.rooms[k].unread)+' new message'+(n.rooms[k].unread===1?'':'s'),'Open chat',()=>openChat({room:k}))),S.rooms);
+      sec('Direct messages',(n.dms||[]).map(m=>row(m.username,cnt(m.unread)+' new: '+m.text,'Open DM',()=>openChat({dm:m.username}))),S.dms);
+      sec('Followed forum threads',(n.threads||[]).map(h=>row(h.title,cnt(h.new)+' new comment'+(h.new===1?'':'s')+' \u00b7 '+h.by+': '+h.text,'Open thread',()=>{const a=APPS.find(v=>v.id==='forum');if(a){launch(a);if(wins.forum)front(wins.forum)}FORUM_WANT=[h.id,h.board];if(window.DoritoForumUI)window.DoritoForumUI.take()})),S.threads);
+      if(!(S.all>0)){say('Nothing new :D');return}
+      const grid=el('div','ntgrid');grid.append(...secs);box.replaceChildren(bar,grid)};
+    window.addEventListener('dorito-notify',paint);window.addEventListener('dorito-auth',paint);paint();
+    const loadJs=(g,f)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=f;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    loadJs('DoritoAuth','auth.js').then(()=>loadJs('DoritoChat','chat.js')).then(()=>{if(d.isConnected){paint();ntPoll()}}).catch(()=>{});
     return d},
   /* FOLLOWED TOPICS: the forum topics this account follows (commenting follows a topic by itself). Click a title to open it in the forum. */
   follows:(t,x)=>{
@@ -1323,7 +1366,7 @@ APPS.forEach((a,i)=>{
   if(a.hidden)return;
   const c=el('div','cell'),b=el('button','icon'+(a.id==='chat'?' hot':a.id==='reset'?' dred':(a.id==='forum'||a.id==='account')?' dlblue':''));b.type='button';b.innerHTML='<img alt=""><span></span>';
   b.firstChild.src=MEDIA[a.icon];b.lastChild.textContent=a.label||a.title;c.appendChild(b);c.dataset.app=a.id;
-  if(a.id==='chat'){const bg=el('span','dmbadge');bg.hidden=true;bg.title='Unread DMs';c.appendChild(bg)}
+    if(a.id==='notify'){const bg=el('span','dmbadge');bg.hidden=true;bg.title='New things since you were gone';c.appendChild(bg)}
   const place=(x,y)=>{c.style.left=Math.max(0,Math.min(innerWidth-104,x))+'px';c.style.top=Math.max(0,Math.min(innerHeight-122,y))+'px'};
   const p=saved[a.id]||(a.pos&&innerWidth>=700?{x:a.pos[0]*innerWidth,y:a.pos[1]*innerHeight}:{x:12+Math.floor(i/rows)*COL,y:18+(i%rows)*ROW});place(p.x,p.y);
   let last=0;
@@ -1341,7 +1384,7 @@ APPS.forEach((a,i)=>{
 
 /* the unread DM number on the chat icon: needs auth.js and chat.js, so load them here even when the chat window is closed */
 (()=>{const lo=(g,f)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=f;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
-  lo('DoritoAuth','auth.js').then(()=>lo('DoritoChat','chat.js')).then(()=>{window.addEventListener('dorito-auth',()=>dmPoll());setTimeout(dmPoll,1500);setInterval(()=>{if(!document.hidden)dmPoll()},15000)}).catch(()=>{})})();
+  lo('DoritoAuth','auth.js').then(()=>lo('DoritoChat','chat.js')).then(()=>{window.addEventListener('dorito-auth',()=>{dmPoll();ntPoll()});setTimeout(dmPoll,1500);setTimeout(ntPoll,2200);setInterval(()=>{if(!document.hidden)dmPoll()},15000);setInterval(()=>{if(!document.hidden)ntPoll()},30000)}).catch(()=>{})})();
 
 /* WHO MAY SEE WHAT: the Creator tools are for creator accounts, the Forum log for admins and creators. Everybody else
    (not logged in, or a normal account) does not see these icons and cannot open them. This only hides things -
@@ -1535,7 +1578,7 @@ if(SAVE_LAYOUT){
   restoring=true;let ok=false;
   try{ok=restoreLayout()}catch(err){console.error('layout restore failed',err);QUIET=false;
     try{localStorage.removeItem(LAYOUT_KEY)}catch(_){}Object.keys(wins).forEach(id=>{try{wins[id].querySelector('.x').click()}catch(_){}})}
-  if(!ok){APPS.filter(a=>a.open).forEach(launch);if(wins.browser)front(wins.browser);if(wins.forum)front(wins.forum);if(wins.update)front(wins.update)} /* nothing saved yet: open the programs marked open:true */
+  if(!ok){APPS.filter(a=>a.open).forEach(launch);if(wins.forum)front(wins.forum);if(wins.browser)front(wins.browser);if(wins.update)front(wins.update)} /* nothing saved yet: open the programs marked open:true */
   restoring=false;saveNow();
   setInterval(saveNow,4000);addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 }else APPS.filter(a=>a.open).forEach(launch); /* the Dorito OS Browser opens first */

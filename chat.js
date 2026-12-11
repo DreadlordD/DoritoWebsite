@@ -172,6 +172,9 @@ window.DoritoChat = {
   },
 
   /* DMs (direct messages between two ACCOUNTS; never anonymous; the server only shows you your own). */
+  async dmOnline(username) { return this._get('/api/dm/online/' + encodeURIComponent(username), true); },
+  async notify() { return this._get('/api/notify', true); },
+  async markRead(room, id) { return this._post('/api/chat/read', { room: room, id: id }, true, true); },
   async dmUnread() { return this._get('/api/dm/unread', true); },
   async dmUsers(q) { return this._get('/api/dm/users?q=' + encodeURIComponent(q || ''), true); },
   async dmThreads() { return this._get('/api/dm/threads', true); },

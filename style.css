@@ -643,3 +643,29 @@ select option:checked,.win select option:checked{background:#a31fb8;color:#fff}
 
 /* DM edit + reply */
 .chdmmsgs.picking .cact{display:none}.chdmmsg .cacts{gap:8px}.chdmmsg .cmq{max-width:100%}.chdmform{flex:none}
+
+/* NOTIFICATION CENTER + the numbers on the chat room buttons */
+.rbadge{float:right;color:#6fd3ff;font-weight:bold;font-size:17px;line-height:1.1;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #3fb4ffaa}.rbadge[hidden]{display:none}
+.ntgrid{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}.ntpanel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#0000004d;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:2px 6px}
+.ntsec{flex:none;color:#7df9ff;font-size:15px;border-bottom:1px solid #3d8bff66;margin-bottom:2px}.ntpanel .ntlist{flex:1 1 0;min-height:0;overflow-y:auto}
+
+/* Notification center: one colour per kind (chat rooms orange, DMs pink like the Username color button, forum threads blue like the forum) */
+.ntpanel{--nc:#7df9ff;--nb:#0157c9;--nt:#0003cf40}.ntp-chat{--nc:#ffb347;--nb:#c27a00;--nt:#ff8c0026}.ntp-dm{--nc:#ff7ad9;--nb:#a30063;--nt:#c2007a38}.ntp-forum{--nc:#7dd3ff;--nb:#0157c9;--nt:#0003cf40}
+.ntpanel{background:var(--nt);border-color:var(--nc) var(--nb) var(--nb) var(--nc)}.ntpanel .ntsec{color:var(--nc);border-bottom-color:var(--nb)}
+.ntpanel .btn.grn{color:var(--nc)!important;background:var(--nt)!important;border-color:var(--nc) var(--nb) var(--nb) var(--nc)!important}
+
+/* Notification center rows: compact, like the rows of the forum (text on the left, button on the right, one line each) */
+.ntrow{display:flex;align-items:center;gap:8px;padding:3px 4px;border-bottom:1px solid #ffffff14;flex:0 0 auto}
+.ntrow .folopen{flex:1;min-width:0;gap:0;width:auto}.ntrow .folopen b{font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ntrow .folopen .fdim{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ntrow .btn.grn{flex:none;font-size:13px;padding:0 8px;align-self:center}
+
+.ntbar b,.ntbar .ntcount{font-weight:normal}.ntbar b{font-size:17px}.ntbar .ntcount{font-size:14px;color:#d9c2ff}
+
+/* the blue numbers (DMs and the chat rooms): a little brighter with a dark outline, easier to read */
+.chnav .dmn{color:#6fd3ff!important;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #3fb4ffaa}
+
+/* online status in a DM conversation */
+.dmon{font-size:14px;color:#9a9ab0;margin-left:4px}.dmon.yes{color:#7dff9a}.dmon[hidden]{display:none}
+/* the number on the Notification center icon: dark blue with a light outline (readable on the dark desktop) */
+.dmbadge{color:#1f3fff!important;text-shadow:-1px -1px 0 #cfe6ff,1px -1px 0 #cfe6ff,-1px 1px 0 #cfe6ff,1px 1px 0 #cfe6ff,0 0 6px #cfe6ff!important}
