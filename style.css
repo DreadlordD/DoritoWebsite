@@ -545,10 +545,9 @@ img{image-rendering:pixelated}
 
 /* LOCKS */
 .flocked{color:#ff3b3b;font-weight:bold}
-.lockbar{display:none;flex:1;background:#b00000;color:#fff;font-weight:bold;letter-spacing:1px;text-align:center;padding:6px 8px;border:2px solid #ff6b6b;text-shadow:1px 1px 0 #400}
+.lockbar{display:none;flex:1;background:#b00000;color:#fff;font-weight:normal;text-align:center;padding:6px 8px;border:2px solid #ff6b6b}
 .lockedf>.lockbar{display:block}.lockedf>*:not(.lockbar){display:none!important}
-.chlockn{color:#ff6b6b;font-size:13px;font-weight:bold;padding:1px 4px}
-.chlockrow{display:flex;align-items:center;gap:6px;font-size:13px;color:#7df9ff;padding:2px 0}.chlockrow[hidden]{display:none}.chlockrow select{font:inherit;font-size:13px;max-width:100%;min-width:0}
+.chlockrow{display:flex;flex-direction:column;align-items:stretch;gap:2px;font-size:14px;color:#7df9ff;padding:2px 0}.chlockrow[hidden]{display:none}.chlockrow select{font-size:14px;width:100%;min-width:0}
 
 /* DROP-DOWNS: one look everywhere (dark box, blue bevel, cyan arrow, orange text like the typing fields). The opened list is drawn by the browser; its colours follow the site. */
 select,.win select,.gcopy select,.glinks select,.repdo select,.chlockrow select{-webkit-appearance:none;-moz-appearance:none;appearance:none;font-family:inherit;color:#ffa600;border-radius:0;cursor:pointer;outline:0;color-scheme:dark;
@@ -559,3 +558,41 @@ select:focus,.win select:focus{border-color:#7df9ff;box-shadow:0 0 8px #3d8bff99
 select:disabled{opacity:.55;cursor:default}
 select option,.win select option{background:#10084f;color:#d9c2ff}
 select option:checked,.win select option:checked{background:#a31fb8;color:#fff}
+
+/* CHAT WINDOW: left panel (rooms, DMs, Followed, Username color) + the main part, like the forum */
+.chatwrap{flex-direction:row;gap:6px;padding:8px;font-size:18px;min-height:0}
+.chatwrap>.chat{flex:1;min-width:0;padding:0}.chatwrap>.chat.chhid{display:none!important}
+.chatwrap>.chpane{flex:1;min-width:0;min-height:0;padding:0;overflow:hidden}
+.chnav{width:158px;flex:none;overflow-y:auto;display:flex;flex-direction:column;gap:4px;background:#0000008c;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;padding:6px}
+.chnav .btn{width:100%;box-sizing:border-box;text-align:left;white-space:normal;font-size:15px;padding:1px 6px;color:#7df9ff;background:#0003cf40;border:2px solid;border-color:#0157c9 #0017e785 #0017e785;cursor:pointer}
+.chnav .btn[hidden],.chnav .chside[hidden]{display:none}
+.chnav .btn[aria-pressed=true]{background:#4200ac;color:#fff;border-color:#3d8bff #0157c9 #0157c9}
+.chnav .fboards .btn{color:#b9bccb}.chnav .fboards .btn[aria-pressed=true]{color:#e4e6f0}
+.chnav .btn.pink{color:#ff9bf0}.chnav .btn.grn{color:#9dff9d}
+.chnav .chside{flex-direction:column;gap:4px;justify-content:flex-start}
+@media (max-width:700px){
+  .chatwrap{flex-direction:column;overflow-y:auto;padding:6px}
+  .chnav{width:auto;flex:none;flex-direction:row;flex-wrap:wrap;overflow:visible}
+  .chnav>.fboards{flex:1 1 100%}.chnav>.btn,.chnav>.chside,.chnav>.chlockrow{flex:1 1 40%}.chnav .chside{flex-direction:row}
+  .chatwrap>.chat,.chatwrap>.chpane{flex:1 0 auto;min-height:340px}
+}
+
+.chatwrap>.chat,.chatwrap>.chpane{overflow-x:hidden}
+
+/* CHAT WINDOW: bluer, like the forum */
+.chatwrap{background:#0003cf26}
+.chnav{background:#0003cf33}
+.chatwrap .chlist{background:#0003cf33}
+.chatwrap .chform input,.chatwrap .chjoin input{background:#00006a73}
+.chatwrap .chform input:disabled{background:#00004d4d}
+.chnav .fboards .btn[data-room=public]{color:#b9bccb}.chnav .fboards .btn[data-room=public][aria-pressed=true]{color:#e4e6f0}
+.chnav .fboards .btn[data-room=unverified],.chnav .fboards .btn[data-room=verified]{color:#8dff8d}.chnav .fboards .btn[data-room=unverified][aria-pressed=true],.chnav .fboards .btn[data-room=verified][aria-pressed=true]{color:#c9ffc9}
+.chlockst{color:#ff6b6b;font-size:14px;padding:1px 4px}.chlockst[hidden]{display:none}
+
+/* Username color stays pink (like the forum), DMs light blue */
+.chnav .btn.pink{color:#ff7ad9;background:#c2007a38;border-color:#ff7ad9 #a30063 #a30063 #ff7ad9}
+.chnav .btn.pink[aria-pressed=true]{color:#fff;background:#a31fb8;border-color:#ff9bf0 #6b0f7a #6b0f7a #ff9bf0}
+.chnav .btn.dmb{color:#aee4ff;background:#1e90ff33;border-color:#8fd3ff #1a6fb8 #1a6fb8 #8fd3ff}
+.chnav .btn.dmb[aria-pressed=true]{color:#fff;background:#2a8cff88;border-color:#cfeeff #1a6fb8 #1a6fb8 #cfeeff}
+
+.fann{flex:none}
